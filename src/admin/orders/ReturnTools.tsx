@@ -9,6 +9,7 @@ import { fa, rel, toman } from '@/shared/lib/fa'
 import { ProductImg, useQuickChips } from '../pages/_shared'
 import { cardState, METHODS, RETURN_REASONS, WARRANTY_REASONS } from '../returns/flow'
 import { RemoteFor } from '@/shared/ui/remoteUpload'
+import { returnDeadline } from '@/shared/lib/returnWindow'
 
 const fd = (iso: string) => new Date(iso).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' })
 
@@ -51,7 +52,7 @@ export function ManualReturn({ open, onClose, defaultKind = 'return', preset }: 
   const sel = all.filter((x) => f.items.includes(x.key))
   const rr = RETURN_REASONS.find((r) => r.k === f.reason)!
   const allOrder = !!o && sel.length === all.length
-  const max = sel.reduce((s, x) => s + x.it.price * x.it.qty, 0) + (allOrder && f.reason !== 'انصراف از خرید' ? o?.shippingFee ?? 0 : 0)
+  const max = sel.reduce((s, x) => s + x.it.price * x.it.qty, 0) + (allOrder ? o?.shippingFee ?? 0 : 0)
   const card = kind === 'warranty' && sel[0] ? (preset?.code && f.items.length === 1 && f.items[0] === preset.items?.[0] ? d.wcards.find((w) => w.code === preset.code) : undefined) ?? d.wcards.find((w) => w.orderId === o?.id && w.productId === sel[0].it.productId && (!sel[0].it.unitId || w.unitId === sel[0].it.unitId) && w.status !== 'archived') : undefined
   const cs = card && cardState(card)
   const save = () => {
@@ -65,7 +66,7 @@ export function ManualReturn({ open, onClose, defaultKind = 'return', preset }: 
       if (f.refund === 'card' && (!f.bank.trim() || !/^\d{4}$/.test(f.last4.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))))) return toast('بانک و چهار رقم آخر کارت به نام مشتری را وارد کنید.', { tone: 'err' })
       const id = `RT-${841000 + d.returns.length}`
       const base = o.deliveredAt ? new Date(o.deliveredAt).getTime() : Date.now()
-      const deadline = new Date(Math.max(base + 7 * 864e5, Date.now() + 864e5)).toISOString()
+      const deadline = new Date(Math.max(returnDeadline(base).getTime(), Date.now() + 864e5)).toISOString()
       const dest = f.refund === 'card' ? `کارت بانکی ${f.bank} •••• ${f.last4}` : 'کیف پول غنیمت'
       mutate((x) => { x.returns.unshift({ id, orderId: o.id, customerId: o.customerId, unitId: sel[0].it.unitId, productId: sel[0].it.productId, items: sel.map((s) => ({ ...s.it, shipId: s.shipId })), reason: f.reason, note: f.note, photos: f.photos, status: f.method === 'inperson' ? 'return.awaiting_pickup' : 'return.awaiting_customer', amount: max, origShipFee: allOrder ? o.shippingFee : undefined, dest: f.refund === 'card' ? 'کارت بانکی' : 'کیف پول', refundTo: f.refund === 'card' ? { kind: 'card', bank: f.bank, last4: f.last4 } : { kind: 'wallet' }, method: f.method, branch: f.method === 'inperson' ? 'شعبهٔ سعادت‌آباد' : undefined, shipCostBy: f.reason === 'انصراف از خرید' && f.method !== 'inperson' ? 'مشتری' : 'غنیمت', createdAt: now, deadline, channel: f.channel, by,
         events: [{ at: now, by, text: `ثبت درخواست مرجوعی؛ دلیل: ${f.reason}؛ روش ارسال: ${METHODS[f.method].label}؛ بازگشت وجه: ${dest} (${ch})`, who: 'ما' }] }) }, { action: 'ثبت دستی مرجوعی', target: id })
@@ -90,7 +91,7 @@ export function ManualReturn({ open, onClose, defaultKind = 'return', preset }: 
           <Field label="مشتری"><Select value={f.customerId} onChange={(v) => setF({ ...f, customerId: v, orderId: '', items: [] })} chips={chips.customers} placeholder="جست‌وجوی نام یا موبایل" options={d.customers.map((c) => [c.id, `${c.name} · ${c.mobile}`] as [string, string])} /></Field>
           <Field label={kind === 'warranty' ? 'سفارش' : 'سفارش تحویل‌شده'}><Select value={f.orderId} onChange={(v) => { const oo = d.orders.find((x) => x.id === v); setF({ ...f, orderId: v, customerId: oo?.customerId ?? f.customerId, items: [] }) }} chips={chips.orders} placeholder="شماره سفارش" options={orders.map((x) => [x.id, `${x.id} · ${fd(x.deliveredAt ?? x.createdAt)}`] as [string, string])} /></Field>
         </div>
-        {o && <Field label={kind === 'return' ? '۱. کدام کالا را برمی‌گرداند؟' : '۱. کالای دارای گارانتی'} help={kind === 'return' ? 'فقط کالاهایی که مهلت ۷ روزهٔ مرجوعی‌شان باز است.' : undefined}>
+        {o && <Field label={kind === 'return' ? '۱. کدام کالا را برمی‌گرداند؟' : '۱. کالای دارای گارانتی'} help={kind === 'return' ? 'فقط کالاهایی که مهلت ۷ روز کاری مرجوعی‌شان باز است.' : undefined}>
           <ul className="space-y-1.5">{all.map(({ key, it, shipId }) => { const p = d.products.find((x) => x.id === it.productId); const u = d.units.find((x) => x.id === it.unitId); const on = f.items.includes(key)
             return <li key={key}><button type="button" aria-pressed={on} onClick={() => toggle(key)} className={`flex w-full items-center gap-3 rounded-md border p-2 text-start text-13 ${on ? 'border-brand-solid bg-brand-tint' : 'border-line'}`}><ProductImg pid={it.productId} size={36} /><span className="min-w-0 flex-1"><span className="line-clamp-1">{p?.title ?? it.productId}</span><span className="block text-12 text-t2">{shipId}{u && ` · سریال ${u.serial}`} · {fa(it.qty)} عدد</span></span><span className="tnum">{toman(it.price * it.qty)}</span></button></li> })}</ul></Field>}
         {kind === 'warranty' && sel[0] && (card ? <Badge tone={cs?.status === 'active' ? 'success' : 'danger'}>{card.code} · {card.type} · {fa(card.months)} ماه · {cs?.status === 'active' ? `${fa(cs.daysLeft)} روز تا پایان گارانتی` : cs?.status === 'expired' ? 'منقضی‌شده' : cs?.status === 'archived' ? 'بایگانی‌شده' : 'نامعتبر'}</Badge> : <Badge tone="danger">برای این کالا کارت گارانتی صادر نشده است</Badge>)}
@@ -100,7 +101,7 @@ export function ManualReturn({ open, onClose, defaultKind = 'return', preset }: 
         <div className="flex flex-wrap items-center gap-2">{f.photos.map((ph, i) => <span key={i} className="relative"><img src={ph} alt="" className="size-16 rounded-lg object-cover" /><button type="button" aria-label="حذف عکس" onClick={() => setF({ ...f, photos: f.photos.filter((_, j) => j !== i) })} className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-danger-solid text-white"><Trash2 size={11} /></button></span>)}
           {f.photos.length < 5 && <label className="grid size-16 cursor-pointer place-items-center rounded-lg border border-dashed border-line text-t2 hover:border-brand/50"><Camera size={18} /><input type="file" accept="image/*,video/*" multiple className="sr-only" onChange={async (e) => { const fs = [...(e.target.files ?? [])].slice(0, 5 - f.photos.length); const imgs = await Promise.all(fs.map((x) => fileToImage(x))); setF((p) => ({ ...p, photos: [...p.photos, ...imgs] })) }} /><RemoteFor label="عکس مرجوعی" compact /></label>}</div>
         {kind === 'return' && <>
-          <Field label="۴. ارسال کالای مرجوعی" help="کالا باید تا ۷ روز پس از تحویل سفارش تحویل پیک یا پست شود یا حضوری به شعبه برسد."><Segmented value={f.method} onChange={(v) => setF({ ...f, method: v })} options={[['inperson', 'تحویل حضوری'], ['post', 'پست (پس‌کرایه)'], ['courier', 'پیک (پس‌کرایه)']]} /></Field>
+          <Field label="۴. ارسال کالای مرجوعی" help="کالا باید تا ۷ روز کاری پس از تحویل سفارش تحویل پیک یا پست شود یا حضوری به شعبه برسد."><Segmented value={f.method} onChange={(v) => setF({ ...f, method: v })} options={[['inperson', 'تحویل حضوری'], ['post', 'پست (پس‌کرایه)'], ['courier', 'پیک (پس‌کرایه)']]} /></Field>
           <Field label="۵. بازگشت وجه"><Segmented value={f.refund} onChange={(v) => setF({ ...f, refund: v })} options={[['wallet', 'کیف پول غنیمت'], ['card', 'کارت بانکی به نام مشتری']]} />{f.refund === 'card' && <div className="mt-2 grid gap-2 sm:grid-cols-2"><Input value={f.bank} onChange={(e) => setF({ ...f, bank: e.target.value })} placeholder="بانک (مثلاً ملت)" aria-label="بانک" /><Input className="ltr" maxLength={4} value={f.last4} onChange={(e) => setF({ ...f, last4: e.target.value })} placeholder="چهار رقم آخر کارت" aria-label="چهار رقم آخر کارت" /></div>}</Field>
           <div className="rounded-md bg-neutral-bg p-3 text-13"><span className="text-t2">حداکثر مبلغ قابل بازگشت: </span><b>{toman(max)}</b><span className="block text-12 text-t2">{allOrder ? 'همهٔ کالاهای سفارش؛ هزینهٔ ارسال خرید هم برمی‌گردد.' : 'هزینهٔ ارسال خرید برنمی‌گردد (بخشی از سفارش).'} مبلغ نهایی پس از بررسی کالا در مرکز کنترل کیفیت اعلام می‌شود.</span></div>
         </>}

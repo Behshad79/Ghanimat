@@ -1,5 +1,6 @@
 // صفحه‌ساز: هر صفحهٔ سایت و پنل کاربری (طبق دو سایت‌مپ درختی فایل فیگما) = چند بخش؛ هر بخش = چند المان قابل کلیک و ویرایش.
 // ابعاد بنرها از فریم‌های فیگما (Ghanimat Desktop 1440) گرفته شده است.
+import { CONDITIONS_TEXT, PRIVACY_TEXT, TERMS_TEXT } from './legalTexts'
 export type ElKind = 'heading' | 'text' | 'button' | 'link' | 'image' | 'banner' | 'icon' | 'badge' | 'chips' | 'timer' | 'products' | 'list' | 'input' | 'video'
 export type El = { id: string; kind: ElKind; label: string; text?: string; href?: string; src?: string; icon?: string; w?: number; h?: number; items?: string[]; color?: string; bg?: string; size?: number; weight?: number; align?: 'start' | 'center' | 'end'; hidden?: boolean; clicks: number; views: number; end?: string; source?: string; count?: number }
 export type Sec = { id: string; type: string; name: string; bg?: string; hidden?: boolean; cols?: number; els: El[] }
@@ -74,9 +75,9 @@ export const makePages = (): PageDef[] => {
     P('دربارهٔ ما', 'راهنما و محتوا', '/about', 'General › درباره ما', generic('دربارهٔ غنیمت', [s('story', 'داستان ما', [e('text', 'متن', { text: 'غنیمت فروشگاه کالای اصل وارداتی است.' }), B('تصویر تیم', 1200, 500)])])),
     P('تماس با ما', 'راهنما و محتوا', '/contact', 'General › تماس با ما', generic('تماس با ما', [s('contactform', 'فرم تماس', [e('input', 'نام', { text: 'نام و نام خانوادگی' }), e('input', 'موبایل', { text: 'شمارهٔ موبایل' }), e('chips', 'موضوع', { items: ['پیگیری سفارش', 'مرجوعی و گارانتی', 'فاکتور رسمی', 'همکاری و فروش'] }), e('button', 'ارسال', { text: 'ارسال پیام' })])])),
     P('فروشگاه حضوری و شعبه‌یاب', 'راهنما و محتوا', '/stores', 'General › فروشگاه حضوری', generic('فروشگاه‌های حضوری غنیمت', [s('map', 'نقشه و شعب', [B('نقشه', 1440, 480), e('list', 'شعب', { items: ['شعبهٔ ونک', 'شعبهٔ سعادت‌آباد', 'شعبهٔ مهاباد'] }), e('button', 'پرسش از شعبه', { text: 'پرسش دربارهٔ موجودی' })])])),
-    P('قوانین و مقررات', 'راهنما و محتوا', '/terms', 'General › قوانین و مقررات', generic('قوانین و مقررات', [s('legal', 'متن', [e('text', 'متن قوانین', { text: '…' })])])),
-    P('حریم خصوصی', 'راهنما و محتوا', '/privacy', 'General › حریم خصوصی', generic('حریم خصوصی', [s('legal', 'متن', [e('text', 'متن', { text: '…' })])])),
-    P('شرایط استفاده', 'راهنما و محتوا', '/conditions', 'General › شرایط استفاده', generic('شرایط استفاده', [s('legal', 'متن', [e('text', 'متن', { text: '…' })])])),
+    P('قوانین و مقررات', 'راهنما و محتوا', '/terms', 'General › قوانین و مقررات', generic('قوانین و مقررات', [s('legal', 'متن', [e('text', 'متن قوانین', { text: TERMS_TEXT })])])),
+    P('حریم خصوصی', 'راهنما و محتوا', '/privacy', 'General › حریم خصوصی', generic('حریم خصوصی', [s('legal', 'متن', [e('text', 'متن', { text: PRIVACY_TEXT })])])),
+    P('شرایط استفاده', 'راهنما و محتوا', '/conditions', 'General › شرایط استفاده', generic('شرایط استفاده', [s('legal', 'متن', [e('text', 'متن', { text: CONDITIONS_TEXT })])])),
     P('دستیار خرید', 'سایت', '/assistant', 'General › دستیار خرید (۱۴ حالت)', generic('دستیار خرید غنیمت', [s('starters', 'پیش‌نوشته‌ها', [e('chips', 'پیشنهادها', { items: ['هدفون سفر تا ۱۵ میلیون', 'فرق اکبند و استوک', 'جست‌وجو با عکس'] }), e('input', 'ورودی', { text: 'سؤالتان را بپرسید…' })])])),
     P('۴۰۴ و صفحه‌های خطا', 'سیستمی', '/404', 'General › صفحات خطا و سیستم', generic('صفحه پیدا نشد', [s('err', 'پیام خطا', [e('image', 'تصویر', { w: 480, h: 320 }), e('button', 'بازگشت', { text: 'بازگشت به خانه' })])])),
     // ───── پنل کاربری ─────

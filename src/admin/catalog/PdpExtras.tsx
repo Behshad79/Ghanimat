@@ -15,10 +15,10 @@ export const blankRoute = (): ImportRoute => ({ origin: 'amazon', store: 'Amazon
 
 /** مراحل مسیر واردات به همان ترتیبی که در صفحهٔ کالا نمایش داده می‌شود */
 export const routeSteps = (r: ImportRoute): [string, string | undefined][] => r.inbound === 'baneh'
-  ? [['خرید از فروشگاه مبدأ', r.boughtAt], ['ورود به انبار بانه', r.inAt], ['انتقال به انبار تهران', r.transferAt], ['کنترل کیفیت و عکاسی', undefined]]
+  ? [['خرید از فروشگاه مبدأ', r.boughtAt], ['ورود به انبار تأمین‌کننده', r.inAt], ['انتقال به انبار تهران', r.transferAt], ['کنترل کیفیت و عکاسی', undefined]]
   : [[r.origin === 'amazon' ? 'خرید از آمازون' : 'خرید از فروشگاه مبدأ', r.boughtAt], ['ارسال بین‌المللی', undefined], ['ورود به انبار تهران', r.inAt], ['کنترل کیفیت و عکاسی', undefined]]
 
-/** فیگما: صفحهٔ کالا › «مبدأ و مسیر واردات» (دو حالت: آمازون مستقیم به تهران، فروشگاه خارجی از راه انبار بانه) */
+/** فیگما: صفحهٔ کالا › «مبدأ و مسیر واردات» (دو حالت: آمازون مستقیم به تهران، فروشگاه خارجی از راه انبار تأمین‌کننده) */
 export function RouteEditor({ pdp, onChange }: { pdp: Pdp; onChange: (p: Pdp) => void }) {
   const r = pdp.route ?? blankRoute(); const set = (x: Partial<ImportRoute>) => onChange({ ...pdp, route: { ...r, ...x } })
   const order = r.inAt && r.boughtAt && r.inAt < r.boughtAt
@@ -28,7 +28,7 @@ export function RouteEditor({ pdp, onChange }: { pdp: Pdp; onChange: (p: Pdp) =>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="مبدأ خرید"><Segmented value={r.origin} onChange={(v) => set(v === 'amazon' ? { origin: v, store: 'Amazon.com', seller: r.seller || 'Amazon.com' } : { origin: v, store: r.store === 'Amazon.com' ? '' : r.store })} options={[['amazon', 'آمازون'], ['store', 'فروشگاه خارجی']]} /></Field>
         <Field label="انبار ورودی"><Segmented value={r.inbound} onChange={(v) => set({ inbound: v })} options={[['tehran', 'مستقیم انبار تهران'], ['baneh', 'انبار بانه، سپس تهران']]} /></Field>
-        <Field label={r.origin === 'amazon' ? 'نسخهٔ آمازون' : 'نام فروشگاه مبدأ'}><Input className={r.origin === 'amazon' ? 'ltr text-left' : ''} value={r.store} onChange={(e) => set({ store: e.target.value })} placeholder={r.origin === 'amazon' ? 'Amazon.com / Amazon.ae' : 'مثلاً Sharaf DG (اربیل)'} /></Field>
+        <Field label={r.origin === 'amazon' ? 'نسخهٔ آمازون' : 'نام فروشگاه مبدأ'}><Input className={r.origin === 'amazon' ? 'ltr text-left' : ''} value={r.store} onChange={(e) => set({ store: e.target.value })} placeholder={r.origin === 'amazon' ? 'Amazon.com / Amazon.ae' : 'مثلاً Sharaf DG (بدون نام شهر)'} /></Field>
         <Field label="فروشنده در مبدأ" help="در صفحهٔ کالا: «فروشنده در آمازون»"><Input className="ltr text-left" value={r.seller} onChange={(e) => set({ seller: e.target.value })} /></Field>
         <Field label={r.origin === 'amazon' ? 'تاریخ خرید از آمازون' : 'تاریخ خرید از فروشگاه مبدأ'}><Input type="date" value={day(r.boughtAt)} onChange={(e) => set({ boughtAt: e.target.value })} /></Field>
         <Field label={r.inbound === 'baneh' ? 'ورود به انبار بانه' : 'ورود به انبار تهران'} error={order ? 'تاریخ ورود نمی‌تواند پیش از تاریخ خرید باشد.' : undefined}><Input type="date" value={day(r.inAt)} onChange={(e) => set({ inAt: e.target.value })} /></Field>

@@ -70,7 +70,7 @@ export const makeEntities = (): Record<string, Rec[]> => ({
     { id: 'tp1', name: 'ثبت سفارش', channel: 'پیامک', text: 'غنیمت | سفارش {شماره_سفارش} ثبت شد. پیگیری: {لینک}', approved: true },
     { id: 'tp2', name: 'تحویل به پیک', channel: 'پیامک', text: 'غنیمت | سفارش {شماره_سفارش} دست پیک است. رصد: {لینک}', approved: true },
     { id: 'tp3', name: 'کد رهگیری پست', channel: 'پیامک', text: 'غنیمت | مرسوله {شماره_مرسوله} با کد {کد_رهگیری} به پست تحویل شد.', approved: true },
-    { id: 'tp4', name: 'یلدای هدفون', channel: 'پیامک', text: 'غنیمت | {نام} عزیز، هدفون‌ها تا {درصد} ارزان‌تر شدند. {لینک}', approved: false },
+    { id: 'tp4', name: 'یلدای هدفون', channel: 'پیامک', text: 'غنیمت | {نام} عزیز، هدفون‌ها تا {درصد} تخفیف دارند. {لینک} لغو۱۱', approved: false },
   ],
   campaigns: [
     { id: 'cp1', name: 'بازگشت مشتریان خفته', audience: 'در خطر ریزش', channel: 'پیامک + بله', code: 'BACK8', send: d(1), status: 'زمان‌بندی‌شده', reach: 240 },
@@ -113,8 +113,8 @@ export const makeEntities = (): Record<string, Rec[]> => ({
   ],
   legal: [
     { id: 'lg1', title: 'قوانین و مقررات', version: 4, effective: d(5), status: 'منتظر تأیید حقوقی' },
-    { id: 'lg2', title: 'حریم خصوصی', version: 2, effective: d(-40), status: 'منتشرشده' },
-    { id: 'lg3', title: 'شرایط استفاده', version: 3, effective: d(-90), status: 'منتشرشده' },
+    { id: 'lg2', title: 'حریم خصوصی', version: 3, effective: d(5), status: 'منتظر تأیید حقوقی' },
+    { id: 'lg3', title: 'شرایط استفاده', version: 4, effective: d(5), status: 'منتظر تأیید حقوقی' },
   ],
   redirects: [
     { id: 'rd1', from: '/product/iphone-15-pro-used', to: '/product/iphone-16-pro', code: 301, hits: 412, active: true },

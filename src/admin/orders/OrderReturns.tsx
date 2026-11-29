@@ -10,6 +10,7 @@ import { METHODS, refundLabel, RETURN_STEPS, retItems, retStage } from '../retur
 import { ManualReturn } from './ReturnTools'
 import { WarrantyList, WarrantyPrint } from '../returns/Warranty'
 import { ShieldCheck } from 'lucide-react'
+import { returnDaysLeft } from '@/shared/lib/returnWindow'
 
 /** نوار چهارگام پرونده مرجوعی، کوچک و داخل کارت سفارش */
 function MiniSteps({ at }: { at: number }) {
@@ -25,11 +26,11 @@ export function OrderReturns({ o }: { o: Order }) {
   const delivered = o.shipments.filter((s) => s.status === 'ship.delivered')
   if (!delivered.length && !list.length) return null
   const base = o.deliveredAt ? new Date(o.deliveredAt).getTime() : Math.max(...delivered.map((s) => new Date((s as { deliveredAt?: string }).deliveredAt ?? s.sla).getTime()))
-  const left = Math.ceil((base + 7 * 864e5 - Date.now()) / 864e5)
+  const left = returnDaysLeft(base)
   return <Card title={<span className="inline-flex items-center gap-1.5"><RotateCcw size={15} />مرجوعی این سفارش{list.length > 0 && <Badge>{fa(list.length)} پرونده</Badge>}</span>}
     actions={delivered.length > 0 && <Button size="sm" icon={<Plus size={13} />} onClick={() => setOpen([])}>ثبت دستی مرجوعی</Button>}>
     <div className="space-y-3">
-      {delivered.length > 0 && <p className={cx('rounded-lg px-3 py-2 text-12', left > 0 ? 'bg-info-bg text-info' : 'bg-warning-bg text-warning')}>{left > 0 ? `مهلت ۷ روزهٔ مرجوعی باز است: ${fa(left)} روز دیگر.` : 'مهلت ۷ روزهٔ مرجوعی تمام شده است؛ ثبت دستی فقط با تأیید مدیر و برای ایراد کارکردی یا گارانتی.'} مشتری از «پنل کاربری ← سفارش‌ها ← ثبت مرجوعی» هم می‌تواند درخواست بدهد؛ در هر دو حالت پرونده همین‌جا و در «مرجوعی و گارانتی» دیده می‌شود.</p>}
+      {delivered.length > 0 && <p className={cx('rounded-lg px-3 py-2 text-12', left > 0 ? 'bg-info-bg text-info' : 'bg-warning-bg text-warning')}>{left > 0 ? `مهلت ۷ روز کاری مرجوعی باز است: ${fa(left)} روز کاری دیگر.` : 'مهلت ۷ روز کاری مرجوعی تمام شده است؛ ثبت دستی فقط با تأیید مدیر و برای ایراد کارکردی یا گارانتی.'} مشتری از «پنل کاربری ← سفارش‌ها ← ثبت مرجوعی» هم می‌تواند درخواست بدهد؛ در هر دو حالت پرونده همین‌جا و در «مرجوعی و گارانتی» دیده می‌شود.</p>}
       {list.map((r) => { const st = retStage(r); const items = retItems(r, d.orders); const byCustomer = !r.channel
         return <div key={r.id} className="space-y-2.5 rounded-xl border border-line p-3">
           <div className="flex flex-wrap items-center gap-2">

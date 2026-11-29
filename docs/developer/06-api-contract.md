@@ -388,8 +388,8 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ثبت دستی مرجوعی | [71](../../src/admin/orders/ReturnTools.tsx#L71) |
-| ثبت دستی درخواست گارانتی | [78](../../src/admin/orders/ReturnTools.tsx#L78) |
+| ثبت دستی مرجوعی | [72](../../src/admin/orders/ReturnTools.tsx#L72) |
+| ثبت دستی درخواست گارانتی | [79](../../src/admin/orders/ReturnTools.tsx#L79) |
 ### `src/admin/orders/Tapin.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -613,12 +613,12 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| نتیجهٔ بازرسی مرجوعی | [204](../../src/admin/returns/Case.tsx#L204) |
-| تأیید بازگشت وجه | [240](../../src/admin/returns/Case.tsx#L240) |
-| ارسال مجدد کالای ردشدهٔ مرجوعی | [266](../../src/admin/returns/Case.tsx#L266) |
-| تعویض واحد گارانتی | [405](../../src/admin/returns/Case.tsx#L405) |
-| دریافت واحد مرجوعی | [434](../../src/admin/returns/Case.tsx#L434) |
-| بازگشت وجه | [462](../../src/admin/returns/Case.tsx#L462) |
+| نتیجهٔ بازرسی مرجوعی | [205](../../src/admin/returns/Case.tsx#L205) |
+| تأیید بازگشت وجه | [241](../../src/admin/returns/Case.tsx#L241) |
+| ارسال مجدد کالای ردشدهٔ مرجوعی | [267](../../src/admin/returns/Case.tsx#L267) |
+| تعویض واحد گارانتی | [406](../../src/admin/returns/Case.tsx#L406) |
+| دریافت واحد مرجوعی | [435](../../src/admin/returns/Case.tsx#L435) |
+| بازگشت وجه | [463](../../src/admin/returns/Case.tsx#L463) |
 ### `src/admin/returns/Warranty.tsx` — ماژول `returns`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

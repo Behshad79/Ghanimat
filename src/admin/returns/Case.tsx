@@ -133,7 +133,7 @@ function ReturnSummary({ c }: { c: C }) {
       <Row k="کد مرجوعی (روی بسته)"><span className="ltr font-mono">{c.id}</span></Row>
       <Row k="دلیل مرجوعی">{c.reason}</Row>
       <Row k="روش ارسال">{METHODS[c.method ?? 'post']?.short}</Row>
-      <Row k="مهلت ارسال">تا {fday(c.deadline)} · ۷ روز پس از تحویل</Row>
+      <Row k="مهلت ارسال">تا {fday(c.deadline)} · ۷ روز کاری پس از تحویل</Row>
       <Row k="نشانی مقصد">{c.method === 'inperson' ? (c.branch ?? 'شعبهٔ غنیمت') : 'انبار مرجوعی غنیمت'}</Row>
       <Row k="هزینهٔ ارسال مرجوعی">{cost}</Row>
       <Row k="بازگشت وجه به">{refundLabel(c)}</Row>
@@ -166,7 +166,8 @@ function ReturnNext({ c }: { c: C }) {
   const allOrder = !!o && items.length === o.shipments.flatMap((s) => s.items).length
   const allOk = dec.every(Boolean); const noneOk = dec.every((x) => !x)
   const quit = c.reason === 'انصراف از خرید'
-  const shipBack = allOrder && allOk && !quit ? (o?.shippingFee ?? 0) : 0
+  // مادهٔ ۳۷ قانون تجارت الکترونیکی: در انصراف هم فقط هزینهٔ برگشت با مشتری است؛ هزینهٔ ارسال اولیه با بازگشت کل سفارش پس داده می‌شود
+  const shipBack = allOrder && allOk ? (o?.shippingFee ?? 0) : 0
   const minus = deduct && !noneOk ? Number(shipCost) || 0 : 0
   const total = Math.max(0, okSum + shipBack - minus)
   const [note, setNote] = useState('')

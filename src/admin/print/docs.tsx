@@ -172,7 +172,7 @@ export function CourierLabel({ o, s, opts }: { o: Order; s: Shipment; opts: DocO
   )
 }
 
-/** ۴) کارت گارانتی — هم‌سبک کارت‌های گارانتی پنل مشتری: زمینهٔ تیره، عدد بزرگ مدت، نشان «گارانتی رسمی» */
+/** ۴) کارت گارانتی — هم‌سبک کارت‌های گارانتی پنل مشتری: زمینهٔ تیره، عدد بزرگ مدت، نشان «گارانتی غنیمت» */
 export function WarrantyCard({ unitId, code, opts, bw }: { unitId: string; code?: string; opts: DocOpts; bw?: boolean }) {
   const d = useDB()
   // کارت ثبت‌شده (خودکار یا دستی) منبع اصلی است؛ کد، مدت، تاریخ و کالا از همان می‌آید
@@ -192,7 +192,7 @@ export function WarrantyCard({ unitId, code, opts, bw }: { unitId: string; code?
         {dark && <div className="pointer-events-none absolute -top-10 -left-10 size-40 rounded-full bg-[#0000ff] opacity-40 blur-2xl" />}
         <div className="relative flex items-start justify-between">
           <div><p className="text-[7pt] opacity-80">کارت گارانتی</p><p className="text-[10pt] font-black">{d.seller.brand}</p></div>
-          <span className={cx('rounded-full px-[2.4mm] py-[0.6mm] text-[6.5pt] font-bold', dark ? 'bg-[#0000ff] text-white' : 'border border-black')}>گارانتی رسمی</span>
+          <span className={cx('rounded-full px-[2.4mm] py-[0.6mm] text-[6.5pt] font-bold', dark ? 'bg-[#0000ff] text-white' : 'border border-black')}>گارانتی غنیمت</span>
         </div>
         <div className="relative mt-[2mm] flex items-end gap-[3mm]">
           <div className="leading-none"><span className="text-[30pt] font-black">{fa(months)}</span><span className="mr-1 text-[9pt] font-bold">ماه</span></div>

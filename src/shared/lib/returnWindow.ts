@@ -1,0 +1,25 @@
+// مهلت مرجوعی بر پایهٔ «روز کاری» (مادهٔ ۳۷ قانون تجارت الکترونیکی: حداقل ۷ روز کاری برای انصراف)
+// جمعه همیشه تعطیل شمرده می‌شود. تعطیلات رسمی را در HOLIDAYS (به‌صورت YYYY-MM-DD میلادی) نگه دارید.
+// اگر رویهٔ فروشگاه پنجشنبه را هم کاری حساب نکند، 4 را به OFF_DAYS اضافه کنید (به نفع مشتری است).
+
+export const RETURN_WORKING_DAYS = 7
+const OFF_DAYS = [5] // 0=یکشنبه … 5=جمعه، 6=شنبه
+export const HOLIDAYS: string[] = []
+
+const key = (t: Date) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
+const isWorking = (t: Date) => !OFF_DAYS.includes(t.getDay()) && !HOLIDAYS.includes(key(t))
+
+/** پایان مهلت مرجوعی: n روز کاری پس از روز تحویل (روز تحویل شمرده نمی‌شود)، تا پایان همان روز */
+export function returnDeadline(deliveredAt: number | string | Date, n = RETURN_WORKING_DAYS): Date {
+  const t = new Date(deliveredAt); let left = n
+  while (left > 0) { t.setDate(t.getDate() + 1); if (isWorking(t)) left-- }
+  t.setHours(23, 59, 59, 0); return t
+}
+
+/** چند روز کاری از مهلت مرجوعی باقی مانده است (صفر یعنی تمام شده) */
+export function returnDaysLeft(deliveredAt: number | string | Date, now = Date.now()): number {
+  const end = returnDeadline(deliveredAt).getTime(); if (now > end) return 0
+  const t = new Date(now); let n = isWorking(t) ? 1 : 0
+  for (;;) { t.setDate(t.getDate() + 1); t.setHours(0, 0, 0, 0); if (t.getTime() > end) break; if (isWorking(t)) n++ }
+  return n
+}

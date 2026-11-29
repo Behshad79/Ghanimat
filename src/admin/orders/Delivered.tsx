@@ -25,7 +25,7 @@ export function DeliveredCelebration({ o }: { o: Order }) {
         <svg width="96" height="96" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#12733f" className="check-pop" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="check-draw" /></svg>
       </span>
       <p className="text-18 font-extrabold text-[#12733f]">{show.all ? 'سفارش تحویل مشتری شد' : `مرسولهٔ ${fa(show.n)} تحویل شد`}</p>
-      <p className="flex items-center gap-1.5 text-12 text-t2"><Truck size={14} className="truck-in text-[#12733f]" />{show.all ? 'همهٔ مرسوله‌ها رسید؛ مهلت ۷ روزهٔ مرجوعی از همین لحظه شروع شد.' : 'مرسوله‌های دیگر این سفارش هنوز در راه‌اند.'}</p>
+      <p className="flex items-center gap-1.5 text-12 text-t2"><Truck size={14} className="truck-in text-[#12733f]" />{show.all ? 'همهٔ مرسوله‌ها رسید؛ مهلت ۷ روز کاری مرجوعی از همین لحظه شروع شد.' : 'مرسوله‌های دیگر این سفارش هنوز در راه‌اند.'}</p>
       <span className="inline-flex items-center gap-1 rounded-full bg-success-bg px-3 py-1 text-11 font-semibold text-success"><PackageCheck size={12} />پایان مسیر ارسال</span>
     </div>
   </div>

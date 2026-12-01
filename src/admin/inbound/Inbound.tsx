@@ -15,6 +15,7 @@ import { ManifestsTab } from './Manifests'
 import { ScanCheck } from './ScanCheck'
 import { ControlTab } from './Control'
 import { ReportTab } from './Report'
+import { PreordersTab } from './Preorders'
 import { ensureProduct } from './ops'
 import { BuyTab, SuppliersTab } from './SupplyBits'
 
@@ -23,10 +24,11 @@ export function Inbound() {
   const M = d.stock.manifests ?? []
   const queue = d.incoming.flatMap((b) => b.items.map((it) => ({ b, it }))).filter(({ it }) => { const p = it.productId ? d.products.find((x) => x.id === it.productId) : undefined; return !p || p.status !== 'product.published' })
   return <Page title="تأمین و ورود بار" module="inbound" sub="یک مسیر از «چه بخریم» تا «منتشر شد»: لیست خرید، محموله با برچسب مالک‌دار، صف ساخت صفحه، حوالهٔ اسکنی بین انبارها، تفکیک با اسکن و کارنامهٔ هر انبار"
-    tabs={<Tabs value={tab} onChange={setTab} tabs={[{ id: 'buy', label: 'لیست خرید', count: d.buyList.filter((b) => b.status === 'در لیست').length || undefined }, { id: 'batches', label: 'محموله‌های خرید', count: d.incoming.filter((b) => !b.receivedAt).length || undefined }, { id: 'queue', label: 'صف ساخت صفحه', count: queue.length || undefined }, { id: 'manifests', label: 'حواله‌ها', count: M.filter((m) => !['received', 'cancelled'].includes(m.status)).length || undefined }, { id: 'scan', label: 'اسکن و تفکیک' }, { id: 'control', label: 'توقف و انتقال', count: d.stock.parties.filter((p) => p.pause).length || undefined }, { id: 'report', label: 'کارنامهٔ انبار و شریک' }, { id: 'suppliers', label: 'تأمین‌کننده و ارز' }]} />}>
+    tabs={<Tabs value={tab} onChange={setTab} tabs={[{ id: 'buy', label: 'لیست خرید', count: d.buyList.filter((b) => b.status === 'در لیست').length || undefined }, { id: 'batches', label: 'محموله‌های خرید', count: d.incoming.filter((b) => !b.receivedAt).length || undefined }, { id: 'preorders', label: 'پیش‌خرید', count: (d.preorders ?? []).filter((p) => p.status === 'reserved').length || undefined }, { id: 'queue', label: 'صف ساخت صفحه', count: queue.length || undefined }, { id: 'manifests', label: 'حواله‌ها', count: M.filter((m) => !['received', 'cancelled'].includes(m.status)).length || undefined }, { id: 'scan', label: 'اسکن و تفکیک' }, { id: 'control', label: 'توقف و انتقال', count: d.stock.parties.filter((p) => p.pause).length || undefined }, { id: 'report', label: 'کارنامهٔ انبار و شریک' }, { id: 'suppliers', label: 'تأمین‌کننده و ارز' }]} />}>
     {tab === 'buy' && <BuyTab />}
     {tab === 'suppliers' && <SuppliersTab />}
     {tab === 'batches' && <BatchesTab onManifests={() => setTab('manifests')} />}
+    {tab === 'preorders' && <PreordersTab />}
     {tab === 'queue' && <BuildQueue />}
     {tab === 'manifests' && <ManifestsTab focus={sp.get('m') ?? undefined} />}
     {tab === 'scan' && <ScanCheck />}

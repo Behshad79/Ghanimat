@@ -6,7 +6,7 @@
 
 1. **REST با JSON**، پیشوند `/api/v1`، احراز هویت با توکن حامل (JWT کوتاه‌عمر + refresh) پس از ورود با کد یکبارمصرف پیامکی.
 2. **هر مجموعه در `04-data-model.md` یک منبع (resource) است**: `GET /api/v1/{collection}` با صفحه‌بندی (`page`، `size`)، مرتب‌سازی (`sort`)، جست‌وجو (`q`) و فیلتر وضعیت (`status` با کدهای `05-statuses-and-rules.md`)؛ `GET/PATCH/DELETE /api/v1/{collection}/{id}` و `POST /api/v1/{collection}`.
-3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (411 فراخوانی در کد، هر کدام با خط دقیق).
+3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (415 فراخوانی در کد، هر کدام با خط دقیق).
 4. **دسترسی سمت سرور** با همان شناسه‌های ماژول `03-screens-and-routes.md` و جدول مجوز عملیات (`perms`: `allow` / `approve` / `deny`). عملیات نیازمند تأیید یک ردیف در `approvals` می‌سازد.
 5. **لاگ ممیزی** برای همهٔ عملیات نوشتنی: کاربر، عملیات، هدف، مقدار قبل و بعد، زمان، IP. ساختار ردیف همان `audit` در دادهٔ نمونه.
 6. **حذف نرم**: حذف به `trash` می‌رود و قابل بازگردانی است.
@@ -287,14 +287,22 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ساخت صفحهٔ کالا از صف | [42](../../src/admin/inbound/Inbound.tsx#L42) |
-| انتشار کالای محموله | [57](../../src/admin/inbound/Inbound.tsx#L57) |
+| ساخت صفحهٔ کالا از صف | [44](../../src/admin/inbound/Inbound.tsx#L44) |
+| انتشار کالای محموله | [59](../../src/admin/inbound/Inbound.tsx#L59) |
 ### `src/admin/inbound/Manifests.tsx` — ماژول `inbound`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
 | ساخت حوالهٔ انتقال | [104](../../src/admin/inbound/Manifests.tsx#L104) |
 | تحویل حواله در مقصد | [148](../../src/admin/inbound/Manifests.tsx#L148) |
+### `src/admin/inbound/Preorders.tsx` — ماژول `inbound`
+
+| عملیات (ثبت در لاگ ممیزی) | خط |
+|---|---|
+| تخصیص پیش‌خریدها به محمولهٔ رسیده | [22](../../src/admin/inbound/Preorders.tsx#L22) |
+| پیامک تأخیر به پیش‌خریدها | [23](../../src/admin/inbound/Preorders.tsx#L23) |
+| توقف پیش‌فروش | [52](../../src/admin/inbound/Preorders.tsx#L52) |
+| تنظیم پیش‌فروش | [60](../../src/admin/inbound/Preorders.tsx#L60) |
 ### `src/admin/inbound/Report.tsx` — ماژول `inbound`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -812,11 +820,11 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تغییر وضعیت مرسوله | [323](../../src/shared/data/seed.ts#L323) |
-| پیش‌نویس پاسخ تیکت | [324](../../src/shared/data/seed.ts#L324) |
-| درخواست بازگشت وجه | [325](../../src/shared/data/seed.ts#L325) |
-| مشاهدهٔ دادهٔ حساس | [326](../../src/shared/data/seed.ts#L326) |
-| تغییر موجودی | [327](../../src/shared/data/seed.ts#L327) |
+| تغییر وضعیت مرسوله | [324](../../src/shared/data/seed.ts#L324) |
+| پیش‌نویس پاسخ تیکت | [325](../../src/shared/data/seed.ts#L325) |
+| درخواست بازگشت وجه | [326](../../src/shared/data/seed.ts#L326) |
+| مشاهدهٔ دادهٔ حساس | [327](../../src/shared/data/seed.ts#L327) |
+| تغییر موجودی | [328](../../src/shared/data/seed.ts#L328) |
 ### `src/shared/lib/fx.ts` — ماژول `(مشترک)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

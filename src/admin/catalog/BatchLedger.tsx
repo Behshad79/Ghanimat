@@ -8,11 +8,11 @@ import { mutate, useDB } from '@/shared/lib/store'
 import { compactToman, fa, pct, toman } from '@/shared/lib/fa'
 import { fetchRate, type FxCur } from '@/shared/lib/fx'
 import type { DB, Product } from '@/shared/data/seed'
-import { IN_STAGES, type InBatch, type InItem } from '@/shared/data/incoming'
+import { stagesFor, type InBatch, type InItem } from '@/shared/data/incoming'
 import { NewPO } from './BuyList'
 import { ProductImg } from '../pages/_shared'
 
-const CURS = ['دلار', 'درهم', 'دینار', 'تومان']
+const CURS = ['دلار', 'درهم', 'دینار', 'یوان', 'تومان']
 const money = (v?: number) => (v ? v.toLocaleString('en-US') : '')
 const parse = (s: string) => Number(s.replace(/[^\d.]/g, '')) || 0
 
@@ -58,7 +58,7 @@ export function BatchLedger() {
             <ChevronDown size={16} className={cx('text-t3 transition-transform', isOpen && 'rotate-180')} />
           </button>
           {isOpen && <div className="space-y-4 border-t border-line p-4">
-            <div className="flex flex-wrap items-center gap-2 text-12"><span className="text-t2">مرحله:</span>{IN_STAGES.map((st, i) => { const cur = IN_STAGES.indexOf(b.stage as typeof IN_STAGES[number]); return <button key={st} type="button" disabled={st === 'رسید به انبار' && !b.receivedAt} title={st === 'رسید به انبار' && !b.receivedAt ? 'رسید انبار از «کالا و کاتالوگ ← در راه و پیش‌ساخت ← ثبت رسید» ثبت می‌شود' : undefined} onClick={() => upd(b.id, (x) => { x.stage = st }, `تغییر مرحلهٔ محموله به «${st}»`)} className={cx('rounded-full border px-2.5 py-0.5 disabled:opacity-40', i === cur ? 'border-transparent bg-brand-solid text-white' : i < cur ? 'border-brand/40 text-brand' : 'border-line text-t2')}>{st}</button> })}{!b.receivedAt && <Button size="sm" variant="ghost" onClick={() => nav('/admin/catalog?tab=incoming')}>ثبت رسید انبار</Button>}</div>
+            <div className="flex flex-wrap items-center gap-2 text-12"><span className="text-t2">مرحله:</span>{stagesFor(b.route).map((st, i) => { const cur = stagesFor(b.route).indexOf(b.stage); return <button key={st} type="button" disabled={st === 'رسید به انبار' && !b.receivedAt} title={st === 'رسید به انبار' && !b.receivedAt ? 'رسید انبار از «کالا و کاتالوگ ← در راه و پیش‌ساخت ← ثبت رسید» ثبت می‌شود' : undefined} onClick={() => upd(b.id, (x) => { x.stage = st }, `تغییر مرحلهٔ محموله به «${st}»`)} className={cx('rounded-full border px-2.5 py-0.5 disabled:opacity-40', i === cur ? 'border-transparent bg-brand-solid text-white' : i < cur ? 'border-brand/40 text-brand' : 'border-line text-t2')}>{st}</button> })}{!b.receivedAt && <Button size="sm" variant="ghost" onClick={() => nav('/admin/catalog?tab=incoming')}>ثبت رسید انبار</Button>}</div>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <Field label="ارز خرید"><Select value={b.currency ?? 'دلار'} other={false} onChange={(v) => upd(b.id, (x) => { x.currency = v }, 'تغییر ارز محموله')} options={CURS} /></Field>
               {b.currency !== 'تومان' && <Field label="نرخ روز خرید (تومان)" hint={<button type="button" className="text-11 text-brand" onClick={async () => { const r = await fetchRate((b.currency ?? 'دلار') as FxCur); upd(b.id, (x) => { x.rate = r.rate }, 'ثبت نرخ روز برای محموله'); toast(`نرخ ${b.currency} ${toman(r.rate)} گذاشته شد.`) }}><RefreshCw size={11} className="ml-0.5 inline" />نرخ روز</button>}><Input className="ltr text-left" inputMode="numeric" value={money(b.rate)} onChange={(e) => upd(b.id, (x) => { x.rate = parse(e.target.value) }, 'تغییر نرخ محموله')} /></Field>}

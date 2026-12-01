@@ -39,8 +39,10 @@ export function ProductCard({ p, u, mini, hover, out, skeleton, cfg: cfgIn, flui
   const camp = d.entities.priceCampaigns?.find((c) => c.active && String(c.products).includes(p.en.split(' ').slice(1, 3).join(' ')))
   const timer = useCountdown(deal ? deal.end : camp ? new Date(new Date(camp.end).getTime() + 864e5 - 1).toISOString() : undefined)
   const fast = on('fast') && fastOn(d.network, unit?.warehouse ?? 'tehran', d.partners) && p.fastEligible && (unit ? unit.warehouse === 'tehran' : (p.qty?.tehran ?? 0) > 0) && !isOut
-  const lineOk = (k: string) => k === 'low' ? on('low') && stock > 0 && stock <= rule('low_stock_threshold') : k === 'origin' ? on('origin') && (unit?.source ?? p.source) === 'amazon' : k === 'bnpl' ? on('bnpl') && !!bnpl : k === 'fast' ? fast : true
-  const fill = (t: string) => t.replace('{اقساط}', fa(bnpl?.installments ?? rule('installments_shown'))).replace('{سرویس}', bnpl?.name ?? '')
+  // برچسب مبدأ: «برچسب روی کارت» منبع تأمین همین واحد یا کالا (آمازون، چین، اقلیم کردستان…) از «گزینه‌های فرم ← منبع تأمین»
+  const originNote = d.opts?.source?.find((o) => o.v === (unit?.source ?? p.source))?.note ?? ''
+  const lineOk = (k: string) => k === 'low' ? on('low') && stock > 0 && stock <= rule('low_stock_threshold') : k === 'origin' ? on('origin') && !!originNote : k === 'bnpl' ? on('bnpl') && !!bnpl : k === 'fast' ? fast : true
+  const fill = (t: string) => t.replace('{مبدأ}', originNote).replace('{اقساط}', fa(bnpl?.installments ?? rule('installments_shown'))).replace('{سرویس}', bnpl?.name ?? '')
   // خط متحرک: خط‌های عمومی (با شرط) + انتخاب و خط اختصاصی همین کالا؛ هر خط آیکون، رنگ، مدت و اهمیت خودش را دارد
   const own = p.pdp?.cardLines; const lib = cfg?.lines ?? []
   const base = own?.mode === 'replace' ? [] : lib.filter((l) => l.on && l.text.trim() && l.scope !== 'manual' && lineOk(l.kind))

@@ -13,10 +13,11 @@ const day = (s?: string) => (s ? s.slice(0, 10) : '')
 const faDate = (s?: string) => (s ? new Date(s).toLocaleDateString('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
 export const blankRoute = (): ImportRoute => ({ origin: 'amazon', store: 'Amazon.com', seller: 'Amazon.com', boughtAt: '', inbound: 'tehran', inAt: '' })
 
+const ORIGIN_L: Record<ImportRoute['origin'], string> = { amazon: 'آمازون', store: 'فروشگاه خارجی', china: 'چین' }
 /** مراحل مسیر واردات به همان ترتیبی که در صفحهٔ کالا نمایش داده می‌شود */
 export const routeSteps = (r: ImportRoute): [string, string | undefined][] => r.inbound === 'baneh'
   ? [['خرید از فروشگاه مبدأ', r.boughtAt], ['ورود به انبار تأمین‌کننده', r.inAt], ['انتقال به انبار تهران', r.transferAt], ['کنترل کیفیت و عکاسی', undefined]]
-  : [[r.origin === 'amazon' ? 'خرید از آمازون' : 'خرید از فروشگاه مبدأ', r.boughtAt], ['ارسال بین‌المللی', undefined], ['ورود به انبار تهران', r.inAt], ['کنترل کیفیت و عکاسی', undefined]]
+  : [[r.origin === 'amazon' ? 'خرید از آمازون' : r.origin === 'china' ? 'سفارش از تأمین‌کنندهٔ چین' : 'خرید از فروشگاه مبدأ', r.boughtAt], [r.origin === 'china' ? 'بازرسی و حمل از چین' : 'ارسال بین‌المللی', undefined], ['ورود به انبار تهران', r.inAt], ['کنترل کیفیت و عکاسی', undefined]]
 
 /** فیگما: صفحهٔ کالا › «مبدأ و مسیر واردات» (دو حالت: آمازون مستقیم به تهران، فروشگاه خارجی از راه انبار تأمین‌کننده) */
 export function RouteEditor({ pdp, onChange }: { pdp: Pdp; onChange: (p: Pdp) => void }) {
@@ -26,11 +27,11 @@ export function RouteEditor({ pdp, onChange }: { pdp: Pdp; onChange: (p: Pdp) =>
     <div className="space-y-3 rounded-2xl border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-1.5 text-13 font-semibold"><Plane size={15} />مبدأ و مسیر واردات</p>{!pdp.route && <Badge tone="warning">هنوز ثبت نشده؛ بخش «مبدأ و مسیر واردات» در صفحهٔ کالا پنهان می‌ماند</Badge>}</div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="مبدأ خرید"><Segmented value={r.origin} onChange={(v) => set(v === 'amazon' ? { origin: v, store: 'Amazon.com', seller: r.seller || 'Amazon.com' } : { origin: v, store: r.store === 'Amazon.com' ? '' : r.store })} options={[['amazon', 'آمازون'], ['store', 'فروشگاه خارجی']]} /></Field>
+        <Field label="مبدأ خرید"><Segmented value={r.origin} onChange={(v) => set(v === 'amazon' ? { origin: v, store: 'Amazon.com', seller: r.seller || 'Amazon.com' } : { origin: v, store: r.store === 'Amazon.com' ? '' : r.store })} options={[['amazon', 'آمازون'], ['store', 'فروشگاه خارجی'], ['china', 'چین']]} /></Field>
         <Field label="انبار ورودی"><Segmented value={r.inbound} onChange={(v) => set({ inbound: v })} options={[['tehran', 'مستقیم انبار تهران'], ['baneh', 'انبار بانه، سپس تهران']]} /></Field>
-        <Field label={r.origin === 'amazon' ? 'نسخهٔ آمازون' : 'نام فروشگاه مبدأ'}><Input className={r.origin === 'amazon' ? 'ltr text-left' : ''} value={r.store} onChange={(e) => set({ store: e.target.value })} placeholder={r.origin === 'amazon' ? 'Amazon.com / Amazon.ae' : 'مثلاً Sharaf DG (بدون نام شهر)'} /></Field>
+        <Field label={r.origin === 'amazon' ? 'نسخهٔ آمازون' : r.origin === 'china' ? 'کارخانه یا فروشنده در چین' : 'نام فروشگاه مبدأ'}><Input className={r.origin === 'amazon' ? 'ltr text-left' : ''} value={r.store} onChange={(e) => set({ store: e.target.value })} placeholder={r.origin === 'amazon' ? 'Amazon.com / Amazon.ae' : r.origin === 'china' ? 'مثلاً فروشندهٔ تأییدشده در علی‌بابا' : 'مثلاً Sharaf DG (بدون نام شهر)'} /></Field>
         <Field label="فروشنده در مبدأ" help="در صفحهٔ کالا: «فروشنده در آمازون»"><Input className="ltr text-left" value={r.seller} onChange={(e) => set({ seller: e.target.value })} /></Field>
-        <Field label={r.origin === 'amazon' ? 'تاریخ خرید از آمازون' : 'تاریخ خرید از فروشگاه مبدأ'}><Input type="date" value={day(r.boughtAt)} onChange={(e) => set({ boughtAt: e.target.value })} /></Field>
+        <Field label={r.origin === 'amazon' ? 'تاریخ خرید از آمازون' : r.origin === 'china' ? 'تاریخ سفارش در چین' : 'تاریخ خرید از فروشگاه مبدأ'}><Input type="date" value={day(r.boughtAt)} onChange={(e) => set({ boughtAt: e.target.value })} /></Field>
         <Field label={r.inbound === 'baneh' ? 'ورود به انبار بانه' : 'ورود به انبار تهران'} error={order ? 'تاریخ ورود نمی‌تواند پیش از تاریخ خرید باشد.' : undefined}><Input type="date" value={day(r.inAt)} onChange={(e) => set({ inAt: e.target.value })} /></Field>
         {r.inbound === 'baneh' && <Field label="انتقال به انبار تهران"><Input type="date" value={day(r.transferAt)} onChange={(e) => set({ transferAt: e.target.value })} /></Field>}
         <Field label="فاکتور خرید" help="فقط برای سوابق داخلی؛ خود فاکتور در سایت نمایش داده نمی‌شود، فقط عبارت «ثبت‌شده در سوابق کالا».">
@@ -39,7 +40,7 @@ export function RouteEditor({ pdp, onChange }: { pdp: Pdp; onChange: (p: Pdp) =>
         </Field>
       </div>
       <ol className="flex flex-wrap items-center gap-1.5 rounded-xl bg-surface-2 p-2 text-11">{routeSteps(r).map(([t, at], i) => <li key={t} className="flex items-center gap-1.5">{i > 0 && <span className="text-t3">←</span>}<span className={cx('rounded-full px-2 py-0.5', at || i === routeSteps(r).length - 1 ? 'bg-success-bg text-success' : 'bg-neutral-bg text-t2')}>{t}{at ? ` · ${faDate(at)}` : ''}</span></li>)}</ol>
-      <p className="text-11 text-t2">متن صفحهٔ کالا: «{r.origin === 'amazon' ? 'این کالا از آمازون خریداری و وارد شده است' : 'این کالا از فروشگاه خارجی خریداری و وارد شده است'}» · {r.inbound === 'baneh' ? 'ورود اول به انبار بانه، سپس انتقال به انبار تهران غنیمت.' : 'خرید مستقیم، ارسال بین‌المللی و ورود به انبار تهران غنیمت.'}</p>
+      <p className="text-11 text-t2">متن صفحهٔ کالا: «{r.origin === 'amazon' ? 'این کالا از آمازون خریداری و وارد شده است' : r.origin === 'china' ? 'این کالا از چین وارد شده است' : 'این کالا از فروشگاه خارجی خریداری و وارد شده است'}» · {r.inbound === 'baneh' ? 'ورود اول به انبار بانه، سپس انتقال به انبار تهران غنیمت.' : 'خرید مستقیم، ارسال بین‌المللی و ورود به انبار تهران غنیمت.'}</p>
     </div>
   )
 }
@@ -97,7 +98,7 @@ export function RouteSummary({ pdp, sealed }: { pdp?: Pdp; sealed: boolean }) {
   if (!pdp) return null; const r = pdp.route; const done = qcDone(pdp, sealed)
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <div className="rounded-xl border border-line p-3 text-12"><p className="mb-1 flex items-center gap-1.5 font-semibold"><Plane size={14} />مبدأ و مسیر واردات</p>{r ? <><p>{r.origin === 'amazon' ? 'آمازون' : 'فروشگاه خارجی'}: <b className="ltr">{r.store}</b> · فروشنده: <span className="ltr">{r.seller}</span></p><p className="mt-1 text-t2">{routeSteps(r).map(([t, at]) => `${t}${at ? ` (${faDate(at)})` : ''}`).join(' ← ')}</p><p className="mt-1">فاکتور خرید: {r.invoice ? (r.invoiceOk ? <Badge tone="success">تأییدشده</Badge> : <Badge tone="warning">منتظر تأیید</Badge>) : <Badge>بارگذاری نشده</Badge>}</p></> : <p className="text-t2">ثبت نشده؛ بخش در صفحهٔ کالا پنهان است.</p>}</div>
+      <div className="rounded-xl border border-line p-3 text-12"><p className="mb-1 flex items-center gap-1.5 font-semibold"><Plane size={14} />مبدأ و مسیر واردات</p>{r ? <><p>{ORIGIN_L[r.origin]}: <b className="ltr">{r.store}</b> · فروشنده: <span className="ltr">{r.seller}</span></p><p className="mt-1 text-t2">{routeSteps(r).map(([t, at]) => `${t}${at ? ` (${faDate(at)})` : ''}`).join(' ← ')}</p><p className="mt-1">فاکتور خرید: {r.invoice ? (r.invoiceOk ? <Badge tone="success">تأییدشده</Badge> : <Badge tone="warning">منتظر تأیید</Badge>) : <Badge>بارگذاری نشده</Badge>}</p></> : <p className="text-t2">ثبت نشده؛ بخش در صفحهٔ کالا پنهان است.</p>}</div>
       <div className="rounded-xl border border-line p-3 text-12"><p className="mb-1 flex items-center gap-1.5 font-semibold"><ShieldCheck size={14} />کنترل کیفیت دو لایه</p><p>{done ? <Badge tone="success">از هر دو لایه عبور کرده</Badge> : <Badge tone="warning">{fa(qcItems(sealed).filter((x) => pdp.qc?.[x]).length)} از {fa(qcItems(sealed).length)} مورد</Badge>}</p><p className="mt-1 text-t2">ویدیوی تست غنیمت: {pdp.videos.some((v) => v.kind === 'ویدیوی تست غنیمت') ? 'دارد' : 'ندارد'}</p></div>
     </div>
   )

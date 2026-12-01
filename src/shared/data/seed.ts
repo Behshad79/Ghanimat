@@ -7,7 +7,7 @@ export type Courier = { name: string; phone: string; plate: string; vehicle: str
 export type Shipment = { id: string; warehouse: string; method: string; shipFee?: number; packPhotos?: { at: string; by: string; src: string }[]; pack?: { at: string; by: string; station: string; scans: { at: string; code: string; productId: string; variationId?: string; unitId?: string; owner: string; ok: boolean; why?: string }[] }; status: string; sla: string; items: { productId: string; unitId: string; qty: number; price: number; cancelled?: boolean; cancelBy?: string; variationId?: string; listPrice?: number }[]; courier: Courier | null; tracking: string; trackingUrl?: string; trackingCarrier?: string; allocReason: string }
 export type Pdp = { videos: { kind: string; url: string; src?: 'upload' | 'link'; file?: { name: string; size: number; poster?: string; duration?: number } }[]; flaws: { zone: string; status: string; note: string }[]; importRoute: string; variantGroup: string; variantLabel: string; variant?: Record<string, string>; covered: string; notCovered: string; saleMode?: 'online' | 'inquiry'; amazonUrl?: string; featured?: boolean; cardLines?: { mode: 'inherit' | 'add' | 'replace'; pick: string[]; custom: { id: string; text: string; icon: string; color: string; dur?: number; weight?: number }[]; over?: Record<string, { dur?: number; weight?: number; text?: string }> }; showQA?: boolean; showReviews?: boolean; headCode?: string; route?: ImportRoute; qc?: Record<string, boolean>; showPriceChart?: boolean; similar?: string[]; trade?: TradeInfo }
 /** مبدأ و مسیر واردات (فیگما: صفحهٔ کالا › مبدأ و مسیر واردات) */
-export type ImportRoute = { origin: 'amazon' | 'store'; store: string; seller: string; boughtAt: string; inbound: 'tehran' | 'baneh'; inAt: string; transferAt?: string; invoice?: string; invoiceOk?: boolean }
+export type ImportRoute = { origin: 'amazon' | 'store' | 'china'; store: string; seller: string; boughtAt: string; inbound: 'tehran' | 'baneh'; inAt: string; transferAt?: string; invoice?: string; invoiceOk?: boolean }
 /** هر تغییر قیمت فروش؛ منبع «نمودار قیمت» صفحهٔ کالا */
 /** فایل کتابخانهٔ رسانه */
 export type MediaItem = { id: string; src: string; name: string; alt: string; w: number; h: number; size: number; type: string; by: string; at: string; optimized: boolean; square?: 'crop' | 'pad'; watermark?: boolean; orig?: { w: number; h: number; size: number }; edited?: string }
@@ -348,7 +348,7 @@ const makeSeedBase = () => ({
   cardBadges: [
     { id: 'fast', label: 'تحویل {مدت_تحویل_سریع} ساعته', rule: 'انبار تهران + کلاس عادی + قبل از ساعت قطع', on: true, rotate: false },
     { id: 'low', label: 'موجودی محدود', rule: 'موجودی ≤ آستانهٔ «موجودی محدود»', on: true, rotate: true },
-    { id: 'origin', label: 'خریداری‌شده از آمازون', rule: 'منبع تأمین واحد = انبارگردانی آمازون', on: true, rotate: true },
+    { id: 'origin', label: 'برچسب مبدأ: {مبدأ} (مثلاً «ارسال از مبدأ آمازون» یا «وارد شده از چین»)', rule: 'منبع تأمین واحد «برچسب روی کارت» داشته باشد', on: true, rotate: true },
     { id: 'bnpl', label: 'پرداخت {تعداد_اقساط} قسطه {سرویس_اقساطی_پیش‌فرض}', rule: 'واجد شرایط اقساط + سرویس پیش‌فرض فعال', on: true, rotate: true },
     { id: 'hot', label: 'پرفروش', rule: '۱۰ فروش در ۷ روز اخیر', on: true, rotate: false },
   ],

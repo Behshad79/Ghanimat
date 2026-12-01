@@ -2,8 +2,8 @@
 // در نسخهٔ نهایی کلید API فقط سمت سرور می‌ماند و پنل از endpoint داخلی `GET /fx/today` می‌خواند.
 import { getDB, mutate } from './store'
 
-export type FxCur = 'دلار' | 'درهم' | 'دینار'
-export const FX_CURS: FxCur[] = ['دلار', 'درهم', 'دینار']
+export type FxCur = 'دلار' | 'درهم' | 'دینار' | 'یوان'
+export const FX_CURS: FxCur[] = ['دلار', 'درهم', 'دینار', 'یوان']
 export type FxResult = { rate: number; at: string; source: 'api' | 'demo' | 'saved'; error?: string }
 
 /** خواندن مقدار با مسیر نقطه‌ای مثل data.usd.sell یا rates[0].price */

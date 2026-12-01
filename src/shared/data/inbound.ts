@@ -4,8 +4,8 @@ import type { DB } from './seed'
 import { labelCode, scanLookup, type StockDB } from './stock'
 import type { Alloc, Fund, FundAdj, InBatch, InItem, InVariant } from './incoming'
 
-export const CURRENCIES = ['دلار', 'درهم', 'دینار', 'یورو', 'لیر', 'تومان'] as const
-export const BUY_SOURCES = ['آمازون', 'نون (Noon)', 'بازار اربیل', 'بازار سلیمانیه', 'فروشگاه رسمی', 'عمده‌فروش', 'یوسف', 'سایر'] as const
+export const CURRENCIES = ['دلار', 'درهم', 'دینار', 'یوان', 'یورو', 'لیر', 'تومان'] as const
+export const BUY_SOURCES = ['آمازون', 'نون (Noon)', 'بازار اربیل', 'بازار سلیمانیه', 'علی‌بابا / ۱۶۸۸ (چین)', 'بازار گوانگژو', 'بازار ییوو', 'کارخانه در چین', 'فروشگاه رسمی', 'عمده‌فروش', 'یوسف', 'سایر'] as const
 
 export type ManifestLine = {
   key: string; owner: string; code: string; title: string; vname?: string; qty: number; packed: number; received: number

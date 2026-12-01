@@ -33,7 +33,7 @@ export function TradePage() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3"><span className={cx('grid size-11 place-items-center rounded-xl', T.on ? 'bg-success-bg text-success' : 'bg-neutral-bg text-t3')}>{T.on ? <Building2 size={20} /> : <Lock size={20} />}</span>
-            <div><b className="text-14">{T.on ? 'امور بازرگانی فعال است' : 'هنوز کارت بازرگانی نداریم'}</b><p className="text-12 text-t2">{T.on ? `${fa(Object.values(T.modules).filter(Boolean).length)} از ${fa(MODS.length)} بخش روشن است. هر بخش را جدا روشن کنید.` : 'پنل مثل الان کار می‌کند: خرید از مسیر فعلی (آمازون، اربیل) بدون ثبت سفارش و ترخیص رسمی.'}</p></div></div>
+            <div><b className="text-14">{T.on ? 'امور بازرگانی فعال است' : 'هنوز کارت بازرگانی نداریم'}</b><p className="text-12 text-t2">{T.on ? `${fa(Object.values(T.modules).filter(Boolean).length)} از ${fa(MODS.length)} بخش روشن است. هر بخش را جدا روشن کنید.` : 'پنل مثل الان کار می‌کند: خرید از مسیر فعلی (آمازون، اربیل، چین) بدون ثبت سفارش و ترخیص رسمی.'}</p></div></div>
           <Toggle on={T.on} onChange={async (v) => { if (v && !(await confirm({ title: 'فعال‌کردن امور بازرگانی', body: 'بعد از فعال‌کردن، هر بخش را جدا روشن کنید. تا بخشی روشن نشود، چیزی در آن تغییر نمی‌کند.', confirm: 'فعال کن' }))) return; set((t) => { t.on = v; if (!v) Object.keys(t.modules).forEach((k) => { t.modules[k as Mod] = false }) }, v ? 'فعال‌کردن امور بازرگانی' : 'غیرفعال‌کردن امور بازرگانی و همهٔ بخش‌ها') }} text="امور بازرگانی" />
         </div>
       </Card>

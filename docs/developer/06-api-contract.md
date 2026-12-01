@@ -151,8 +151,8 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ثبت قیمت فعلی در تاریخچه | [90](../../src/admin/catalog/PdpExtras.tsx#L90) |
-| به‌روزرسانی قیمت با نرخ روز ارز | [123](../../src/admin/catalog/PdpExtras.tsx#L123) |
+| ثبت قیمت فعلی در تاریخچه | [91](../../src/admin/catalog/PdpExtras.tsx#L91) |
+| به‌روزرسانی قیمت با نرخ روز ارز | [124](../../src/admin/catalog/PdpExtras.tsx#L124) |
 ### `src/admin/catalog/Readiness.tsx` — ماژول `products`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -264,9 +264,9 @@
 | حذف قلم از محموله | [94](../../src/admin/inbound/Batches.tsx#L94) |
 | ثبت پرداخت محموله | [122](../../src/admin/inbound/Batches.tsx#L122) |
 | افزودن سریع کالا به محموله | [134](../../src/admin/inbound/Batches.tsx#L134) |
-| ثبت تک‌کالا و موجودی | [237](../../src/admin/inbound/Batches.tsx#L237) |
-| ویرایش جدولی محموله | [342](../../src/admin/inbound/Batches.tsx#L342) |
-| رسید محموله در انبار ورودی | [372](../../src/admin/inbound/Batches.tsx#L372) |
+| ثبت تک‌کالا و موجودی | [250](../../src/admin/inbound/Batches.tsx#L250) |
+| ویرایش جدولی محموله | [355](../../src/admin/inbound/Batches.tsx#L355) |
+| رسید محموله در انبار ورودی | [385](../../src/admin/inbound/Batches.tsx#L385) |
 ### `src/admin/inbound/Control.tsx` — ماژول `inbound`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

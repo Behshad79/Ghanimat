@@ -36,10 +36,12 @@ export const makeEntities = (): Record<string, Rec[]> => ({
     { id: 'sp1', name: 'دفتر اربیل', city: 'اربیل', channel: 'انبارگردانی آمازون', currency: 'دلار', terms: '۳۰٪ پیش‌پرداخت', quality: 96, leadDays: 9, phone: '+964-000-0000', active: true },
     { id: 'sp2', name: 'تأمین‌کنندهٔ دبی', city: 'دبی', channel: 'انبارگردانی آمازون', currency: 'درهم', terms: 'نقد', quality: 92, leadDays: 12, phone: '+971-000-0000', active: true },
     { id: 'sp3', name: 'شریک انبار مهاباد', city: 'مهاباد', channel: 'خرید مستقیم اقلیم کردستان', currency: 'تومان', terms: 'تسویهٔ دوهفته‌ای', quality: 90, leadDays: 2, phone: '044-00000000', active: true },
+    { id: 'sp4', name: 'فورواردر گوانگژو', city: 'گوانگژو (چین)', channel: 'وارداتی از چین', currency: 'یوان', terms: '۳۰٪ پیش‌پرداخت، ۷۰٪ قبل از حمل', quality: 88, leadDays: 18, phone: '+86-000-0000', active: true },
   ],
   purchaseOrders: [
     { id: 'PO-2041', supplier: 'دفتر اربیل', items: 'iPhone 16 Pro ×۶، AirPods Max ×۴', currency: 'دلار', amountFx: 9800, rate: 61500, prepaid: 30, status: 'در راه', eta: d(3) },
     { id: 'PO-2040', supplier: 'تأمین‌کنندهٔ دبی', items: 'MacBook Air M3 ×۳', currency: 'درهم', amountFx: 12600, rate: 16700, prepaid: 100, status: 'دریافت‌شده', eta: d(-6) },
+    { id: 'PO-2042', supplier: 'فورواردر گوانگژو', items: 'هندزفری بی‌سیم ×۲۰۰، پاوربانک ۲۰ هزار ×۱۰۰', currency: 'یوان', amountFx: 46000, rate: 8550, prepaid: 30, status: 'در راه', eta: d(14) },
     { id: 'PO-2039', supplier: 'شریک انبار مهاباد', items: 'Kindle Paperwhite ×۷', currency: 'تومان', amountFx: 60200000, rate: 1, prepaid: 0, status: 'پیش‌نویس', eta: d(10) },
   ],
   inbound: [

@@ -1,7 +1,16 @@
 // کالاهای در راه: خریدی که هنوز نرسیده (آمازون، اربیل و…) تا در فاصلهٔ رسیدن، صفحهٔ کالا، محتوا و «به‌زودی» از قبل آماده شود
 const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString()
 export const IN_STAGES = ['خرید شد', 'در انبار مبدأ', 'در مسیر اربیل', 'رسیده به اربیل', 'در مرز', 'ترخیص شد', 'رسید به انبار'] as const
-export const IN_ROUTES = ['آمازون → اربیل → مرز', 'خرید مستقیم اربیل', 'خرید مستقیم سلیمانیه', 'دبی → بندر', 'خرید داخلی (تأمین‌کنندهٔ ایران)'] 
+export const IN_ROUTES = ['آمازون → اربیل → مرز', 'خرید مستقیم اربیل', 'خرید مستقیم سلیمانیه', 'دبی → بندر', 'خرید داخلی (تأمین‌کنندهٔ ایران)', 'چین → هوایی → فرودگاه امام', 'چین → دریایی → بندرعباس', 'چین → اربیل → مرز', 'چین → ریلی → سرخس']
+/** مرحله‌های محمولهٔ چین: سفارش به کارخانه یا فروشنده، تولید، بازرسی پیش از حمل (QC)، تحویل به فورواردر، حمل، گمرک و ترخیص */
+export const CN_STAGES = ['سفارش به تأمین‌کننده', 'تولید و آماده‌سازی', 'بازرسی پیش از حمل', 'در انبار فورواردر چین', 'در مسیر', 'رسیده به گمرک ایران', 'ترخیص شد', 'رسید به انبار'] as const
+export const CN_ERBIL_STAGES = ['سفارش به تأمین‌کننده', 'بازرسی پیش از حمل', 'در انبار فورواردر چین', 'در مسیر اربیل', 'رسیده به اربیل', 'در مرز', 'ترخیص شد', 'رسید به انبار'] as const
+/** مرحله‌های هر مسیر؛ مرحلهٔ آخر همیشه «رسید به انبار» است */
+export const stagesFor = (route?: string): readonly string[] => route?.startsWith('چین') ? (route.includes('اربیل') ? CN_ERBIL_STAGES : CN_STAGES) : IN_STAGES
+export const isChina = (route?: string) => !!route?.startsWith('چین')
+/** هزینه‌های خاص مسیر چین برای قیمت تمام‌شده: کرایهٔ فورواردر بر اساس وزن یا حجم، بازرسی، بیمهٔ حمل و کارمزد پرداخت */
+export const CN_SHIP_MODES = [{ v: 'air', l: 'هوایی', days: '۷ تا ۱۲ روز', unit: 'کیلوگرم' }, { v: 'sea', l: 'دریایی', days: '۳۵ تا ۵۰ روز', unit: 'مترمکعب (CBM)' }, { v: 'rail', l: 'ریلی', days: '۲۰ تا ۳۰ روز', unit: 'مترمکعب (CBM)' }, { v: 'express', l: 'پست سریع (DHL/FedEx)', days: '۵ تا ۸ روز', unit: 'کیلوگرم' }] as const
+export const CN_INCOTERMS = ['EXW', 'FOB', 'CIF', 'DDP'] as const
 /** تنوع خریداری‌شده (مثلاً «مشکی» ۳ عدد یا «۱۲۸ گیگ» ۴ عدد) با تقسیم بین انبارها؛ suffix روی برچسب می‌نشیند */
 /** سهم هر مالک در هر انبار: «۲ عدد مال یاسین، دست بهشاد در تهران» یعنی { owner: 'ys', wh: 'tehran', qty: 2 } */
 export type Alloc = { owner: string; wh: string; qty: number }
@@ -15,7 +24,7 @@ export type InItem = { id: string; name: string; qty: number; unitCost?: number;
 export type Fund = { id: string; party: string; amount: number; cur?: string; rate?: number; at: string; via?: string; note?: string; by?: string }
 /** توضیح اختلاف پول و کالا برای یک نفر: خرج سفر، کارمزد، پول برگشتی، برداشت شخصی خریدار و…؛ مبلغ به ارز محموله */
 export type FundAdj = { id: string; party: string; amount: number; kind: string; note?: string; at: string; by?: string }
-export type InBatch = { funding?: Fund[]; adjusts?: FundAdj[]; recon?: { at: string; by: string; note?: string }; single?: boolean; buyer?: string; landing?: string; by?: string; id: string; title: string; route: string; supplier?: string; orderedAt: string; eta: string; stage: string; items: InItem[]; note?: string; receivedAt?: string; currency?: string; rate?: number; freight?: number; customs?: number; other?: number; paid?: number; trade?: { ntsw?: string; sata?: string; kotaj?: string; customsValue?: number; duties?: number; customsVat?: number; nwms?: string } }
+export type InBatch = { funding?: Fund[]; adjusts?: FundAdj[]; recon?: { at: string; by: string; note?: string }; single?: boolean; buyer?: string; landing?: string; by?: string; id: string; title: string; route: string; supplier?: string; orderedAt: string; eta: string; stage: string; items: InItem[]; note?: string; receivedAt?: string; currency?: string; rate?: number; freight?: number; customs?: number; other?: number; paid?: number; china?: { platform?: string; orderNo?: string; forwarder?: string; mode?: string; incoterm?: string; weightKg?: number; cbm?: number; qc?: 'pending' | 'passed' | 'failed'; qcNote?: string; tracking?: string }; trade?: { ntsw?: string; sata?: string; kotaj?: string; customsValue?: number; duties?: number; customsVat?: number; nwms?: string } }
 
 export function makeIncoming(): InBatch[] {
   return [
@@ -33,6 +42,14 @@ export function makeIncoming(): InBatch[] {
     { id: 'IN-1405-B1', title: 'خرید بهشاد از یوسف', buyer: 'gh', landing: 'tehran', by: 'بهشاد', route: 'خرید داخلی (تأمین‌کنندهٔ ایران)', supplier: 'یوسف', orderedAt: day(-1), eta: day(2), stage: 'خرید شد', currency: 'تومان', rate: 1, paid: 74000000, funding: [{ id: 'f1', party: 'gh', amount: 74000000, at: day(-1), via: 'کارت به کارت', by: 'بهشاد' }], recon: { at: day(-1), by: 'بهشاد', note: 'فاکتور یوسف با پرداخت یکی است' },
       items: [{ id: 'ii24', name: 'هدفون سونی WH-1000XM5', qty: 4, owner: 'gh', code: 'GH-P-000405', unitCost: 18500000, sellPrice: 22900000, source: 'یوسف', brand: 'سونی', category: 'هدفون', by: 'بهشاد', at: day(-1),
         variants: [{ id: 'v1', label: 'مشکی', qty: 2, suffix: 'V1', split: { tehran: 2 } }, { id: 'v2', label: 'نقره‌ای', qty: 2, suffix: 'V2', split: { tehran: 1, mahabad: 1 } }] }] },
+    { id: 'IN-1405-C1', title: 'بار چین · گوانگژو (لوازم جانبی)', buyer: 'gh', landing: 'tehran', by: 'بهشاد', route: 'چین → هوایی → فرودگاه امام', supplier: 'فورواردر گوانگژو', orderedAt: day(-12), eta: day(9), stage: 'در انبار فورواردر چین', currency: 'یوان', rate: 8550, freight: 31000000, customs: 18000000, other: 2500000, paid: 0, note: 'هوایی تا فرودگاه امام؛ بازرسی پیش از حمل انجام شد',
+      china: { platform: 'علی‌بابا', orderNo: 'PI-GZ-24117', forwarder: 'فورواردر گوانگژو', mode: 'air', incoterm: 'FOB', weightKg: 86, cbm: 0.6, qc: 'passed', tracking: 'CN884120561' },
+      funding: [{ id: 'f1', party: 'gh', amount: 13800, at: day(-12), via: 'حوالهٔ یوان (صرافی چین)', note: '۳۰٪ پیش‌پرداخت', by: 'بهشاد' }],
+      items: [
+        { id: 'ic1', name: 'هندزفری بی‌سیم ANC با کیس شارژ', qty: 200, owner: 'gh', code: 'GH-P-000420', unitCost: 95, sellPrice: 1450000, source: 'علی‌بابا / ۱۶۸۸ (چین)', category: 'هدفون', by: 'بهشاد', at: day(-12),
+          variants: [{ id: 'v1', label: 'مشکی', qty: 120, suffix: 'V1', split: { tehran: 90, mahabad: 30 } }, { id: 'v2', label: 'سفید', qty: 80, suffix: 'V2', split: { tehran: 60, mahabad: 20 } }] },
+        { id: 'ic2', name: 'پاوربانک ۲۰٬۰۰۰ میلی‌آمپر فست‌شارژ ۲۲.۵ وات', qty: 100, owner: 'gh', code: 'GH-P-000421', unitCost: 270, sellPrice: 3290000, source: 'کارخانه در چین', category: 'لوازم جانبی', split: { tehran: 70, mahabad: 30 }, by: 'بهشاد', at: day(-12) },
+      ] },
     { id: 'IN-1405-08', title: 'خرید آمازون آبان', route: 'آمازون → اربیل → مرز', supplier: 'انبار آمازون اربیل', orderedAt: day(-6), eta: day(20), stage: 'در مسیر اربیل', currency: 'دلار', rate: 61500, freight: 42000000, customs: 65000000, other: 8000000, paid: 400000000, note: 'بار هوایی تا اربیل، بعد زمینی تا مرز باشماق',
       items: [
         { id: 'ii1', name: 'AirPods Pro 2 (USB-C)', qty: 30, unitCost: 189, amazonUrl: 'https://www.amazon.com/dp/B0CHWRXH8B', productId: 'pin1' },

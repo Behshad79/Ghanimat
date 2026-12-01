@@ -36,11 +36,11 @@ export function makeStoreCfg() {
       docs: {} as Record<string, boolean>,
     },
     fx: {
-      rates: { دلار: 61500, درهم: 16700, دینار: 47 } as Record<'دلار' | 'درهم' | 'دینار', number>,
+      rates: { دلار: 61500, درهم: 16700, دینار: 47, یوان: 8550 } as Record<'دلار' | 'درهم' | 'دینار' | 'یوان', number>,
       updatedAt: new Date(Date.now() - 3 * 36e5).toISOString(), source: 'manual' as 'manual' | 'api',
       api: { on: true, mode: 'demo' as 'demo' | 'live', name: '', url: '', keyHeader: 'Authorization', key: '', unit: 'تومان' as 'تومان' | 'ریال',
-        codes: { دلار: 'usd', درهم: 'aed', دینار: 'iqd' } as Record<'دلار' | 'درهم' | 'دینار', string>,
-        paths: { دلار: 'usd.sell', درهم: 'aed.sell', دینار: 'iqd.sell' } as Record<'دلار' | 'درهم' | 'دینار', string>, autoMin: 60 },
+        codes: { دلار: 'usd', درهم: 'aed', دینار: 'iqd', یوان: 'cny' } as Record<'دلار' | 'درهم' | 'دینار' | 'یوان', string>,
+        paths: { دلار: 'usd.sell', درهم: 'aed.sell', دینار: 'iqd.sell', یوان: 'cny.sell' } as Record<'دلار' | 'درهم' | 'دینار' | 'یوان', string>, autoMin: 60 },
     },
     pdp: {
       insurance: { on: true, rate: 1.5, min: 150000, max: 5000000, title: 'بیمهٔ سفارش برای این کالا', terms: 'پوشش آسیب یا مشکل در فرایند ارسال.', minPrice: 5000000 },

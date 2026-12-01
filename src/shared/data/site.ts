@@ -67,7 +67,7 @@ export const makeSite = () => ({
     showTimer: true, showRating: true, showCompare: true, showFast: true, showGrade: true, showHot: true, showOutOfStock: true,
     lines: [
       { id: 'low', kind: 'low', text: 'موجودی محدود', on: true },
-      { id: 'origin', kind: 'origin', text: 'ارسال از مبدأ آمازون', on: true },
+      { id: 'origin', kind: 'origin', text: '{مبدأ}', on: true },
       { id: 'bnpl', kind: 'bnpl', text: 'خرید {اقساط} قسطه {سرویس}', on: true },
       { id: 'fast', kind: 'fast', text: 'ارسال سریع همین امروز', on: true, icon: 'zap', color: '#16a34a' },
       { id: 'warranty', kind: 'custom', text: '۷ روز کاری مهلت بازگشت', on: true, icon: 'shield', color: '#16a34a', scope: 'manual' },

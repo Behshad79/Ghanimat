@@ -7,7 +7,7 @@ import { KPI } from '@/shared/ui/page'
 import { Modal, toast } from '@/shared/ui/overlay'
 import { getDB, mutate, notify, useDB } from '@/shared/lib/store'
 import { fa } from '@/shared/lib/fa'
-import { IN_ROUTES, IN_STAGES, type InBatch, type InItem } from '@/shared/data/incoming'
+import { IN_ROUTES, IN_STAGES, stagesFor, type InBatch, type InItem } from '@/shared/data/incoming'
 import type { Product } from '@/shared/data/seed'
 import { ProductImg } from '../pages/_shared'
 
@@ -56,13 +56,13 @@ export function Incoming() {
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-info-bg px-4 py-3 text-12 text-info"><span>روند: خرید را با فهرست یا لینک آمازون ثبت کنید ← تا رسیدن، صفحهٔ کامل کالا، سناریوی اینستاگرام و مقاله را آماده کنید ← اگر خواستید در «به‌زودی» نشان دهید ← هنگام رسید فقط تعداد واقعی، بارکد، کد و رنگ را وارد و یک‌جا منتشر کنید.</span>
       <Button variant="primary" icon={<Plus size={14} />} onClick={() => setBatchForm({ id: `IN-${Date.now().toString(36).slice(-4).toUpperCase()}`, title: '', route: IN_ROUTES[0], orderedAt: new Date().toISOString(), eta: new Date(Date.now() + 20 * 864e5).toISOString(), stage: IN_STAGES[0], items: [] })}>ثبت خرید در راه</Button></div>
 
-    {open.length === 0 && <Card><EmptyState title="خرید در راهی ثبت نشده است." desc="خرید آمازون یا اربیل را از همان روز خرید ثبت کنید تا صفحه و محتوا تا رسیدنش آماده شود." /></Card>}
-    {open.map((b) => { const dl = daysTo(b.eta); const si = IN_STAGES.indexOf(b.stage as any); return (
+    {open.length === 0 && <Card><EmptyState title="خرید در راهی ثبت نشده است." desc="خرید آمازون، اربیل یا چین را از همان روز خرید ثبت کنید تا صفحه و محتوا تا رسیدنش آماده شود." /></Card>}
+    {open.map((b) => { const dl = daysTo(b.eta); const ST = stagesFor(b.route); const si = ST.indexOf(b.stage); return (
       <Card key={b.id} title={<span className="flex flex-wrap items-center gap-2">{b.title}<Badge dot={false}>{b.id}</Badge><Badge tone={dl < 0 ? 'danger' : dl <= 3 ? 'warning' : 'info'}>{dl < 0 ? `${fa(-dl)} روز تأخیر` : dl === 0 ? 'امروز می‌رسد' : `${fa(dl)} روز تا رسیدن`}</Badge></span>}
         actions={<span className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => setBatchForm(structuredClone(b))}>ویرایش</Button><Button size="sm" icon={<Plus size={13} />} onClick={() => setAdd(b.id)}>افزودن اقلام</Button><Button size="sm" variant="primary" icon={<PackageCheck size={13} />} disabled={!b.items.length} onClick={() => setRecv(b.id)}>رسید و انتشار</Button></span>} pad={false}>
         <div className="space-y-3 p-4">
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-12 text-t2"><span>مسیر: {b.route}</span>{b.supplier && <span>تأمین‌کننده: {b.supplier}</span>}<span>خرید: {new Date(b.orderedAt).toLocaleDateString('fa-IR')}</span><span>رسیدن حدودی: {new Date(b.eta).toLocaleDateString('fa-IR')}</span>{b.note && <span>{b.note}</span>}</div>
-          <ol className="flex flex-wrap gap-1" aria-label="مرحلهٔ محموله">{IN_STAGES.map((s, i) => <li key={s}><button onClick={() => upd(b.id, (x) => { x.stage = s }, `مرحلهٔ محموله: ${s}`)} className={cx('rounded-full px-2.5 py-1 text-11 transition', i < si ? 'bg-success-bg text-success' : i === si ? 'bg-brand-solid font-semibold text-white' : 'bg-neutral-bg text-t2 hover:bg-line')}>{s}</button></li>)}</ol>
+          <ol className="flex flex-wrap gap-1" aria-label="مرحلهٔ محموله">{ST.map((s, i) => <li key={s}><button onClick={() => upd(b.id, (x) => { x.stage = s }, `مرحلهٔ محموله: ${s}`)} className={cx('rounded-full px-2.5 py-1 text-11 transition', i < si ? 'bg-success-bg text-success' : i === si ? 'bg-brand-solid font-semibold text-white' : 'bg-neutral-bg text-t2 hover:bg-line')}>{s}</button></li>)}</ol>
         </div>
         {b.items.length === 0 ? <div className="border-t border-line p-4"><EmptyState title="هنوز قلمی ثبت نشده است." action={<Button size="sm" onClick={() => setAdd(b.id)}>افزودن اقلام</Button>} /></div> :
           <div className="overflow-x-auto border-t border-line"><table className="gh-table w-full text-12"><thead><tr className="bg-surface-2">{['کالا', 'تعداد', 'صفحهٔ کالا', 'محتوا', 'به‌زودی', ''].map((h) => <th key={h} className="p-2 text-right font-medium">{h}</th>)}</tr></thead><tbody>
@@ -90,11 +90,11 @@ function BatchForm({ b, onClose }: { b: InBatch; onClose: () => void }) {
   return <Modal open onClose={onClose} title={exists ? 'ویرایش خرید در راه' : 'ثبت خرید در راه'} footer={<><Button variant="primary" disabled={!f.title.trim()} onClick={() => { mutate((x) => { const i = x.incoming.findIndex((y) => y.id === f.id); if (i >= 0) x.incoming[i] = f; else x.incoming.unshift(f) }, { action: exists ? 'ویرایش خرید در راه' : 'ثبت خرید در راه', target: f.title }); toast(exists ? 'ذخیره شد.' : 'خرید ثبت شد؛ حالا اقلام را اضافه کنید.'); onClose() }}>ذخیره</Button>{exists && <Button variant="danger" onClick={() => { mutate((x) => { x.incoming = x.incoming.filter((y) => y.id !== f.id) }, { action: 'حذف خرید در راه', target: f.title }); onClose() }}>حذف</Button>}</>}>
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="sm:col-span-2"><Field label="عنوان خرید"><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثلاً خرید آمازون آذر" /></Field></div>
-      <Field label="مسیر"><Select value={f.route} onChange={(v) => setF({ ...f, route: v })} options={IN_ROUTES} /></Field>
+      <Field label="مسیر"><Select value={f.route} onChange={(v) => setF({ ...f, route: v, stage: stagesFor(v).includes(f.stage) ? f.stage : stagesFor(v)[0] })} options={IN_ROUTES} /></Field>
       <Field label="تأمین‌کننده (اختیاری)"><Input value={f.supplier ?? ''} onChange={(e) => setF({ ...f, supplier: e.target.value })} /></Field>
       <Field label="تاریخ خرید"><Input type="date" value={f.orderedAt.slice(0, 10)} onChange={(e) => setF({ ...f, orderedAt: new Date(e.target.value).toISOString() })} /></Field>
       <Field label="رسیدن حدودی" help="روی صفحه‌های «به‌زودی» هم همین تاریخ نشان داده می‌شود."><Input type="date" value={f.eta.slice(0, 10)} onChange={(e) => setF({ ...f, eta: new Date(e.target.value).toISOString() })} /></Field>
-      <Field label="مرحله"><Select value={f.stage} onChange={(v) => setF({ ...f, stage: v })} options={[...IN_STAGES]} other={false} /></Field>
+      <Field label="مرحله"><Select value={f.stage} onChange={(v) => setF({ ...f, stage: v })} options={[...stagesFor(f.route)]} other={false} /></Field>
       <Field label="یادداشت"><Input value={f.note ?? ''} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
     </div>
   </Modal>

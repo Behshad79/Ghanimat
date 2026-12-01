@@ -112,7 +112,7 @@ export const st = (k: string) => STATUS[k] ?? { label: k, tone: 'neutral' as Ton
 
 export const CONDITION: Record<string, string> = { sealed: 'اکبند - پلمپ', openbox: 'جعبه‌باز', used: 'استوک - تست‌شده' }
 export const WAREHOUSE: Record<string, string> = { tehran: 'انبار تهران', mahabad: 'انبار مهاباد' }
-export const SOURCE: Record<string, string> = { amazon: 'انبارگردانی آمازون', kurdistan: 'خرید مستقیم اقلیم کردستان' }
+export const SOURCE: Record<string, string> = { amazon: 'انبارگردانی آمازون', kurdistan: 'خرید مستقیم اقلیم کردستان', china: 'وارداتی از چین', uae: 'خرید عمده از دبی' }
 
 // Glossary (بخش ۴.۳ قاعدهٔ ۷)
 export const GLOSSARY: [string, string][] = [

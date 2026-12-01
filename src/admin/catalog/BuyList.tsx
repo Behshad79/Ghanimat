@@ -11,7 +11,7 @@ import { IN_ROUTES } from '@/shared/data/incoming'
 import { ProductImg } from '../pages/_shared'
 import { stockOf } from './Catalog'
 
-const CURS = ['دلار', 'درهم', 'دینار', 'تومان']
+const CURS = ['دلار', 'درهم', 'دینار', 'یوان', 'تومان']
 /** شاخص‌های فروش هر کالا در بازهٔ اخیر: تعداد، فروش، سود، سرعت فروش و روزهای پوشش موجودی */
 export function salesStats(d: DB, days = 90) {
   const since = new Date(Date.now() - days * 864e5).toISOString()

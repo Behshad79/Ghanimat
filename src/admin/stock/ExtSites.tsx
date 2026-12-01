@@ -166,7 +166,7 @@ function ExtCard({ e }: { e: ExtSite }) {
       <Toggle on={e.webhook} onChange={(v) => up((y) => { y.webhook = v }, 'تغییر وب‌هوک سایت شریک')} text="وب‌هوک لحظه‌ای (به‌جای همگام‌سازی هر ۱۵ دقیقه)" />
       <Toggle on={!!e.autoImport} onChange={(v) => up((y) => { y.autoImport = v }, 'تغییر ثبت خودکار سفارش سایت شریک')} text="سفارش‌هایی که کد غنیمت دارند خودکار در دفتر ثبت شوند" />
     </div>
-    <p className="mt-2 flex flex-wrap items-center gap-2 text-11 text-t2"><Webhook size={13} />نشانی وب‌هوک برای ووکامرس: <bdi dir="ltr" className="rounded bg-neutral-bg px-1.5 font-mono">https://api.ghanimat.ir/hooks/woo/{e.partyId}</bdi> · رویدادها: order.created، order.updated، order.refunded · آخرین همگام‌سازی {e.lastSync ? rel(e.lastSync) : '—'}</p>
+    <p className="mt-2 flex flex-wrap items-center gap-2 text-11 text-t2"><Webhook size={13} />نشانی وب‌هوک برای ووکامرس: <bdi dir="ltr" className="rounded bg-neutral-bg px-1.5 font-mono">https://api.ghanimat.com/hooks/woo/{e.partyId}</bdi> · رویدادها: order.created، order.updated، order.refunded · آخرین همگام‌سازی {e.lastSync ? rel(e.lastSync) : '—'}</p>
 
     <div className="mt-4 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
       <div>

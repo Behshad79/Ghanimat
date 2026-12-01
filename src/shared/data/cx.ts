@@ -172,7 +172,7 @@ export const makeCxEntities = (): Record<string, Rec[]> => ({
 export const makeCxSettings = () => ({
   auth: { otpLength: 6, resendSeconds: 120, maxAttempts: 5, lockMinutes: 15, maxResends: 3, codeExpiryMinutes: 2, passwordMin: 8, passwordNeedsDigit: true, passwordNeedsLetter: true, allowPasswordLogin: true, mergeGuestCart: true, signupReferral: true },
   search: { aiSearch: true, recentCount: 6, suggestCount: 8, didYouMean: true, imageSearch: true, placeholder: 'جست‌وجوی محصول، برند یا مدل…' },
-  support: { hours: '۹ تا ۲۱', days: 'شنبه تا پنجشنبه', offlineMessage: 'کارشناسان ما الان آنلاین نیستند؛ پیام بگذارید، اول وقت پاسخ می‌دهیم.', queueMessage: 'شما در صف هستید؛ میانگین انتظار کمتر از ۳ دقیقه است.', autoCloseDays: 3, reopenDays: 7, maxFiles: 5, maxFileMb: 10, rateAfterClose: true, phone: '021-61887700', chatEnabled: true, aiFirst: true },
+  support: { hours: '۹ تا ۲۱', days: 'شنبه تا پنجشنبه', offlineMessage: 'کارشناسان ما الان آنلاین نیستند؛ پیام بگذارید، اول وقت پاسخ می‌دهیم.', queueMessage: 'شما در صف هستید؛ میانگین انتظار کمتر از ۳ دقیقه است.', autoCloseDays: 3, reopenDays: 7, maxFiles: 5, maxFileMb: 10, rateAfterClose: true, phone: '021-82806074', chatEnabled: true, aiFirst: true },
   wallet: { minWithdraw: 100000, withdrawDays: 2, topupMin: 50000, topupMax: 200000000, combinedPayment: true, giftCardWithCode: true, refundDefault: 'کیف پول' },
   referral: { inviterReward: 300000, inviteeReward: 500000, minFirstOrder: 3000000, rewardAfter: 'پایان مهلت مرجوعی سفارش اول', active: true },
   reviews: { needPurchase: true, editRequiresReapproval: true, maxPhotos: 6, maxVideos: 1, rewardAmount: 50000, aiSummary: true },

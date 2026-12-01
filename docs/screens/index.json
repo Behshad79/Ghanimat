@@ -300,6 +300,11 @@
   "admin-remote.jpg"
  ],
  [
+  "/admin/mail",
+  "/admin/mail",
+  "admin-mail.jpg"
+ ],
+ [
   "/admin/team",
   "/admin/team",
   "admin-team.jpg"

@@ -6,7 +6,7 @@
 
 1. **REST با JSON**، پیشوند `/api/v1`، احراز هویت با توکن حامل (JWT کوتاه‌عمر + refresh) پس از ورود با کد یکبارمصرف پیامکی.
 2. **هر مجموعه در `04-data-model.md` یک منبع (resource) است**: `GET /api/v1/{collection}` با صفحه‌بندی (`page`، `size`)، مرتب‌سازی (`sort`)، جست‌وجو (`q`) و فیلتر وضعیت (`status` با کدهای `05-statuses-and-rules.md`)؛ `GET/PATCH/DELETE /api/v1/{collection}/{id}` و `POST /api/v1/{collection}`.
-3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (402 فراخوانی در کد، هر کدام با خط دقیق).
+3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (411 فراخوانی در کد، هر کدام با خط دقیق).
 4. **دسترسی سمت سرور** با همان شناسه‌های ماژول `03-screens-and-routes.md` و جدول مجوز عملیات (`perms`: `allow` / `approve` / `deny`). عملیات نیازمند تأیید یک ردیف در `approvals` می‌سازد.
 5. **لاگ ممیزی** برای همهٔ عملیات نوشتنی: کاربر، عملیات، هدف، مقدار قبل و بعد، زمان، IP. ساختار ردیف همان `audit` در دادهٔ نمونه.
 6. **حذف نرم**: حذف به `trash` می‌رود و قابل بازگردانی است.
@@ -317,6 +317,19 @@
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
 | تغییر شهرهای منطقهٔ ارسال | [21](../../src/admin/logistics/ZoneMap.tsx#L21) |
+### `src/admin/mail/Mail.tsx` — ماژول `mail`
+
+| عملیات (ثبت در لاگ ممیزی) | خط |
+|---|---|
+| مشاهدهٔ صندوق ایمیل عضو (نظارت مدیر کل) | [35](../../src/admin/mail/Mail.tsx#L35) |
+| حذف همیشگی ایمیل | [82](../../src/admin/mail/Mail.tsx#L82) |
+| ارسال ایمیل | [197](../../src/admin/mail/Mail.tsx#L197) |
+| ویرایش صندوق ایمیل | [243](../../src/admin/mail/Mail.tsx#L243) |
+| ساخت صندوق ایمیل | [246](../../src/admin/mail/Mail.tsx#L246) |
+| بازنشانی رمز ایمیل | [254](../../src/admin/mail/Mail.tsx#L254) |
+| حذف صندوق ایمیل | [256](../../src/admin/mail/Mail.tsx#L256) |
+| ساخت رمز برنامه برای ایمیل | [325](../../src/admin/mail/Mail.tsx#L325) |
+| تأیید رکورد DNS ایمیل | [366](../../src/admin/mail/Mail.tsx#L366) |
 ### `src/admin/media/Media.tsx` — ماژول `media`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -799,11 +812,11 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تغییر وضعیت مرسوله | [322](../../src/shared/data/seed.ts#L322) |
-| پیش‌نویس پاسخ تیکت | [323](../../src/shared/data/seed.ts#L323) |
-| درخواست بازگشت وجه | [324](../../src/shared/data/seed.ts#L324) |
-| مشاهدهٔ دادهٔ حساس | [325](../../src/shared/data/seed.ts#L325) |
-| تغییر موجودی | [326](../../src/shared/data/seed.ts#L326) |
+| تغییر وضعیت مرسوله | [323](../../src/shared/data/seed.ts#L323) |
+| پیش‌نویس پاسخ تیکت | [324](../../src/shared/data/seed.ts#L324) |
+| درخواست بازگشت وجه | [325](../../src/shared/data/seed.ts#L325) |
+| مشاهدهٔ دادهٔ حساس | [326](../../src/shared/data/seed.ts#L326) |
+| تغییر موجودی | [327](../../src/shared/data/seed.ts#L327) |
 ### `src/shared/lib/fx.ts` — ماژول `(مشترک)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

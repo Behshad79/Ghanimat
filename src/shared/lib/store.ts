@@ -6,7 +6,7 @@ import { ledgerHook } from '../data/ledger'
 import { warrantyHook } from './warranty'
 
 // ───── پایگاه‌دادهٔ نمونه: در مرورگر ذخیره می‌شود و با «بازنشانی دادهٔ نمونه» به حالت اول برمی‌گردد ─────
-const DB_KEY = 'ghanimat-demo-db-v103'
+const DB_KEY = 'ghanimat-demo-db-v105'
 const S_KEY = 'ghanimat-demo-session-v2'
 const read = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch { return null } }
 /** ذخیره‌سازی مرورگر ممکن است در دسترس نباشد؛ پنل بدون آن هم باید کار کند */
@@ -19,7 +19,7 @@ export const getDB = () => db
 export function useDB(): DB { return useSyncExternalStore(subDB, getDB) }
 // ───── سند خودکار لاگ ممیزی: مقایسهٔ قبل و بعد هر اقدام، تا روشن باشد دقیقاً چه چیزی عوض شد ─────
 const SENSITIVE = /تسویه|بازگشت وجه|قیمت|موجودی|دسترسی|نقش|حذف|لغو|غیرفعال|شریک|پرداخت|مالک/
-const KEY_LABEL: Record<string, string> = { orders: 'سفارش', products: 'کالا', units: 'واحد', refunds: 'بازگشت وجه', team: 'عضو تیم', access: 'دسترسی', roleDefs: 'نقش', rules: 'قانون', txns: 'تراکنش', returns: 'مرجوعی', customers: 'مشتری' }
+const KEY_LABEL: Record<string, string> = { orders: 'سفارش', products: 'کالا', units: 'واحد', refunds: 'بازگشت وجه', team: 'عضو تیم', access: 'دسترسی', roleDefs: 'نقش', rules: 'قانون', mail: 'ایمیل سازمانی', txns: 'تراکنش', returns: 'مرجوعی', customers: 'مشتری' }
 const STOCK_LABEL: Record<string, string> = { lots: 'موجودی شرکا', sales: 'فروش شرکا', settlements: 'تسویه', parties: 'شریک', warehouses: 'انبار', channels: 'کانال فروش', agreements: 'قرارداد سهم', codes: 'بارکد شریک', rules: 'قاعدهٔ تسویه' }
 const FIELD: Record<string, string> = { status: 'وضعیت', qty: 'تعداد', price: 'قیمت', cost: 'بهای تمام‌شده', shipments: 'مرسوله', items: 'اقلام', warehouse: 'انبار', owner: 'مالک', amount: 'مبلغ', active: 'فعال', role: 'نقش', tracking: 'کد رهگیری', courier: 'پیک', pack: 'بسته‌بندی', priceNew: 'قیمت نو', discount: 'تخفیف', total: 'جمع', handlingFee: 'هزینهٔ ارسال', sellerPct: 'درصد فروشنده', title: 'عنوان', cancelled: 'لغو', variations: 'تنوع‌ها' }
 const short = (v: unknown) => { const t = typeof v === 'string' ? v : JSON.stringify(v); return t === undefined ? '—' : t.length > 48 ? `${t.slice(0, 46)}…` : t }

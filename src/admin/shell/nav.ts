@@ -1,6 +1,7 @@
-import { FileBarChart, NotebookPen, Images, Landmark, Workflow, Zap, Flame, PhoneCall, Newspaper, ListChecks, Archive, IdCard, Trash2, PanelsTopLeft, Inbox, SlidersHorizontal, MessagesSquare, Share2 as SocialIcon, LayoutTemplate, Cable, BadgePercent, Activity, BarChart3, Bot, Boxes, Building2, CircleDollarSign, FileText, Headphones, Home, Megaphone, MessageSquareText, PackageSearch, Palette, Printer, Rocket, RotateCcw, Scale, Search, ServerCog, Settings, Share2, ShoppingBag, Store, Tags, Truck, Users, UsersRound, Warehouse, ScanLine, HandCoins, type LucideIcon } from 'lucide-react'
+import { Mail as MailIcon, FileBarChart, NotebookPen, Images, Landmark, Workflow, Zap, Flame, PhoneCall, Newspaper, ListChecks, Archive, IdCard, Trash2, PanelsTopLeft, Inbox, SlidersHorizontal, MessagesSquare, Share2 as SocialIcon, LayoutTemplate, Cable, BadgePercent, Activity, BarChart3, Bot, Boxes, Building2, CircleDollarSign, FileText, Headphones, Home, Megaphone, MessageSquareText, PackageSearch, Palette, Printer, Rocket, RotateCcw, Scale, Search, ServerCog, Settings, Share2, ShoppingBag, Store, Tags, Truck, Users, UsersRound, Warehouse, ScanLine, HandCoins, type LucideIcon } from 'lucide-react'
 import type { DB } from '@/shared/data/seed'
 import { minsLeft } from '@/shared/lib/fa'
+import { currentUser } from '@/shared/lib/store'
 
 export type NavItem = { id: string; label: string; icon: LucideIcon; path: string; group: string; soon?: boolean; urgent?: boolean; also?: string; count?: (d: DB) => number }
 // منوی کناری: «امروز» پنج کار پرتکرار روزانه است و همیشه باز می‌ماند؛ بقیهٔ گروه‌ها آکاردئونی‌اند (یکی باز)، به ترتیب اولویت کار.
@@ -51,6 +52,7 @@ export const NAV: NavItem[] = [
   { id: 'blog', label: 'وبلاگ و ویدیوها', icon: Newspaper, path: '/admin/blog', group: 'سایت و محتوا', count: (d) => d.blog.comments.filter((c) => c.status === 'pending').length },
   { id: 'site', label: 'سربرگ، منو و فوتر', icon: PanelsTopLeft, path: '/admin/site', group: 'سایت و محتوا', count: (d) => (JSON.stringify(d.site) !== JSON.stringify(d.sitePublished) ? 1 : 0) },
   { id: 'experience', label: 'تنظیمات سایت و پنل مشتری', icon: SlidersHorizontal, path: '/admin/experience', group: 'سایت و محتوا' },
+  { id: 'mail', label: 'ایمیل سازمانی', icon: MailIcon, path: '/admin/mail', group: 'سازمان و تیم', count: (d) => { const u = currentUser(); if (!u || !d.mail) return 0; const ids = new Set(d.mail.boxes.filter((b) => b.ownerId === u.id || b.members.some((m) => m.userId === u.id)).map((b) => b.id)); return d.mail.messages.filter((m) => ids.has(m.box) && m.folder === 'inbox' && !m.read).length } },
   { id: 'team', label: 'تیم و دسترسی', icon: UsersRound, path: '/admin/team', group: 'سازمان و تیم' },
   { id: 'people', label: 'پرسنل، قرارداد و حقوق', icon: IdCard, path: '/admin/people', group: 'سازمان و تیم', count: (d) => d.people.flatMap((e) => e.pay).filter((p) => p.status === 'due').length },
   { id: 'branches', label: 'شعب غنیمت', icon: Building2, path: '/admin/branches', group: 'سازمان و تیم' },

@@ -43,6 +43,7 @@
 | سایت و محتوا | وبلاگ و ویدیوها | `/admin/blog` | `blog` |
 | سایت و محتوا | سربرگ، منو و فوتر | `/admin/site` | `site` |
 | سایت و محتوا | تنظیمات سایت و پنل مشتری | `/admin/experience` | `experience` |
+| سازمان و تیم | ایمیل سازمانی | `/admin/mail` | `mail` |
 | سازمان و تیم | تیم و دسترسی | `/admin/team` | `team` |
 | سازمان و تیم | پرسنل، قرارداد و حقوق | `/admin/people` | `people` |
 | سازمان و تیم | شعب غنیمت | `/admin/branches` | `branches` |
@@ -120,6 +121,7 @@
 | `/admin/messaging` | پیامک و پیگیری خودکار | بازاریابی | `Messaging` · `src/admin/cx/Messaging.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، مدیر شعبهٔ شریک (دسترسی گسترده) | ![](../screens/admin-messaging.jpg) |
 | `/admin/calls` | تلفن و تماس‌ها | مشتریان و پشتیبانی | `Calls` · `src/admin/cx/Calls.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، مدیر شعبهٔ شریک (دسترسی گسترده) | ![](../screens/admin-calls.jpg) |
 | `/admin/remote` | ربات تلگرام و فرمان پیامکی | سیستم | `Remote` · `src/admin/cx/Remote.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی) | ![](../screens/admin-remote.jpg) |
+| `/admin/mail` | ایمیل سازمانی | سازمان و تیم | `Mail` · `src/admin/mail/Mail.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، مدیر عملیات، کارشناس پشتیبانی، کارشناس مالی، مارکتینگ، سئو و رشد، مدیر شعبهٔ شریک (دسترسی گسترده)، کارشناس کنترل کیفیت و انبار | ![](../screens/admin-mail.jpg) |
 | `/admin/team` | تیم و دسترسی | سازمان و تیم | `Team` · `src/admin/pages/Org.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، مدیر عملیات | ![](../screens/admin-team.jpg) |
 | `/admin/people` | پرسنل، قرارداد و حقوق | سازمان و تیم | `People` · `src/admin/people/People.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، کارشناس مالی | ![](../screens/admin-people.jpg) |
 | `/admin/vault` | بایگانی اسناد و مجوزها | سازمان و تیم | `Vault` · `src/admin/people/Vault.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی) | ![](../screens/admin-vault.jpg) |
@@ -140,11 +142,11 @@
 | `super` | مدیر کل | `full` | `/admin` | همه |
 | `cofounder` | مدیر کل دوم (شریک انبار) | `full` | `/admin` | همه |
 | `assistant` | دستیار مدیر کل (همکار اجرایی) | `full` | `/admin` | همه |
-| `ops` | مدیر عملیات | `full` | `/admin/live` | `home`، `planner`، `live`، `network`، `orders`، `packing`، `ownership`، `warehouse`، `shipping`، `print`، `returns`، `catalog`، `media`، `trade`، `readiness`، `team`، `trash` |
+| `ops` | مدیر عملیات | `full` | `/admin/live` | `home`، `planner`، `mail`، `live`، `network`، `orders`، `packing`، `ownership`، `warehouse`، `shipping`، `print`، `returns`، `catalog`، `media`، `trade`، `readiness`، `team`، `trash` |
 | `simple` | اپراتور | `simple` | `/simple` | — |
 | `partner` | شریک فروش (شعبه) | `partner` | `/partner` | — |
-| `support` | کارشناس پشتیبانی | `full` | `/admin/support` | `home`، `planner`، `support`، `customers`، `orders`، `reviews`، `returns` |
-| `finance` | کارشناس مالی | `full` | `/admin/finance` | `home`، `planner`، `finance`، `treasury`، `ownership`، `people`، `orders`، `pricing`، `returns`، `analytics` |
-| `growth` | مارکتینگ، سئو و رشد | `full` | `/admin/marketing` | `home`، `planner`، `readiness`، `blog`، `marketing`، `seo`، `growth`، `analytics`، `content`، `channels`، `pricing`، `reviews`، `merch` |
-| `branch` | مدیر شعبهٔ شریک (دسترسی گسترده) | `full` | `/admin/live` | `home`، `planner`، `live`، `network`، `orders`، `packing`، `ownership`، `social`، `shipping`، `returns`، `print`، `catalog`، `media`، `warehouse`، `supply`، `readiness`، `support`، `calls`، `requests`، `reviews`، `conversations`، `customers`، `merch`، `pricing`، `channels`، `sellers`، `messaging`، `analytics` |
-| `qc` | کارشناس کنترل کیفیت و انبار | `full` | `/admin/warehouse` | `home`، `planner`، `warehouse`، `packing`، `catalog`، `media`، `trade`، `print` |
+| `support` | کارشناس پشتیبانی | `full` | `/admin/support` | `home`، `planner`، `mail`، `support`، `customers`، `orders`، `reviews`، `returns` |
+| `finance` | کارشناس مالی | `full` | `/admin/finance` | `home`، `planner`، `mail`، `finance`، `treasury`، `ownership`، `people`، `orders`، `pricing`، `returns`، `analytics` |
+| `growth` | مارکتینگ، سئو و رشد | `full` | `/admin/marketing` | `home`، `planner`، `mail`، `readiness`، `blog`، `marketing`، `seo`، `growth`، `analytics`، `content`، `channels`، `pricing`، `reviews`، `merch` |
+| `branch` | مدیر شعبهٔ شریک (دسترسی گسترده) | `full` | `/admin/live` | `home`، `planner`، `mail`، `live`، `network`، `orders`، `packing`، `ownership`، `social`، `shipping`، `returns`، `print`، `catalog`، `media`، `warehouse`، `supply`، `readiness`، `support`، `calls`، `requests`، `reviews`، `conversations`، `customers`، `merch`، `pricing`، `channels`، `sellers`، `messaging`، `analytics` |
+| `qc` | کارشناس کنترل کیفیت و انبار | `full` | `/admin/warehouse` | `home`، `planner`، `mail`، `warehouse`، `packing`، `catalog`، `media`، `trade`، `print` |

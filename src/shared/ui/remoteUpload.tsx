@@ -18,7 +18,7 @@ import { fa } from '@/shared/lib/fa'
 export function RemoteUpload({ target, label, sample, onReceive, compact, docs }: { target: string; label: string; sample?: string[]; onReceive: (srcs: string[], source: string) => void; compact?: boolean; docs?: boolean }) {
   const nav = useNavigate(); const [phone, setPhone] = useState(false); const [cloud, setCloud] = useState(false)
   const token = useMemo(() => Math.random().toString(36).slice(2, 10), [phone])
-  const url = `https://ghanimat.ir/m/u/${token}?to=${encodeURIComponent(target)}`
+  const url = `https://ghanimat.com/m/u/${token}?to=${encodeURIComponent(target)}`
   const [left, setLeft] = useState(1800); const [got, setGot] = useState(0)
   useEffect(() => { if (!phone) return; setLeft(1800); setGot(0); const t = setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000); return () => clearInterval(t) }, [phone])
   const conn = (k: string) => !!(getDB() as unknown as { cloudLinks?: Record<string, boolean> }).cloudLinks?.[k]

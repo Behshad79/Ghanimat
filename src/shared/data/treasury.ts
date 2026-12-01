@@ -58,7 +58,7 @@ export function makeTreasury(usd: number): TreasuryDB {
     add({ at: day(base + 14), kind: 'expense', amount: 4_000_000, from: 'ops', category: T_CATS[9], vendor: 'دفتر حسابداری', note: 'خدمات حسابداری ماهانه و اظهارنامه', tax: true })
     add({ at: day(base + 15), kind: 'expense', amount: [2_300_000, 1_900_000, 2_600_000][m], from: 'petty', category: T_CATS[6], vendor: 'پیک محلی', note: 'رفت‌وآمد خرید و تحویل اسناد' })
   }
-  add({ at: day(40), kind: 'expense', amount: 950_000, from: 'ops', category: T_CATS[0], vendor: 'ایرنیک', note: 'تمدید دامنهٔ ghanimat.ir (یک‌ساله)', tax: true, recurring: 'RC-5' })
+  add({ at: day(40), kind: 'expense', amount: 950_000, from: 'ops', category: T_CATS[0], vendor: 'ایرنیک', note: 'تمدید دامنهٔ ghanimat.com (یک‌ساله)', tax: true, recurring: 'RC-5' })
   add({ at: day(66), kind: 'expense', amount: 7_800_000, from: 'ops', category: T_CATS[8], vendor: 'اتحادیه و اینماد', note: 'هزینهٔ مجوز کسب‌وکار اینترنتی و اینماد', tax: true })
   add({ at: day(9), kind: 'income', amount: 2_400_000, to: 'ops', category: 'سایر', note: 'سود سپردهٔ کوتاه‌مدت حساب سرمایه' })
   add({ at: day(4), kind: 'draw', amount: 20_000_000, from: 'ops', investor: 'inv2', note: 'برداشت شخصی مؤسس (علی‌الحساب)' })
@@ -78,7 +78,7 @@ export function makeTreasury(usd: number): TreasuryDB {
       { id: 'RC-2', title: 'ChatGPT Plus', category: T_CATS[1], amount: fxToman(20, rate, 6), fx: { amount: 20, cur: 'دلار', fee: 6 }, every: 'monthly', next: fut(6), account: 'fxw', vendor: 'OpenAI', remind: 3, active: true },
       { id: 'RC-3', title: 'Claude Pro', category: T_CATS[1], amount: fxToman(20, rate, 6), fx: { amount: 20, cur: 'دلار', fee: 6 }, every: 'monthly', next: fut(6), account: 'fxw', vendor: 'Anthropic', remind: 3, active: true },
       { id: 'RC-4', title: 'Figma Professional', category: T_CATS[1], amount: fxToman(15, rate, 6), fx: { amount: 15, cur: 'دلار', fee: 6 }, every: 'monthly', next: fut(1), account: 'fxw', vendor: 'Figma', remind: 3, active: true },
-      { id: 'RC-5', title: 'دامنهٔ ghanimat.ir', category: T_CATS[0], amount: 950_000, every: 'yearly', next: fut(325), account: 'ops', vendor: 'ایرنیک', remind: 14, active: true },
+      { id: 'RC-5', title: 'دامنهٔ ghanimat.com', category: T_CATS[0], amount: 950_000, every: 'yearly', next: fut(325), account: 'ops', vendor: 'ایرنیک', remind: 14, active: true },
       { id: 'RC-6', title: 'شارژ پنل پیامک', category: T_CATS[10], amount: 3_000_000, every: 'monthly', next: fut(8), account: 'ops', vendor: 'پنل پیامک', remind: 2, active: true },
       { id: 'RC-7', title: 'حقوق تیم', category: T_CATS[4], amount: 46_000_000, every: 'monthly', next: fut(10), account: 'ops', remind: 3, active: true },
     ],

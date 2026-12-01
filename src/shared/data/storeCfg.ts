@@ -7,8 +7,8 @@ export function makeStoreCfg() {
     identity: {
       full: 'فروشگاه اینترنتی غنیمت', short: 'غنیمت', h1: 'خرید کالای اصل وارداتی با ضمانت اصالت',
       desc: 'غنیمت کالای اصل وارداتی را با مشخصات دقیق هر واحد، عکس واقعی، ضمانت اصالت و ارسال سریع در تهران عرضه می‌کند.',
-      hours: 'شنبه تا پنجشنبه، ۹ تا ۲۱', phone: '021-61887700', email: 'support@ghanimat.ir',
-      province: 'تهران', city: 'تهران', address: 'تهران، خیابان ولیعصر، بالاتر از میدان ونک', postal: '1994834567',
+      hours: 'شنبه تا پنجشنبه، ۹ تا ۲۱', phone: '021-82806074', mobile: '09120886427', email: 'support@ghanimat.com',
+      province: 'تهران', city: 'تهران', address: 'تهران، پیامبر مرکزی، برج مروارید غرب، بلوک ب۲', postal: '1994834567',
     },
     media: {
       logo: './brand/logo-mark.png', logoDark: './brand/logo-mark.png', favicon: './brand/logo-mark.png',

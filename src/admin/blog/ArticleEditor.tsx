@@ -112,7 +112,7 @@ export function ArticleEditor() {
                 <Toggle on={!!post.featured} onChange={(v) => up((p) => { p.featured = v }, v ? 'ویژه کردن مقاله' : 'برداشتن ویژه')} text="مقالهٔ ویژهٔ بالای صفحهٔ وبلاگ" />
               </>}
               {side === 'seo' && <>
-                <div className="rounded-xl border border-line p-3"><p className="ltr truncate text-left text-11 text-success">ghanimat.ir › blog › {post.slug}</p><p className="mt-0.5 truncate text-[15px] text-[#1a0dab]">{seoT}</p><p className="line-clamp-2 text-12 text-t2">{seoD}</p></div>
+                <div className="rounded-xl border border-line p-3"><p className="ltr truncate text-left text-11 text-success">ghanimat.com › blog › {post.slug}</p><p className="mt-0.5 truncate text-[15px] text-[#1a0dab]">{seoT}</p><p className="line-clamp-2 text-12 text-t2">{seoD}</p></div>
                 <Field label={`عنوان سئو (${fa(seoT.length)}/۶۰)`}><Input value={post.seo.title} placeholder={post.title} onChange={(e) => up((p) => { p.seo.title = e.target.value })} /></Field>
                 <Field label={`توضیح متا (${fa(seoD.length)}/۱۶۰)`}><Textarea rows={3} value={post.seo.desc} placeholder={post.excerpt} onChange={(e) => up((p) => { p.seo.desc = e.target.value })} /></Field>
                 <Field label="نشانی (slug)"><Input className="ltr text-left font-mono" value={post.slug} onChange={(e) => up((p) => { p.slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })} /></Field>

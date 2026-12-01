@@ -44,6 +44,7 @@ import { PartnersAdmin } from './admin/partner/PartnersAdmin'
 import { Messaging } from './admin/cx/Messaging'
 import { Calls } from './admin/cx/Calls'
 import { Remote } from './admin/cx/Remote'
+import { Mail } from './admin/mail/Mail'
 import { ConfirmHost, ToastHost } from './shared/ui/overlay'
 import { currentUser, ROLES, useSession } from './shared/lib/store'
 import { MediaPage } from './admin/media/Media'
@@ -124,6 +125,7 @@ export function App() {
               <Route path="messaging" element={<Messaging />} />
               <Route path="calls" element={<Calls />} />
               <Route path="remote" element={<Remote />} />
+              <Route path="mail" element={<Mail />} />
               <Route path="team" element={<Team />} />
               <Route path="people" element={<People />} />
               <Route path="vault" element={<Vault />} />

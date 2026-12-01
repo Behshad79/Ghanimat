@@ -90,4 +90,4 @@ export function OrderLink({ id }: { id: string }) {
 }
 
 /** لینک صفحهٔ کالا در سایت (برای کالای منتشرشده) */
-export const storeUrl = (p?: { id: string; en?: string }) => p ? `https://ghanimat.ir/product/${p.id}/${(p.en ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` : ''
+export const storeUrl = (p?: { id: string; en?: string }) => p ? `https://ghanimat.com/product/${p.id}/${(p.en ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` : ''

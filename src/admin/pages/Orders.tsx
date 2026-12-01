@@ -388,7 +388,7 @@ export function OrderDetail() {
 /** لینک‌های کالا در ردیف سفارش: صفحهٔ کالا در پنل و صفحهٔ عمومی در سایت (باز شدن یا کپی برای ارسال به مشتری) */
 function ProductLinks({ pid }: { pid: string }) {
   const nav = useNavigate(); const p = getDB().products.find((x) => x.id === pid)
-  const url = `https://ghanimat.ir/product/${pid}/${(p?.en ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+  const url = `https://ghanimat.com/product/${pid}/${(p?.en ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
   return <span className="no-print flex items-center gap-1">
     <Button size="sm" variant="ghost" onClick={() => nav(`/admin/catalog/${pid}`)}>صفحهٔ کالا</Button>
     <a href={url} target="_blank" rel="noopener noreferrer" aria-label="مشاهدهٔ کالا در سایت" title="مشاهده در سایت" className="grid size-7 place-items-center rounded-lg text-t2 hover:bg-neutral-bg hover:text-brand"><ExternalLink size={14} /></a>

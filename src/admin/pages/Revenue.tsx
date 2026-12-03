@@ -19,6 +19,7 @@ import { Providers } from './Ops'
 import { RefundQueue } from '../orders/Refunds'
 
 // ───────── قیمت‌گذاری و تخفیف‌ها ─────────
+import { Competitors } from '../catalog/Competitors'
 export function Pricing() {
   const { d, product, rule } = useLookup(); const [tab, setTab] = useTab('desk'); const [sp] = useSearchParams(); const [sim, setSim] = useState<string[] | null>(null); const [pctOff, setPctOff] = useState('4'); const [newCode, setNewCode] = useState(sp.get('new') === '1'); const [code, setCode] = useState('')
   const rows = d.units.filter((u) => ['unit.published', 'unit.ready'].includes(u.status))
@@ -32,7 +33,8 @@ export function Pricing() {
     <Page title="قیمت‌گذاری و تخفیف‌ها" module="pricing" sub={`کف حاشیهٔ سود ${pct(floor)} · قیمت بازار از ${d.providers.find((p) => p.id === 'torob')?.name} و مراجع دیگر`}
       empty={{ title: 'هنوز واحدی برای قیمت‌گذاری نیست.', desc: 'واحدها بعد از QC و عکاسی به میز قیمت‌گذاری می‌آیند.' }}
       primary={<Button variant="primary" onClick={() => setNewCode(true)}>ساخت کد تخفیف</Button>}
-      tabs={<Tabs value={tab} onChange={setTab} tabs={[{ id: 'desk', label: 'میز قیمت‌گذاری', count: rows.length }, { id: 'codes', label: 'کدهای تخفیف', count: d.codes.length }, { id: 'rules', label: 'قوانین و بودجه' }]} />}>
+      tabs={<Tabs value={tab} onChange={setTab} tabs={[{ id: 'desk', label: 'میز قیمت‌گذاری', count: rows.length }, { id: 'codes', label: 'کدهای تخفیف', count: d.codes.length }, { id: 'comp', label: 'رصد قیمت رقبا', count: d.compWatch.filter((w) => w.competitors.some((c) => c.inStock && w.ours > c.price * (1 + d.compCfg.alertPct / 100))).length || undefined }, { id: 'rules', label: 'قوانین و بودجه' }]} />}>
+      {tab === 'comp' && <Competitors />}
       {tab === 'desk' && <>
         <div className="mb-3 flex items-center gap-2 rounded-md bg-warning-bg px-3 py-2 text-12 text-warning"><TrendingUp size={14} />نرخ دلار امروز ۱٫۸٪ بالا رفت. قیمت تمام‌شدهٔ ۴ واحد در راه تغییر می‌کند. واحدها را انتخاب و اثر را شبیه‌سازی کنید.</div>
         <DataTable name="میز قیمت‌گذاری" rows={rows} rowKey={(u) => u.id} search={(u) => `${u.id} ${product(u.productId).en}`} empty={{ title: 'واحدی نیست.' }}

@@ -6,7 +6,7 @@
 
 1. **REST با JSON**، پیشوند `/api/v1`، احراز هویت با توکن حامل (JWT کوتاه‌عمر + refresh) پس از ورود با کد یکبارمصرف پیامکی.
 2. **هر مجموعه در `04-data-model.md` یک منبع (resource) است**: `GET /api/v1/{collection}` با صفحه‌بندی (`page`، `size`)، مرتب‌سازی (`sort`)، جست‌وجو (`q`) و فیلتر وضعیت (`status` با کدهای `05-statuses-and-rules.md`)؛ `GET/PATCH/DELETE /api/v1/{collection}/{id}` و `POST /api/v1/{collection}`.
-3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (415 فراخوانی در کد، هر کدام با خط دقیق).
+3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (421 فراخوانی در کد، هر کدام با خط دقیق).
 4. **دسترسی سمت سرور** با همان شناسه‌های ماژول `03-screens-and-routes.md` و جدول مجوز عملیات (`perms`: `allow` / `approve` / `deny`). عملیات نیازمند تأیید یک ردیف در `approvals` می‌سازد.
 5. **لاگ ممیزی** برای همهٔ عملیات نوشتنی: کاربر، عملیات، هدف، مقدار قبل و بعد، زمان، IP. ساختار ردیف همان `audit` در دادهٔ نمونه.
 6. **حذف نرم**: حذف به `trash` می‌رود و قابل بازگردانی است.
@@ -114,6 +114,13 @@
 |---|---|
 | افزودن مقدار تنوع | [78](../../src/admin/catalog/Choices.tsx#L78) |
 | ساخت ویژگی تنوع | [81](../../src/admin/catalog/Choices.tsx#L81) |
+### `src/admin/catalog/Competitors.tsx` — ماژول `products`
+
+| عملیات (ثبت در لاگ ممیزی) | خط |
+|---|---|
+| به‌روزرسانی قیمت رقبا | [22](../../src/admin/catalog/Competitors.tsx#L22) |
+| درخواست تغییر قیمت از رصد رقبا | [23](../../src/admin/catalog/Competitors.tsx#L23) |
+| تغییر قیمت از رصد رقبا | [24](../../src/admin/catalog/Competitors.tsx#L24) |
 ### `src/admin/catalog/CsvImport.tsx` — ماژول `products`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -287,8 +294,8 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ساخت صفحهٔ کالا از صف | [44](../../src/admin/inbound/Inbound.tsx#L44) |
-| انتشار کالای محموله | [59](../../src/admin/inbound/Inbound.tsx#L59) |
+| ساخت صفحهٔ کالا از صف | [46](../../src/admin/inbound/Inbound.tsx#L46) |
+| انتشار کالای محموله | [61](../../src/admin/inbound/Inbound.tsx#L61) |
 ### `src/admin/inbound/Manifests.tsx` — ماژول `inbound`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -308,6 +315,13 @@
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
 | ویرایش هدف فروش انبار | [51](../../src/admin/inbound/Report.tsx#L51) |
+### `src/admin/inbound/Rfq.tsx` — ماژول `inbound`
+
+| عملیات (ثبت در لاگ ممیزی) | خط |
+|---|---|
+| انتخاب تأمین‌کننده | [16](../../src/admin/inbound/Rfq.tsx#L16) |
+| ثبت درخواست قیمت | [41](../../src/admin/inbound/Rfq.tsx#L41) |
+| افزودن پیشنهاد قیمت | [46](../../src/admin/inbound/Rfq.tsx#L46) |
 ### `src/admin/inbound/ScanCheck.tsx` — ماژول `inbound`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -502,12 +516,12 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تغییر قیمت گروهی (مدیر کل) | [28](../../src/admin/pages/Revenue.tsx#L28) |
-| درخواست تغییر قیمت گروهی | [29](../../src/admin/pages/Revenue.tsx#L29) |
-| استعلام تراکنش | [66](../../src/admin/pages/Revenue.tsx#L66) |
-| تأیید درخواست | [87](../../src/admin/pages/Revenue.tsx#L87) |
-| رد درخواست | [87](../../src/admin/pages/Revenue.tsx#L87) |
-| بازسازی فید کانال | [102](../../src/admin/pages/Revenue.tsx#L102) |
+| تغییر قیمت گروهی (مدیر کل) | [29](../../src/admin/pages/Revenue.tsx#L29) |
+| درخواست تغییر قیمت گروهی | [30](../../src/admin/pages/Revenue.tsx#L30) |
+| استعلام تراکنش | [68](../../src/admin/pages/Revenue.tsx#L68) |
+| تأیید درخواست | [89](../../src/admin/pages/Revenue.tsx#L89) |
+| رد درخواست | [89](../../src/admin/pages/Revenue.tsx#L89) |
+| بازسازی فید کانال | [104](../../src/admin/pages/Revenue.tsx#L104) |
 ### `src/admin/pages/SellerSettings.tsx` — ماژول `(چند ماژول)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -820,11 +834,11 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تغییر وضعیت مرسوله | [324](../../src/shared/data/seed.ts#L324) |
-| پیش‌نویس پاسخ تیکت | [325](../../src/shared/data/seed.ts#L325) |
-| درخواست بازگشت وجه | [326](../../src/shared/data/seed.ts#L326) |
-| مشاهدهٔ دادهٔ حساس | [327](../../src/shared/data/seed.ts#L327) |
-| تغییر موجودی | [328](../../src/shared/data/seed.ts#L328) |
+| تغییر وضعیت مرسوله | [325](../../src/shared/data/seed.ts#L325) |
+| پیش‌نویس پاسخ تیکت | [326](../../src/shared/data/seed.ts#L326) |
+| درخواست بازگشت وجه | [327](../../src/shared/data/seed.ts#L327) |
+| مشاهدهٔ دادهٔ حساس | [328](../../src/shared/data/seed.ts#L328) |
+| تغییر موجودی | [329](../../src/shared/data/seed.ts#L329) |
 ### `src/shared/lib/fx.ts` — ماژول `(مشترک)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

@@ -5,7 +5,7 @@
 //   فروشنده (کانال): چه کسی فروخته و پول را چه کسی گرفته (سایت غنیمت، شعبهٔ شریک، سایت خود شریک)
 // اگر مالک و فروشنده یکی نباشند، طبق «قرارداد سهم» میان آن دو، سهم هر طرف خودکار حساب می‌شود.
 
-export type Party = { pause?: PauseState; logo?: string; brandName?: string; id: string; name: string; prefix: string; kind: 'self' | 'partner'; color: string; site?: string; phone?: string; active: boolean; city?: string; userId?: string; account?: 'internal' | 'portal'; joinedAt?: string; note?: string; offAt?: string; offBy?: string; offWhy?: string; payout?: { cycle: 'weekly' | 'biweekly' | 'monthly'; holdDays: number; minShelfDays?: number } }
+export type Party = { pause?: PauseState; logo?: string; brandName?: string; id: string; name: string; prefix: string; kind: 'self' | 'partner'; color: string; site?: string; phone?: string; active: boolean; city?: string; userId?: string; account?: 'internal' | 'portal'; joinedAt?: string; note?: string; offAt?: string; offBy?: string; offWhy?: string; payout?: { cycle: 'weekly' | 'biweekly' | 'monthly'; holdDays: number; minShelfDays?: number }; portal?: import('./portal').PortalCfg }
 /** توقف فوری: هر بخش جدا قابل توقف است و بدون پاک شدن سابقه، با یک کلیک برمی‌گردد */
 export type PauseState = { at: string; by: string; why: string; until?: string; sell: boolean; ship: boolean; sync: boolean; login: boolean }
 export type StockWh = { pause?: PauseState; id: string; name: string; city: string; operator: string; handlingFee: number; active: boolean }
@@ -29,7 +29,7 @@ export type PayTerm = { match: string; label: string; tranches: { days: number; 
 /** تغییر دستی موجودی از «میز موجودی»: فروش حضوری، کنار گذاشتن از فروش، برگرداندن به فروش، اصلاح شمارش، ورود تازه، خرابی یا مفقودی */
 export type AdjustKind = 'sale' | 'hold' | 'release' | 'count' | 'intake' | 'loss'
 export type StockAdjust = { id: string; at: string; by: string; productId: string; variationId?: string; owner: string; warehouse: string; kind: AdjustKind; delta: number; note?: string; price?: number }
-export type StockDB = { manifests?: import('./inbound').Manifest[]; targets?: Record<string, number>; adjusts?: StockAdjust[]; parties: Party[]; warehouses: StockWh[]; channels: Channel[]; agreements: Agreement[]; lots: Lot[]; sales: StockSale[]; settlements: Settlement[]; codes: CustomCode[]; codeRule: { sep: string; withVariant: boolean }; pickRule: PickRule; rules: CostRules; channelMap: Record<string, string>; ext: ExtSite[]; payTerms: PayTerm[]; ownerReturns: OwnerReturn[] }
+export type StockDB = { portalReqs?: import('./portal').PortalReq[]; manifests?: import('./inbound').Manifest[]; targets?: Record<string, number>; adjusts?: StockAdjust[]; parties: Party[]; warehouses: StockWh[]; channels: Channel[]; agreements: Agreement[]; lots: Lot[]; sales: StockSale[]; settlements: Settlement[]; codes: CustomCode[]; codeRule: { sep: string; withVariant: boolean }; pickRule: PickRule; rules: CostRules; channelMap: Record<string, string>; ext: ExtSite[]; payTerms: PayTerm[]; ownerReturns: OwnerReturn[] }
 
 const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString()
 export const makeStock = (): StockDB => ({

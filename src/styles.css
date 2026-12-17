@@ -64,6 +64,9 @@
   --neutral-bg: #23263f;
   --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
+/* غنی‌یاب: همان سامانهٔ طراحی پنل، با رنگ تأکید فیروزه‌ای تا از پنل غنیمت جدا شناخته شود (متن سفید روی #00766d: ۵٫۴ به ۱) */
+.gy { --brand: #00766d; --brand-pressed: #005c55; --brand-tint: #e0f4f1; --brand-solid: #00766d; --brand-solid-pressed: #005c55; }
+[data-theme='dark'] .gy { --brand: #4fd1c2; --brand-pressed: #7fe0d4; --brand-tint: #0e2b29; --brand-solid: #00766d; --brand-solid-pressed: #008a80; }
 [data-density='comfortable'] { --row-h: 52px; }
 [data-density='compact'] { --row-h: 36px; }
 

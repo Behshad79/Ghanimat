@@ -1,8 +1,8 @@
 // نقش‌های پایه؛ پس از اولین اجرا در پایگاه‌داده کپی می‌شوند و از «تیم و دسترسی» قابل ویرایش‌اند
-export type Face = 'full' | 'simple' | 'partner'
+export type Face = 'full' | 'simple' | 'partner' | 'supplier'
 /** deny: بخش‌هایی که حتی با modules '*' بسته‌اند (مثلاً دادهٔ محرمانهٔ مدیر کل برای مدیر کل دوم) */
 /** زیربخش‌هایی که از بخش مادر ارث می‌برند: اگر نقش، بخش مادر را داشته باشد زیربخش هم باز است؛ اگر مادر صریحاً بسته شده باشد، زیربخش هم بسته است (مگر جداگانه افزوده شود) */
-export const PARENT_MODULE: Record<string, string> = { investor: 'finance', inbound: 'ownership', social: 'orders', requests: 'support', calls: 'support', conversations: 'support', promotions: 'marketing', messaging: 'marketing', builder: 'content', site: 'content', experience: 'content', remote: 'settings' }
+export const PARENT_MODULE: Record<string, string> = { investor: 'finance', inbound: 'ownership', social: 'orders', requests: 'support', calls: 'support', conversations: 'support', promotions: 'marketing', messaging: 'marketing', builder: 'content', site: 'content', experience: 'content', remote: 'settings', ghaniyab: 'inbound' }
 export type RoleDef = { label: string; face: Face; modules: string[] | '*'; home: string; opens: string; custom?: boolean; desc?: string; deny?: string[] }
 /** بخش‌های محرمانهٔ مدیر کل که به‌طور پیش‌فرض برای مدیر کل دوم (شریک) بسته است؛ مدیر کل از «تیم و دسترسی» هر کدام را بخواهد باز می‌کند */
 export const OWNER_SECRET_MODULES = ['people', 'vault', 'finance', 'team', 'rules', 'settings', 'integrations', 'infra', 'trade', 'analytics']
@@ -13,6 +13,7 @@ export const BASE_ROLES: Record<string, RoleDef> = {
   ops: { label: 'مدیر عملیات', face: 'full', modules: ['home', 'planner', 'mail', 'live', 'network', 'orders', 'packing', 'ownership', 'warehouse', 'shipping', 'print', 'returns', 'catalog', 'media', 'trade', 'readiness', 'team', 'trash'], home: '/admin/live', opens: 'سفارش‌ها، انبار، ارسال، مرجوعی' },
   simple: { label: 'اپراتور', face: 'simple', modules: [], home: '/simple', opens: 'حالت سریع (کامل، بدون نیاز به تأیید)' },
   partner: { label: 'شریک فروش (شعبه)', face: 'partner', modules: [], home: '/partner', opens: 'پرتال شریک' },
+  supplier: { label: 'شریک تأمین‌کننده (پرتال اختصاصی)', face: 'supplier', modules: [], home: '/supplier', opens: 'فقط کالاها، فروش، سهم سود و پرداختی‌های خودش' },
   support: { label: 'کارشناس پشتیبانی', face: 'full', modules: ['home', 'planner', 'mail', 'support', 'customers', 'orders', 'reviews', 'returns'], home: '/admin/support', opens: 'صندوق ورودی' },
   finance: { label: 'کارشناس مالی', face: 'full', modules: ['home', 'planner', 'mail', 'finance', 'treasury', 'ownership', 'people', 'orders', 'pricing', 'returns', 'analytics'], home: '/admin/finance', opens: 'مالی و تسویه' },
   growth: { label: 'مارکتینگ، سئو و رشد', face: 'full', modules: ['home', 'planner', 'mail', 'readiness', 'blog', 'marketing', 'seo', 'growth', 'analytics', 'content', 'channels', 'pricing', 'reviews', 'merch'], home: '/admin/marketing', opens: 'مارکتینگ، سئو، رشد، تحلیل' },

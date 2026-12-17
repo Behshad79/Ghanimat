@@ -10,7 +10,7 @@ import { fa } from '@/shared/lib/fa'
 import type { Face, RoleDef } from '@/shared/data/roles'
 import { NAV } from '../shell/nav'
 
-const FACE: [Face, string][] = [['full', 'پنل کامل'], ['simple', 'حالت سادهٔ اپراتور'], ['partner', 'پرتال شریک']]
+const FACE: [Face, string][] = [['full', 'پنل کامل'], ['simple', 'حالت سادهٔ اپراتور'], ['partner', 'پرتال شعبه'], ['supplier', 'پرتال تأمین‌کننده']]
 const GROUPS = [...new Set(NAV.map((n) => n.group))]
 const label = (id: string) => NAV.find((n) => n.id === id)?.label ?? id
 const roleHas = (r: RoleDef | undefined, m: string) => !!r && !r.deny?.includes(m) && (r.modules === '*' || r.modules.includes(m))

@@ -9,6 +9,8 @@ import { Copilot } from './Copilot'
 import { LiveAlert } from '../shared/LiveAlert'
 import { CommandPalette } from './CommandPalette'
 import { Avatar, Badge, Button, cx, Kbd, Light, Segmented, Select, StatusBadge } from '@/shared/ui/base'
+import { GyMark } from '@/ghaniyab/GyLogo'
+import { ghaniyabUrl } from '@/ghaniyab/host'
 import { Drawer, Modal, toast } from '@/shared/ui/overlay'
 import { can, currentUser, effectiveRole, getSession, mutate, resetDB, ROLES, setSession, useDB, useSession, type ViewState } from '@/shared/lib/store'
 import { compactToman, fa, rel } from '@/shared/lib/fa'
@@ -128,6 +130,7 @@ function TopBar({ onMenu, onCmd, onAI }: { onMenu: () => void; onCmd: () => void
         <span className="mx-1 hidden h-6 w-px bg-line md:block" />
         <IconBtn label="صندوق تأییدها" n={pend.length} onClick={() => setPanel('approvals')}><CheckCheck size={18} /></IconBtn>
         <IconBtn label="هشدارها" n={unread} onClick={() => setPanel('alerts')}><Bell size={18} /></IconBtn>
+        {can('ghaniyab') && <button onClick={() => { const u = ghaniyabUrl(); if (u) window.open(u, '_blank', 'noopener'); else nav('/ghaniyab') }} title="غنی‌یاب، دستیار خرید (پنل جدا)" className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2 text-12 font-bold text-t1 hover:border-[#00a99d] hover:text-[#00766d]"><GyMark size={18} /><span className="hidden md:inline">غنی‌یاب</span></button>}
         <span className="hidden xl:block"><IconBtn label="مشاهدهٔ فروشگاه" onClick={() => window.dispatchEvent(new Event('site-preview'))}><ExternalLink size={17} /></IconBtn></span>
         <Button variant="ai" icon={<Sparkles size={15} />} onClick={onAI} className="mx-1"><span className="hidden lg:inline">دستیار</span></Button>
         <button onClick={() => setPanel(panel === 'me' ? null : 'me')} aria-expanded={panel === 'me'} className="flex items-center gap-2 rounded-lg p-1 hover:bg-neutral-bg"><Avatar name={me.name} /><span className="hidden text-right leading-4 lg:block"><span className="block text-12 font-semibold">{me.name}</span><span className="block text-11 text-t3">{ROLES[role].label}</span></span><ChevronDown size={13} className="hidden text-t3 lg:block" /></button>

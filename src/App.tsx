@@ -3,7 +3,7 @@ import { ArticleEditor } from './admin/blog/ArticleEditor'
 import { Readiness } from './admin/catalog/Readiness'
 import { People, PersonFile } from './admin/people/People'
 import { Vault } from './admin/people/Vault'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Shell } from './admin/shell/Shell'
 import { Login } from './admin/Login'
 import { Home, Live } from './admin/pages/Home'
@@ -33,6 +33,7 @@ import { ReturnCase, WarrantyCase } from './admin/returns/Case'
 import { ReviewWidget } from './shared/ui/review'
 import { Agents } from './admin/agents/Agents'
 import { Partner } from './admin/partner/Partner'
+import { Supplier } from './supplier/Supplier'
 import { Insight } from './admin/insight/Insight'
 import { Merch } from './admin/merch/Merch'
 import { Network } from './admin/partner/Network'
@@ -46,12 +47,15 @@ import { Calls } from './admin/cx/Calls'
 import { Remote } from './admin/cx/Remote'
 import { Mail } from './admin/mail/Mail'
 import { ConfirmHost, ToastHost } from './shared/ui/overlay'
-import { currentUser, ROLES, useSession } from './shared/lib/store'
+import { can, currentUser, ROLES, useSession } from './shared/lib/store'
 import { MediaPage } from './admin/media/Media'
 import { TradePage } from './admin/trade/Trade'
 import { Ownership } from './admin/stock/Ownership'
 import { Inbound, SupplyRedirect } from './admin/inbound/Inbound'
 import { Packing } from './admin/stock/Packing'
+import { Ghaniyab } from './ghaniyab/Ghaniyab'
+import { GyLogin } from './ghaniyab/GyLogin'
+import { gyFocus } from './ghaniyab/host'
 
 export function App() {
   const s = useSession()
@@ -60,10 +64,12 @@ export function App() {
   return (
     <>
       <Routes>
-        <Route path="/login" element={<Login />} />
-        {!me ? <Route path="*" element={<Navigate to="/login" replace />} /> : (
+        <Route path="/login" element={gyFocus() ? <Navigate to="/ghaniyab/login" replace /> : <Login />} />
+        {/* غنی‌یاب ورود جدای خودش را دارد؛ حساب همان حساب پنل است */}
+        <Route path="/ghaniyab/login" element={me ? <Navigate to="/ghaniyab" replace /> : <GyLogin />} />
+        {!me ? <Route path="*" element={<ToLogin />} /> : (
           <>
-            <Route path="/admin" element={face === 'full' ? <Shell /> : <Navigate to={face === 'simple' ? '/simple' : '/partner'} replace />}>
+            <Route path="/admin" element={face === 'full' ? <Shell /> : <Navigate to={face === 'simple' ? '/simple' : face === 'supplier' ? '/supplier' : '/partner'} replace />}>
               <Route index element={<Home />} />
               <Route path="live" element={<Live />} />
               <Route path="orders" element={<Orders />} />
@@ -135,8 +141,11 @@ export function App() {
               <Route path="infra" element={<Infra />} />
               <Route path="design" element={<Design />} />
             </Route>
-            <Route path="/simple" element={face === 'simple' || (!s.viewAs && ['super', 'ops'].includes(me.role)) ? <Simple /> : <Navigate to="/admin" replace />} />
-            <Route path="/partner" element={face === 'partner' ? <Partner /> : <Navigate to="/admin" replace />} />
+            <Route path="/ghaniyab/*" element={face === 'full' && can('ghaniyab', s) ? <Ghaniyab /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
+            <Route path="/simple" element={face === 'simple' || (!s.viewAs && ['super', 'ops'].includes(me.role)) ? <Simple /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
+            <Route path="/partner" element={face === 'partner' ? <Partner /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
+            {/* پرتال اختصاصی تأمین‌کننده؛ هیچ مسیر دیگری از پنل برایش باز نیست */}
+            <Route path="/supplier" element={face === 'supplier' ? <Supplier /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
             <Route path="*" element={<Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
           </>
         )}
@@ -148,4 +157,10 @@ export function App() {
       {import.meta.env.VITE_REVIEW !== 'off' && <ReviewWidget />}
     </>
   )
+}
+
+/** کاربر واردنشده: مسیرهای غنی‌یاب به ورود غنی‌یاب و بقیه به ورود پنل */
+function ToLogin() {
+  const { pathname } = useLocation()
+  return <Navigate to={gyFocus() || pathname.startsWith('/ghaniyab') ? '/ghaniyab/login' : '/login'} replace />
 }

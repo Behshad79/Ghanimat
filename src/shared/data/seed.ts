@@ -49,6 +49,7 @@ import { makePreorders, preCfgDefault, seedPreSale, type PreSale } from './preor
 import { makeOrderEvents } from './orderEvents'
 import { makeContentQueue } from './contentQueue'
 import { makeIncoming } from './incoming'
+import { makeGhaniyab } from './ghaniyab'
 import { makeMerch } from './merch'
 import { makeAgents } from './agents'
 import { makeBlog } from './blog'
@@ -302,7 +303,7 @@ const makeSeedBase = () => ({
     { key: 'otp_seconds', group: 'حساب و امنیت', name: 'اعتبار کد یک‌بارمصرف', value: 120, unit: 'ثانیه', desc: 'کد ورود همیشه با پیامک ارسال می‌شود.', sensitive: false, usedIn: ['صفحهٔ ورود سایت', 'ورود پنل'], history: [] },
   ],
   roleDefs: structuredClone(BASE_ROLES),
-  people: makePeople(), peopleCfg: makePeopleConfig(), vault: makeVault(), opts: makeOptions(), axes: makeAxes(), orderEvents: makeOrderEvents(), contentQueue: makeContentQueue(), blog: makeBlog(), planner: makePlanner(), chat: makeChat(), treasury: makeTreasury(61500), traffic: makeTraffic(), storeCfg: makeStoreCfg(), reviewMeta: makeReviewMeta(), questions: makeQuestions(), reasonPresets: makeReasonPresets(), acct: makeAcct(), partners: makePartners(), network: makeNetwork(), lots: makeLots(), nudges: makeNudges(), calls: makeCalls(), remote: makeRemote(), mail: makeMail(), incoming: makeIncoming(), preorders: makePreorders(), rfqs: makeRfqs(), compWatch: makeCompWatch(), compCfg: compCfgDefault(), preCfg: preCfgDefault(), preSale: { ...seedPreSale } as Record<string, PreSale>, merch: makeMerch(), agents: makeAgents(), stock: makeStock(), priceLog: [] as PricePoint[], media: [] as MediaItem[], buyList: [] as BuyItem[], extReviews: {} as Record<string, { id: string; author: string; rating: number; text: string; textFa: string; date: string; country: string; verified: boolean; show: boolean }[]>,
+  people: makePeople(), peopleCfg: makePeopleConfig(), vault: makeVault(), opts: makeOptions(), axes: makeAxes(), orderEvents: makeOrderEvents(), contentQueue: makeContentQueue(), blog: makeBlog(), planner: makePlanner(), chat: makeChat(), treasury: makeTreasury(61500), traffic: makeTraffic(), storeCfg: makeStoreCfg(), reviewMeta: makeReviewMeta(), questions: makeQuestions(), reasonPresets: makeReasonPresets(), acct: makeAcct(), partners: makePartners(), network: makeNetwork(), lots: makeLots(), nudges: makeNudges(), calls: makeCalls(), remote: makeRemote(), mail: makeMail(), incoming: makeIncoming(), ghaniyab: makeGhaniyab(), preorders: makePreorders(), rfqs: makeRfqs(), compWatch: makeCompWatch(), compCfg: compCfgDefault(), preCfg: preCfgDefault(), preSale: { ...seedPreSale } as Record<string, PreSale>, merch: makeMerch(), agents: makeAgents(), stock: makeStock(), priceLog: [] as PricePoint[], media: [] as MediaItem[], buyList: [] as BuyItem[], extReviews: {} as Record<string, { id: string; author: string; rating: number; text: string; textFa: string; date: string; country: string; verified: boolean; show: boolean }[]>,
   // دسترسی اختصاصی هر عضو: ماژول‌های افزوده یا گرفته‌شده نسبت به نقش او
   access: { u5: { add: ['conversations'], remove: [] } } as Record<string, { add: string[]; remove: string[] }>,
   team: [
@@ -315,6 +316,7 @@ const makeSeedBase = () => ({
     { id: 'u7', name: 'پویا', role: 'growth', phone: '09000000007', status: 'آنلاین', twoFA: true },
     { id: 'u8', name: 'هستی', role: 'qc', phone: '09000000008', status: 'آنلاین', twoFA: false },
     { id: 'u9', name: 'دستیار بهشاد', role: 'assistant', phone: '09000000009', status: 'آنلاین', twoFA: true },
+    { id: 'u10', name: 'یوسف', role: 'supplier', phone: '09120000011', status: 'آفلاین', twoFA: false },
   ],
   // مجوزهای سه‌حالته برای هر فرد (بخش ۲.۳): allow | approve | deny + سقف اختیاری
   perms: {
@@ -542,24 +544,41 @@ export const makeSeed = () => {
       x.orderId = id; x.shipId = shipId }) }
   // یوسف: تأمین‌کنندهٔ امانی بدون انبار و کانال فروش؛ کالا در انبار تهران ماست، با قیمت توافقی ثابت، تاریخ انقضا، سری ساخت و شناسهٔ سلامت
   { const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString(); const inD = (dd: number) => new Date(Date.now() + dd * 864e5).toISOString()
-    s.stock.parties.push({ id: 'yf', name: 'یوسف', prefix: 'YF', kind: 'partner', color: '#b45309', active: true, city: 'تهران', phone: '09120000011', account: 'internal', joinedAt: ago(24 * 20), note: 'تأمین‌کنندهٔ امانی لوازم بهداشتی؛ انبار و کانال فروش ندارد.', payout: { cycle: 'weekly', holdDays: 7, minShelfDays: 270 } })
-    s.stock.agreements.push({ owner: 'yf', seller: 'gh', sellerPct: 100, model: 'fixed_price', note: 'قیمت توافقی ثابت: مبلغ هر ورود سهم یوسف است و بقیه مال غنیمت' }, { owner: 'yf', seller: 'ys', sellerPct: 100, model: 'fixed_price' }, { owner: 'gh', seller: 'yf', sellerPct: 0, model: 'profit_share' }, { owner: 'ys', seller: 'yf', sellerPct: 0, model: 'profit_share' })
+    s.stock.parties.push({ id: 'yf', name: 'یوسف', prefix: 'YF', kind: 'partner', color: '#b45309', active: true, city: 'تهران', phone: '09120000011', account: 'portal', userId: 'u10', joinedAt: ago(24 * 20), note: 'تأمین‌کنندهٔ امانی لوازم بهداشتی؛ انبار و کانال فروش ندارد.', payout: { cycle: 'weekly', holdDays: 7, minShelfDays: 270 },
+      // پرتال اختصاصی: ورود با نام کاربری و رمز (نمونه: yusuf / Yusuf@1405)؛ رمز فقط به‌صورت درهم‌سازی‌شده نگه داشته می‌شود
+      portal: { on: true, username: 'yusuf', passHash: '25216fad8b13709da4ee9fedd5b7cec861589ce5e93ec1a9d0bdf6a1adf60976', price: 'approve', desc: 'direct', specs: 'approve', floorPct: 10, createdAt: ago(24 * 20), passAt: ago(24 * 20), lastLogin: ago(26) } })
+    s.stock.agreements.push({ owner: 'yf', seller: 'gh', sellerPct: 50, model: 'profit_share', note: 'تقسیم سود ۵۰ به ۵۰: بهای خرید کامل به یوسف برمی‌گردد و سود هر فروش نصف‌نصف تقسیم می‌شود' }, { owner: 'yf', seller: 'ys', sellerPct: 100, model: 'fixed_price' }, { owner: 'gh', seller: 'yf', sellerPct: 0, model: 'profit_share' }, { owner: 'ys', seller: 'yf', sellerPct: 0, model: 'profit_share' })
     const base = s.products.find((x) => x.id === 'p8')!
     const mk = (id: string, code: string, title: string, en: string, brand: string, price: number, irc: string) => ({ ...structuredClone(base), id, code, title, en, brand, category: 'آرایشی و بهداشتی', status: 'product.published', mode: 'qty', kind: 'simple', variations: undefined, attrs: undefined, priceNew: price, price, cost: undefined, image: '', images: [], rating: 4.6, reviews: 7, views: 410, health: 74, partner: false, seller: 'غنیمت', owner: 'yf', needsExpiry: true, irc, qty: { tehran: 0, mahabad: 0 } }) as Product
     s.products.push(mk('pgl', 'GH-P-000203', 'تیغ اصلاح ژیلت Mach3 بستهٔ ۴ عددی', 'Gillette Mach3 Blades 4-pack', 'ژیلت', 850000, '1228541937482116'), mk('pfs', 'GH-P-000204', 'ژل شستشوی صورت سراوی ۲۳۶ میلی‌لیتر', 'CeraVe Foaming Facial Cleanser 236ml', 'سراوی', 1450000, '1228330918844205'))
+    // محتوای واقعی همین دو کالا (به‌جای محتوای کالای الگو)
+    Object.assign(s.products.find((x) => x.id === 'pgl')!, { image: './products/pgl.svg', images: ['./products/pgl.svg'], views: 1240, rating: 4.7, reviews: 18,
+      short: 'بستهٔ ۴ عددی تیغ یدک سه‌لبهٔ Mach3، سازگار با همهٔ دسته‌های Mach3.', long: 'تیغ یدک Mach3 با سه تیغهٔ موازی و نوار روان‌کنندهٔ بالای تیغه، برای اصلاح نزدیک با کشش کمتر روی پوست. سر تیغ روی دسته جابه‌جا می‌شود و با فشار ملایم خودش را با فرم صورت تنظیم می‌کند.',
+      keyFeatures: 'سه تیغهٔ موازی · نوار روان‌کننده · سازگار با همهٔ دسته‌های Mach3', box: '۴ عدد تیغ یدک',
+      specs: { 'برند': 'ژیلت', 'سری': 'Mach3', 'تعداد در بسته': '۴ عدد', 'تعداد تیغه': '۳', 'سازگاری': 'همهٔ دسته‌های Mach3', 'نوار روان‌کننده': 'دارد' } })
+    Object.assign(s.products.find((x) => x.id === 'pfs')!, { image: './products/pfs.svg', images: ['./products/pfs.svg'], views: 2110, rating: 4.8, reviews: 31,
+      short: 'ژل شستشوی کف‌کنندهٔ صورت برای پوست نرمال تا چرب، با سرامید، نیاسینامید و هیالورونیک اسید.', long: 'شوینده‌ای کف‌کننده که چربی و آلودگی روزانه را بدون برهم زدن سد محافظ پوست پاک می‌کند. فرمول بدون عطر است و برای استفادهٔ روزانه، صبح و شب، مناسب است.',
+      keyFeatures: 'مناسب پوست نرمال تا چرب · حاوی سرامید و نیاسینامید · بدون عطر', box: '۱ بطری ۲۳۶ میلی‌لیتری با پمپ',
+      specs: { 'برند': 'سراوی', 'حجم': '۲۳۶ میلی‌لیتر', 'نوع پوست': 'نرمال تا چرب', 'ترکیبات کلیدی': 'سرامید، نیاسینامید، هیالورونیک اسید', 'عطر': 'ندارد', 'نوع بسته‌بندی': 'بطری پمپی' } })
     s.stock.lots.push(
       { id: 'L-301', productId: 'pgl', owner: 'yf', warehouse: 'tehran', qty: 18, cost: 600000, at: ago(24 * 18), ref: 'رسید امانی ۰۱', batch: 'MCH-2409A', expiry: inD(520) },
       { id: 'L-302', productId: 'pfs', owner: 'yf', warehouse: 'tehran', qty: 9, cost: 1050000, at: ago(24 * 18), ref: 'رسید امانی ۰۱', batch: 'CV-24K118', expiry: inD(55) },
       { id: 'L-303', productId: 'pfs', owner: 'yf', warehouse: 'tehran', qty: 2, cost: 1050000, at: ago(24 * 60), ref: 'رسید امانی ۰۰', batch: 'CV-23F007', expiry: inD(-4) },
       { id: 'L-304', productId: 'pfs', owner: 'yf', warehouse: 'tehran', qty: 12, cost: 1050000, at: ago(24 * 6), ref: 'رسید امانی ۰۲', batch: 'CV-25B031', expiry: inD(610) })
     const o0 = s.orders.find((o) => o.id === 'GH-10412')!
-    const mo = (id: string, pay: string, h: number, items: [string, number, number][]) => { const at = ago(h); const shipId = `${id}-1`
-      s.orders.push({ ...structuredClone(o0), id, customerId: 'c6', createdAt: at, status: 'order.delivered', pay, total: items.reduce((a, i) => a + i[1] * i[2], 0), discount: 0, shippingFee: 0, fee: Math.round(items.reduce((a, i) => a + i[1] * i[2], 0) * (pay.includes('اسنپ') ? 0.06 : 0.01)), tags: [], edits: undefined, payHold: undefined, cancelInfo: undefined, refunded: undefined, refundPending: undefined,
-        shipments: [{ ...structuredClone(o0.shipments[0]), id: shipId, warehouse: 'tehran', status: 'ship.delivered', deliveredAt: ago(h - 30), items: items.map(([pid, price, qty]) => ({ productId: pid, unitId: '', qty, price })), allocReason: 'کالای امانی یوسف در انبار تهران', pack: { at: ago(h - 2), by: 'نیما', station: 'tehran', scans: [] } } as Order['shipments'][number]] })
+    const mo = (id: string, pay: string, h: number, items: [string, number, number][]) => { const at = ago(h); const shipId = `${id}-1`; const way = h < 40
+      s.orders.push({ ...structuredClone(o0), id, customerId: 'c6', createdAt: at, status: way ? 'order.shipped' : 'order.delivered', pay, total: items.reduce((a, i) => a + i[1] * i[2], 0), discount: 0, shippingFee: 0, fee: Math.round(items.reduce((a, i) => a + i[1] * i[2], 0) * (pay.includes('اسنپ') ? 0.06 : 0.01)), tags: [], edits: undefined, payHold: undefined, cancelInfo: undefined, refunded: undefined, refundPending: undefined,
+        shipments: [{ ...structuredClone(o0.shipments[0]), id: shipId, warehouse: 'tehran', status: way ? 'ship.in_transit' : 'ship.delivered', deliveredAt: way ? undefined : ago(h - 30), items: items.map(([pid, price, qty]) => ({ productId: pid, unitId: '', qty, price })), allocReason: 'کالای امانی یوسف در انبار تهران', pack: { at: ago(h - 2), by: 'نیما', station: 'tehran', scans: [] } } as Order['shipments'][number]] })
       items.forEach(([pid, price, qty], k) => s.stock.sales.unshift({ id: `S-3${id.slice(-2)}${k}`, at: ago(h - 2), productId: pid, owner: 'yf', warehouse: 'tehran', channel: 'gh-site', qty, price, cost: pid === 'pgl' ? 600000 : 1050000, orderId: id, shipId, by: 'نیما', fee: Math.round(price * qty * (pay.includes('اسنپ') ? 0.06 : 0.01)) })) }
     mo('GH-10530', 'اسنپ‌پی (۴ قسط)', 24 * 12, [['pgl', 850000, 2], ['pfs', 1450000, 1]])
     mo('GH-10531', 'زرین‌پال', 24 * 11, [['pgl', 850000, 3]])
     mo('GH-10532', 'درگاه ملت', 24 * 2, [['pfs', 1450000, 2]])
+    mo('GH-10533', 'درگاه ملت', 24 * 6, [['pgl', 850000, 1], ['pfs', 1450000, 1]])
+    mo('GH-10534', 'زرین‌پال', 27, [['pgl', 850000, 2]])
+    mo('GH-10535', 'اسنپ‌پی (۴ قسط)', 5, [['pfs', 1450000, 1]])
+    mo('GH-10536', 'درگاه ملت', 3, [['pgl', 850000, 1]])
+    // پرداخت هفتهٔ گذشته به یوسف (بهای خرید و سهم سود فروش‌های تسویه‌شده)
+    s.stock.settlements.push({ id: 'ST-31', at: ago(24 * 3), from: 'gh', to: 'yf', amount: 2500000, ref: '140509221187', by: 'بهشاد', note: 'تسویهٔ هفتگی' })
     ;['pgl', 'pfs'].forEach((pid) => { const p = s.products.find((x) => x.id === pid)!; p.qty = { tehran: s.stock.lots.filter((l) => l.productId === pid && (!l.expiry || +new Date(l.expiry) > Date.now())).reduce((a, l) => a + l.qty, 0), mahabad: 0 } }) }
   // دادهٔ نمونهٔ بیشتر: کالا در دسته‌های بیشتر (با مالک و انبار)، مشتری، سفارش در همهٔ وضعیت‌ها و دیدگاه
   { const ago = (h: number) => new Date(Date.now() - h * 36e5).toISOString(); const inD = (dd: number) => new Date(Date.now() + dd * 864e5).toISOString()

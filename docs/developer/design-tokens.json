@@ -140,23 +140,23 @@
  "dark": {
   "brand": {
    "$type": "color",
-   "$value": "#8c9bff"
+   "$value": "#4fd1c2"
   },
   "brand-pressed": {
    "$type": "color",
-   "$value": "#a9b4ff"
+   "$value": "#7fe0d4"
   },
   "brand-tint": {
    "$type": "color",
-   "$value": "#1c1f4a"
+   "$value": "#0e2b29"
   },
   "brand-solid": {
    "$type": "color",
-   "$value": "#0000ff"
+   "$value": "#00766d"
   },
   "brand-solid-pressed": {
    "$type": "color",
-   "$value": "#2b2bff"
+   "$value": "#008a80"
   },
   "on-brand": {
    "$type": "color",

@@ -12,7 +12,7 @@ import { canSecret, currentUser, isChief, fakeCall, getDB, mutate, snapshot } fr
 import { OrdersOverview } from '../orders/OrdersOverview'
 import { DateFilter, inRange, useDateRange } from '@/shared/ui/datefilter'
 import { PickupDesk, PickupReceipt } from '../orders/PickupDesk'
-import { VariantChips } from '../catalog/Choices'
+import { ItemVariant } from '../catalog/Choices'
 import { ShipChips, SplitBanner } from '../orders/Split'
 import { OrderAlerts, openEvents } from '../orders/OrderEvents'
 import { PackPhotos } from '../shared/PackPhotos'
@@ -292,7 +292,7 @@ export function OrderDetail() {
               <ul className="mb-3 divide-y divide-line rounded-md border border-line">
                 {s.items.map((it, k) => { const u = unit(it.unitId); return (
                   <li key={k} className={cx('flex flex-wrap items-center justify-between gap-2 px-3 py-2', it.cancelled && 'bg-neutral-bg/60 opacity-70')}>
-                    <Cell pid={it.productId} size={48} a={<span className="flex flex-wrap items-center gap-1.5"><button className="text-right hover:text-brand hover:underline" onClick={() => nav(`/admin/catalog/${it.productId}`)}>{product(it.productId).title}</button><VariantChips pid={it.productId} /></span>} b={u ? <>واحد <span className="ltr font-mono">{u.id}</span> · سریال <span className="ltr font-mono">{u.serial}</span>{u.grade && u.condition !== 'sealed' && <> · گرید {g(u.grade)}</>} · قفسه {u.shelf}</> : `موجودی تعدادی · ${fa(it.qty)} عدد`} />
+                    <Cell pid={it.productId} size={48} a={<span className="flex flex-wrap items-center gap-1.5"><button className="text-right hover:text-brand hover:underline" onClick={() => nav(`/admin/catalog/${it.productId}`)}>{product(it.productId).title}</button><ItemVariant pid={it.productId} vid={it.variationId} wh={s.warehouse} qty={it.qty} /></span>} b={u ? <>واحد <span className="ltr font-mono">{u.id}</span> · سریال <span className="ltr font-mono">{u.serial}</span>{u.grade && u.condition !== 'sealed' && <> · گرید {g(u.grade)}</>} · قفسه {u.shelf}</> : `موجودی تعدادی · ${fa(it.qty)} عدد`} />
                     <span className="flex items-center gap-2">{it.cancelled && <Badge tone="danger" dot={false}>لغو شد{it.cancelBy ? ` · ${it.cancelBy}` : ''}</Badge>}<ProductLinks pid={it.productId} /><Money v={it.price * it.qty} /></span>
                   </li>) })}
               </ul>

@@ -8,6 +8,8 @@ import { fa } from '@/shared/lib/fa'
 import type { Options, Opt } from '@/shared/data/options'
 import type { Pdp } from '@/shared/data/seed'
 import { VariantMatrix } from './VariantMatrix'
+import { attrKey, axisOf, skuOf, valHex, valLabel } from '@/shared/lib/variants'
+import { expired } from '@/shared/data/ledger'
 
 type ListKey = keyof Options
 const TITLES: Record<ListKey, string> = { source: 'منبع تأمین', condition: 'وضعیت کالا', grade: 'گرید ظاهری', importRoute: 'مبدأ و مسیر واردات', flawStatus: 'وضعیت بخش‌های ظاهری' }
@@ -53,6 +55,25 @@ export function VariantChips({ pid, size = 'sm' }: { pid: string; size?: 'sm' | 
   const d = useDB(); const p = d.products.find((x) => x.id === pid); const v = p?.pdp?.variant
   if (!v || !Object.keys(v).length) return null
   return <span className="inline-flex flex-wrap items-center gap-1">{Object.entries(v).map(([ax, val]) => { const A = d.axes.find((a) => a.id === ax); const o = A?.values.find((x) => x.v === val); if (!A || !o) return null; return <span key={ax} className={cx('inline-flex items-center gap-1 rounded-full border border-line bg-surface px-1.5', size === 'sm' ? 'h-5 text-[10px]' : 'h-6 text-11')}>{A.kind === 'color' && <span className="size-2.5 rounded-full ring-1 ring-black/15" style={{ background: o.hex }} />}{A.kind === 'color' ? o.l : `${A.name}: ${o.l}`}</span> })}</span>
+}
+
+/** تنوعی که مشتری در یک ردیف سفارش خریده (رنگ، حافظه، نسخه…) + موجودی همان تنوع در انبار مرسوله */
+export function ItemVariant({ pid, vid, wh, qty = 1 }: { pid: string; vid?: string; wh?: string; qty?: number }) {
+  const d = useDB(); const p = d.products.find((x) => x.id === pid && (!vid || x.variations?.some((v) => v.id === vid))) ?? d.products.find((x) => x.id === pid)
+  const v = vid ? p?.variations?.find((x) => x.id === vid) : undefined
+  if (!p) return null
+  if (!v) return <VariantChips pid={pid} />
+  const attrs = (p.attrs ?? []).filter((a) => a.forVar)
+  const lots = d.stock.lots.filter((l) => l.productId === p.id && l.variationId === v.id && l.qty > 0 && !l.hold && !expired(l))
+  const here = wh ? lots.filter((l) => l.warehouse === wh).reduce((a, l) => a + l.qty, 0) : 0
+  const tracked = d.stock.lots.some((l) => l.productId === p.id)
+  return <span className="inline-flex flex-wrap items-center gap-1" title="تنوعی که مشتری انتخاب کرده">
+    <span className="text-[10px] font-semibold text-t2">خواستهٔ مشتری:</span>
+    {attrs.map((a) => { const x = v.opts[attrKey(a)]; if (!x || x === '*') return null; const A = axisOf(d, a); const hex = valHex(d, a, x)
+      return <span key={attrKey(a)} className="inline-flex h-6 items-center gap-1 rounded-full border border-brand/40 bg-brand-tint px-2 text-11 font-semibold text-brand">{hex && <span className="size-3 rounded-full ring-1 ring-black/15" style={{ background: hex }} />}{A.kind === 'color' || valLabel(d, a, x).startsWith(A.name.split(' ')[0]) ? valLabel(d, a, x) : `${A.name}: ${valLabel(d, a, x)}`}</span> })}
+    <bdi dir="ltr" className="rounded-md bg-neutral-bg px-1.5 font-mono text-[10px] text-t2">{skuOf(p.code ?? '', v)}</bdi>
+    {wh && tracked && <span className={cx('inline-flex h-6 items-center rounded-full px-2 text-[10px] font-semibold', here >= qty ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger')}>{here >= qty ? `همین تنوع در این انبار: ${fa(here)} عدد` : here ? `فقط ${fa(here)} عدد از این تنوع در این انبار` : 'این تنوع در این انبار نیست'}</span>}
+  </span>
 }
 
 /** ویرایشگر تنوع: گروه، محورها (رنگ با دایرهٔ رنگ، حافظه، جنس، سایز یا محور دلخواه) و پیش‌نمایش صفحهٔ کالا */

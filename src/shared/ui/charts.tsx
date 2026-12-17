@@ -185,7 +185,7 @@ export function Area({ data, labels, h = 140, color = 'var(--brand)', fmt = (n: 
         {hi !== null && <line x1={pts[hi][0]} x2={pts[hi][0]} y1={0} y2={h} stroke={color} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
       </svg>
       {hi !== null && <span className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg border border-line bg-surface px-2 py-1 text-11 shadow-float" style={{ left: `${(pts[hi][0] / w) * 100}%` }} dir="rtl"><b className="tnum">{fmt(data[hi])}</b>{labels && <span className="block text-t2">{labels[hi]}</span>}</span>}
-      {labels && <div className="mt-1 flex justify-between text-11 text-t2">{labels.filter((_, i) => i % Math.ceil(labels.length / 6) === 0).map((l) => <span key={l}>{l}</span>)}</div>}
+      {labels && <div className="mt-1 flex justify-between text-11 text-t2">{labels.filter((_, i) => i % Math.ceil(labels.length / 6) === 0).map((l, i) => <span key={i}>{l}</span>)}</div>}
     </div>
   )
 }

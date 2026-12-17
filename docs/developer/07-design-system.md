@@ -11,11 +11,11 @@
 | توکن | روشن | تیره |
 |---|---|---|
 | `--brand` | `متن، لینک، آیکون و حالت انتخاب. --brand-solid: پس‌زمینهٔ دکمه و سطح پر؛ متن روی آن همیشه سفید (۸٫۵۹ به ۱). */
-  --brand: #0000ff` | `#8c9bff` |
-| `--brand-pressed` | `#0000c4` | `#a9b4ff` |
-| `--brand-tint` | `#eef0ff` | `#1c1f4a` |
-| `--brand-solid` | `#0000ff` | `#0000ff` |
-| `--brand-solid-pressed` | `#0000c4` | `#2b2bff` |
+  --brand: #0000ff` | `#4fd1c2` |
+| `--brand-pressed` | `#0000c4` | `#7fe0d4` |
+| `--brand-tint` | `#eef0ff` | `#0e2b29` |
+| `--brand-solid` | `#0000ff` | `#00766d` |
+| `--brand-solid-pressed` | `#0000c4` | `#008a80` |
 | `--on-brand` | `#ffffff` | `#ffffff` |
 | `--success-solid` | `#12733f` | `#12733f` |
 | `--danger-solid` | `#c42f2f` | `#c42f2f` |

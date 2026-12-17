@@ -1,4 +1,4 @@
-import { Mail as MailIcon, FileBarChart, NotebookPen, Images, Landmark, Workflow, Zap, Flame, PhoneCall, Newspaper, ListChecks, Archive, IdCard, Trash2, PanelsTopLeft, Inbox, SlidersHorizontal, MessagesSquare, Share2 as SocialIcon, LayoutTemplate, Cable, BadgePercent, Activity, BarChart3, Bot, Boxes, Building2, CircleDollarSign, FileText, Headphones, Home, Megaphone, MessageSquareText, PackageSearch, Palette, Printer, Rocket, RotateCcw, Scale, Search, ServerCog, Settings, Share2, ShoppingBag, Store, Tags, Truck, Users, UsersRound, Warehouse, ScanLine, HandCoins, type LucideIcon } from 'lucide-react'
+import { Mail as MailIcon, FileBarChart, NotebookPen, Images, Landmark, Workflow, Zap, Flame, PhoneCall, Newspaper, ListChecks, Archive, IdCard, Trash2, PanelsTopLeft, Inbox, SlidersHorizontal, MessagesSquare, Share2 as SocialIcon, LayoutTemplate, Cable, BadgePercent, Activity, BarChart3, Bot, Boxes, Building2, CircleDollarSign, FileText, Headphones, Home, Megaphone, MessageSquareText, PackageSearch, Palette, Printer, Rocket, RotateCcw, Scale, Search, ServerCog, Settings, Share2, ShoppingBag, Store, Tags, Truck, Users, UsersRound, Warehouse, ScanLine, HandCoins, ScanSearch, type LucideIcon } from 'lucide-react'
 import type { DB } from '@/shared/data/seed'
 import { minsLeft } from '@/shared/lib/fa'
 import { currentUser } from '@/shared/lib/store'
@@ -29,6 +29,7 @@ export const NAV: NavItem[] = [
   { id: 'readiness', label: 'آمادگی کالا و محتوا', icon: ListChecks, path: '/admin/readiness', group: 'کالا و کاتالوگ', count: (d) => d.contentQueue.filter((c) => c.status === 'آماده انتشار').length },
   { id: 'media', label: 'کتابخانهٔ رسانه', icon: Images, path: '/admin/media', group: 'کالا و کاتالوگ', count: (d) => d.media.filter((m) => !m.alt).length },
   { id: 'inbound', label: 'تأمین و ورود بار', icon: Truck, path: '/admin/inbound', group: 'انبار و تأمین', count: (d) => (d.stock?.manifests ?? []).filter((m) => ['draft', 'packing', 'sent'].includes(m.status)).length + d.incoming.filter((b) => !b.receivedAt).length },
+  { id: 'ghaniyab', label: 'غنی‌یاب (دستیار خرید)', icon: ScanSearch, path: '/ghaniyab', group: 'انبار و تأمین', count: (d) => (d.ghaniyab?.scans ?? []).filter((x) => x.decision === 'buy' && !x.sent).length },
   { id: 'warehouse', label: 'انبار و موجودی', icon: Warehouse, path: '/admin/warehouse', group: 'انبار و تأمین', count: (d) => d.units.filter((u) => ['unit.qc', 'unit.photo', 'unit.ready'].includes(u.status)).length },
   { id: 'ownership', label: 'شرکا و تسویه', icon: HandCoins, path: '/admin/ownership', group: 'انبار و تأمین' },
   { id: 'trade', label: 'امور بازرگانی', icon: Landmark, path: '/admin/trade', group: 'انبار و تأمین' },

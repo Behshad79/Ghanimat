@@ -20,7 +20,7 @@ const slug=p=>p.replace(/^\/+|\/+$/g,'').replace(':id','id').replace(/[^a-z0-9]+
   await p.goto(B+url);await p.waitForTimeout(700);
   const f=slug(r)+'.jpg';await tall(p,1440,OUT+'/'+f,62);list.push([r,url,f]);
  }
- for(const [u,r] of [['u3','/simple'],['u4','/partner']]){await p.evaluate(u=>{const k='ghanimat-demo-session-v2';const o=JSON.parse(localStorage.getItem(k));o.userId=u;localStorage.setItem(k,JSON.stringify(o))},u);await p.goto(B+r);await p.reload();await p.waitForTimeout(800);await tall(p,1440,OUT+'/'+r.slice(1)+'.jpg',62);list.push([r,r,r.slice(1)+'.jpg'])}
+ for(const [u,r] of [['u3','/simple'],['u4','/partner'],['u10','/supplier'],['u1','/ghaniyab']]){await p.evaluate(u=>{const k='ghanimat-demo-session-v2';const o=JSON.parse(localStorage.getItem(k));o.userId=u;localStorage.setItem(k,JSON.stringify(o))},u);await p.goto(B+r);await p.reload();await p.waitForTimeout(800);await tall(p,1440,OUT+'/'+r.slice(1)+'.jpg',62);list.push([r,r,r.slice(1)+'.jpg'])}
  // mobile samples
  const m=await b.newContext({...require('playwright').devices['iPhone 13']});const mp=await m.newPage();await mp.goto(B+'/login');await mp.evaluate(()=>{localStorage.clear();localStorage.setItem('ghanimat-demo-session-v2',JSON.stringify({userId:'u1',theme:'light'}))});await mp.reload();
  for(const r of ['/admin','/admin/orders','/admin/orders/GH-10481','/admin/catalog']){await mp.goto(B+r);await mp.waitForTimeout(700);await mp.screenshot({path:OUT+'/mobile-'+slug(r)+'.jpg',type:'jpeg',quality:60,fullPage:true})}

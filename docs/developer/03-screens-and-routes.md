@@ -21,6 +21,7 @@
 | کالا و کاتالوگ | آمادگی کالا و محتوا | `/admin/readiness` | `readiness` |
 | کالا و کاتالوگ | کتابخانهٔ رسانه | `/admin/media` | `media` |
 | انبار و تأمین | تأمین و ورود بار | `/admin/inbound` | `inbound` |
+| انبار و تأمین | غنی‌یاب (دستیار خرید) | `/ghaniyab` | `ghaniyab` |
 | انبار و تأمین | انبار و موجودی | `/admin/warehouse` | `warehouse` |
 | انبار و تأمین | شرکا و تسویه | `/admin/ownership` | `ownership` |
 | انبار و تأمین | امور بازرگانی | `/admin/trade` | `trade` |
@@ -60,7 +61,7 @@
 
 | مسیر | نام در منو | گروه | کامپوننت و فایل | نقش‌های دارای دسترسی | تصویر |
 |---|---|---|---|---|---|
-| `/login` | — | — | `Login` · `src/admin/Login.tsx` | — | ![](../screens/login.jpg) |
+| `/admin/*` | — | — | `ToLogin` · `?` | همهٔ نقش‌های دارای پنل کامل |  |
 | `/admin/live` | — | — | `Live` · `src/admin/pages/Home.tsx` | همهٔ نقش‌های دارای پنل کامل | ![](../screens/admin-live.jpg) |
 | `/admin/orders` | — | — | `Orders` · `src/admin/pages/Orders.tsx` | همهٔ نقش‌های دارای پنل کامل | ![](../screens/admin-orders.jpg) |
 | `/admin/orders/:id` | — | — | `OrderDetail` · `src/admin/pages/Orders.tsx` | همهٔ نقش‌های دارای پنل کامل | ![](../screens/admin-orders-id.jpg) |
@@ -82,7 +83,6 @@
 | `/admin/planner` | یادداشت و برنامه‌ریزی | امروز | `Planner` · `src/admin/planner/Planner.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، مدیر عملیات، کارشناس پشتیبانی، کارشناس مالی، مارکتینگ، سئو و رشد، مدیر شعبهٔ شریک (دسترسی گسترده)، کارشناس کنترل کیفیت و انبار | ![](../screens/admin-planner.jpg) |
 | `/admin/treasury` | حسابداری و خزانه | مالی و حسابداری | `Treasury` · `src/admin/finance/Treasury.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، کارشناس مالی | ![](../screens/admin-treasury.jpg) |
 | `/admin/investor-report` | گزارش سرمایه‌گذار | مالی و حسابداری | `InvestorReport` · `src/admin/finance/InvestorReport.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی) | ![](../screens/admin-investor-report.jpg) |
-| `/admin/*` | — | — | `NotFound` · `src/admin/shell/NotFound.tsx` | همهٔ نقش‌های دارای پنل کامل |  |
 | `/admin/warehouse` | انبار و موجودی | انبار و تأمین | `Warehouse` · `src/admin/pages/Ops.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، مدیر عملیات، مدیر شعبهٔ شریک (دسترسی گسترده)، کارشناس کنترل کیفیت و انبار | ![](../screens/admin-warehouse.jpg) |
 | `/admin/ownership` | شرکا و تسویه | انبار و تأمین | `Ownership` · `src/admin/stock/Ownership.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی)، مدیر عملیات، کارشناس مالی، مدیر شعبهٔ شریک (دسترسی گسترده) | ![](../screens/admin-ownership.jpg) |
 | `/admin/inbound` | تأمین و ورود بار | انبار و تأمین | `Inbound` · `src/admin/inbound/Inbound.tsx` | مدیر کل، مدیر کل دوم (شریک انبار)، دستیار مدیر کل (همکار اجرایی) | ![](../screens/admin-inbound.jpg) |
@@ -145,6 +145,7 @@
 | `ops` | مدیر عملیات | `full` | `/admin/live` | `home`، `planner`، `mail`، `live`، `network`، `orders`، `packing`، `ownership`، `warehouse`، `shipping`، `print`، `returns`، `catalog`، `media`، `trade`، `readiness`، `team`، `trash` |
 | `simple` | اپراتور | `simple` | `/simple` | — |
 | `partner` | شریک فروش (شعبه) | `partner` | `/partner` | — |
+| `supplier` | شریک تأمین‌کننده (پرتال اختصاصی) | `supplier` | `/supplier` | — |
 | `support` | کارشناس پشتیبانی | `full` | `/admin/support` | `home`، `planner`، `mail`، `support`، `customers`، `orders`، `reviews`، `returns` |
 | `finance` | کارشناس مالی | `full` | `/admin/finance` | `home`، `planner`، `mail`، `finance`، `treasury`، `ownership`، `people`، `orders`، `pricing`، `returns`، `analytics` |
 | `growth` | مارکتینگ، سئو و رشد | `full` | `/admin/marketing` | `home`، `planner`، `mail`، `readiness`، `blog`، `marketing`، `seo`، `growth`، `analytics`، `content`، `channels`، `pricing`، `reviews`، `merch` |

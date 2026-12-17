@@ -6,7 +6,7 @@
 
 1. **REST با JSON**، پیشوند `/api/v1`، احراز هویت با توکن حامل (JWT کوتاه‌عمر + refresh) پس از ورود با کد یکبارمصرف پیامکی.
 2. **هر مجموعه در `04-data-model.md` یک منبع (resource) است**: `GET /api/v1/{collection}` با صفحه‌بندی (`page`، `size`)، مرتب‌سازی (`sort`)، جست‌وجو (`q`) و فیلتر وضعیت (`status` با کدهای `05-statuses-and-rules.md`)؛ `GET/PATCH/DELETE /api/v1/{collection}/{id}` و `POST /api/v1/{collection}`.
-3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (421 فراخوانی در کد، هر کدام با خط دقیق).
+3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (424 فراخوانی در کد، هر کدام با خط دقیق).
 4. **دسترسی سمت سرور** با همان شناسه‌های ماژول `03-screens-and-routes.md` و جدول مجوز عملیات (`perms`: `allow` / `approve` / `deny`). عملیات نیازمند تأیید یک ردیف در `approvals` می‌سازد.
 5. **لاگ ممیزی** برای همهٔ عملیات نوشتنی: کاربر، عملیات، هدف، مقدار قبل و بعد، زمان، IP. ساختار ردیف همان `audit` در دادهٔ نمونه.
 6. **حذف نرم**: حذف به `trash` می‌رود و قابل بازگردانی است.
@@ -18,6 +18,11 @@
 
 ## فهرست عملیات نوشتنی به تفکیک فایل
 
+### `src/admin/Login.tsx` — ماژول `admin`
+
+| عملیات (ثبت در لاگ ممیزی) | خط |
+|---|---|
+| ورود به پرتال شریک | [80](../../src/admin/Login.tsx#L80) |
 ### `src/admin/agents/Agents.tsx` — ماژول `agents`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -112,8 +117,8 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| افزودن مقدار تنوع | [78](../../src/admin/catalog/Choices.tsx#L78) |
-| ساخت ویژگی تنوع | [81](../../src/admin/catalog/Choices.tsx#L81) |
+| افزودن مقدار تنوع | [99](../../src/admin/catalog/Choices.tsx#L99) |
+| ساخت ویژگی تنوع | [102](../../src/admin/catalog/Choices.tsx#L102) |
 ### `src/admin/catalog/Competitors.tsx` — ماژول `products`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -265,15 +270,15 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ساخت صفحهٔ کالا از محموله | [53](../../src/admin/inbound/Batches.tsx#L53) |
-| سناریوی معرفی کالای در راه | [93](../../src/admin/inbound/Batches.tsx#L93) |
-| به‌زودی کالای در راه | [93](../../src/admin/inbound/Batches.tsx#L93) |
-| حذف قلم از محموله | [94](../../src/admin/inbound/Batches.tsx#L94) |
-| ثبت پرداخت محموله | [122](../../src/admin/inbound/Batches.tsx#L122) |
-| افزودن سریع کالا به محموله | [134](../../src/admin/inbound/Batches.tsx#L134) |
-| ثبت تک‌کالا و موجودی | [250](../../src/admin/inbound/Batches.tsx#L250) |
-| ویرایش جدولی محموله | [355](../../src/admin/inbound/Batches.tsx#L355) |
-| رسید محموله در انبار ورودی | [385](../../src/admin/inbound/Batches.tsx#L385) |
+| ساخت صفحهٔ کالا از محموله | [54](../../src/admin/inbound/Batches.tsx#L54) |
+| سناریوی معرفی کالای در راه | [94](../../src/admin/inbound/Batches.tsx#L94) |
+| به‌زودی کالای در راه | [94](../../src/admin/inbound/Batches.tsx#L94) |
+| حذف قلم از محموله | [95](../../src/admin/inbound/Batches.tsx#L95) |
+| ثبت پرداخت محموله | [123](../../src/admin/inbound/Batches.tsx#L123) |
+| افزودن سریع کالا به محموله | [135](../../src/admin/inbound/Batches.tsx#L135) |
+| ثبت تک‌کالا و موجودی | [251](../../src/admin/inbound/Batches.tsx#L251) |
+| ویرایش جدولی محموله | [356](../../src/admin/inbound/Batches.tsx#L356) |
+| رسید محموله در انبار ورودی | [386](../../src/admin/inbound/Batches.tsx#L386) |
 ### `src/admin/inbound/Control.tsx` — ماژول `inbound`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -371,7 +376,7 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| اعلام کمبود تأمین به مشتری | [111](../../src/admin/orders/Decision.tsx#L111) |
+| اعلام کمبود تأمین به مشتری | [112](../../src/admin/orders/Decision.tsx#L112) |
 ### `src/admin/orders/DeliverConfirm.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -743,26 +748,26 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ورود گروهی کالای تازه (هنوز در سایت نیست) | [128](../../src/admin/stock/Ownership.tsx#L128) |
-| ورود موجودی با مالک مشخص | [133](../../src/admin/stock/Ownership.tsx#L133) |
-| انتقال موجودی بین انبارها | [190](../../src/admin/stock/Ownership.tsx#L190) |
-| ثبت فروش خارج از سایت | [225](../../src/admin/stock/Ownership.tsx#L225) |
-| ثبت پرداخت تسویه بین شرکا | [264](../../src/admin/stock/Ownership.tsx#L264) |
-| تغییر قاعدهٔ کد تنوع | [283](../../src/admin/stock/Ownership.tsx#L283) |
-| حذف بارکد اختصاصی | [290](../../src/admin/stock/Ownership.tsx#L290) |
-| ثبت بارکد اختصاصی شریک | [291](../../src/admin/stock/Ownership.tsx#L291) |
-| تغییر قرارداد سهم | [301](../../src/admin/stock/Ownership.tsx#L301) |
-| تغییر قاعدهٔ اولویت برداشت | [307](../../src/admin/stock/Ownership.tsx#L307) |
-| تغییر قاعدهٔ تخفیف در تسویه | [308](../../src/admin/stock/Ownership.tsx#L308) |
-| تغییر قاعدهٔ کارمزد در تسویه | [309](../../src/admin/stock/Ownership.tsx#L309) |
-| نگاشت کانال سفارش به کانال تسویه | [313](../../src/admin/stock/Ownership.tsx#L313) |
-| افزودن انبار تازه | [319](../../src/admin/stock/Ownership.tsx#L319) |
-| افزودن کانال فروش | [324](../../src/admin/stock/Ownership.tsx#L324) |
-| تغییر مدل قرارداد سهم | [329](../../src/admin/stock/Ownership.tsx#L329) |
-| افزودن قاعدهٔ زمان رسیدن پول | [340](../../src/admin/stock/Ownership.tsx#L340) |
-| تغییر زمان رسیدن پول روش پرداخت | [364](../../src/admin/stock/Ownership.tsx#L364) |
-| حذف قاعدهٔ زمان رسیدن پول | [369](../../src/admin/stock/Ownership.tsx#L369) |
-| برگشت کالا به مالک | [397](../../src/admin/stock/Ownership.tsx#L397) |
+| ورود گروهی کالای تازه (هنوز در سایت نیست) | [129](../../src/admin/stock/Ownership.tsx#L129) |
+| ورود موجودی با مالک مشخص | [134](../../src/admin/stock/Ownership.tsx#L134) |
+| انتقال موجودی بین انبارها | [191](../../src/admin/stock/Ownership.tsx#L191) |
+| ثبت فروش خارج از سایت | [226](../../src/admin/stock/Ownership.tsx#L226) |
+| ثبت پرداخت تسویه بین شرکا | [265](../../src/admin/stock/Ownership.tsx#L265) |
+| تغییر قاعدهٔ کد تنوع | [284](../../src/admin/stock/Ownership.tsx#L284) |
+| حذف بارکد اختصاصی | [291](../../src/admin/stock/Ownership.tsx#L291) |
+| ثبت بارکد اختصاصی شریک | [292](../../src/admin/stock/Ownership.tsx#L292) |
+| تغییر قرارداد سهم | [302](../../src/admin/stock/Ownership.tsx#L302) |
+| تغییر قاعدهٔ اولویت برداشت | [308](../../src/admin/stock/Ownership.tsx#L308) |
+| تغییر قاعدهٔ تخفیف در تسویه | [309](../../src/admin/stock/Ownership.tsx#L309) |
+| تغییر قاعدهٔ کارمزد در تسویه | [310](../../src/admin/stock/Ownership.tsx#L310) |
+| نگاشت کانال سفارش به کانال تسویه | [314](../../src/admin/stock/Ownership.tsx#L314) |
+| افزودن انبار تازه | [320](../../src/admin/stock/Ownership.tsx#L320) |
+| افزودن کانال فروش | [325](../../src/admin/stock/Ownership.tsx#L325) |
+| تغییر مدل قرارداد سهم | [330](../../src/admin/stock/Ownership.tsx#L330) |
+| افزودن قاعدهٔ زمان رسیدن پول | [341](../../src/admin/stock/Ownership.tsx#L341) |
+| تغییر زمان رسیدن پول روش پرداخت | [365](../../src/admin/stock/Ownership.tsx#L365) |
+| حذف قاعدهٔ زمان رسیدن پول | [370](../../src/admin/stock/Ownership.tsx#L370) |
+| برگشت کالا به مالک | [398](../../src/admin/stock/Ownership.tsx#L398) |
 ### `src/admin/stock/Packing.tsx` — ماژول `stock`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -772,11 +777,12 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| حذف شریک | [34](../../src/admin/stock/Parties.tsx#L34) |
-| فعال‌سازی دوبارهٔ شریک | [38](../../src/admin/stock/Parties.tsx#L38) |
-| ویرایش شریک | [62](../../src/admin/stock/Parties.tsx#L62) |
-| غیرفعال‌سازی شریک | [94](../../src/admin/stock/Parties.tsx#L94) |
-| پیوستن شریک تازه | [133](../../src/admin/stock/Parties.tsx#L133) |
+| حذف شریک | [38](../../src/admin/stock/Parties.tsx#L38) |
+| فعال‌سازی دوبارهٔ شریک | [42](../../src/admin/stock/Parties.tsx#L42) |
+| ویرایش شریک | [87](../../src/admin/stock/Parties.tsx#L87) |
+| غیرفعال‌سازی شریک | [141](../../src/admin/stock/Parties.tsx#L141) |
+| پیوستن شریک تازه | [180](../../src/admin/stock/Parties.tsx#L180) |
+| رد درخواست ویرایش شریک | [214](../../src/admin/stock/Parties.tsx#L214) |
 ### `src/admin/team/Access.tsx` — ماژول `team`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -834,11 +840,11 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تغییر وضعیت مرسوله | [325](../../src/shared/data/seed.ts#L325) |
-| پیش‌نویس پاسخ تیکت | [326](../../src/shared/data/seed.ts#L326) |
-| درخواست بازگشت وجه | [327](../../src/shared/data/seed.ts#L327) |
-| مشاهدهٔ دادهٔ حساس | [328](../../src/shared/data/seed.ts#L328) |
-| تغییر موجودی | [329](../../src/shared/data/seed.ts#L329) |
+| تغییر وضعیت مرسوله | [327](../../src/shared/data/seed.ts#L327) |
+| پیش‌نویس پاسخ تیکت | [328](../../src/shared/data/seed.ts#L328) |
+| درخواست بازگشت وجه | [329](../../src/shared/data/seed.ts#L329) |
+| مشاهدهٔ دادهٔ حساس | [330](../../src/shared/data/seed.ts#L330) |
+| تغییر موجودی | [331](../../src/shared/data/seed.ts#L331) |
 ### `src/shared/lib/fx.ts` — ماژول `(مشترک)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -875,3 +881,8 @@
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
 | خروجی گرفتن | [102](../../src/shared/ui/table.tsx#L102) |
+### `src/supplier/Products.tsx` — ماژول `supplier`
+
+| عملیات (ثبت در لاگ ممیزی) | خط |
+|---|---|
+| درخواست ویرایش از پرتال شریک | [137](../../src/supplier/Products.tsx#L137) |

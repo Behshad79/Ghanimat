@@ -63,7 +63,7 @@ function Sidebar({ mobile, onNav }: { mobile?: boolean; onNav?: () => void }) {
       {!mini && <span className="flex-1 truncate">{n.label}</span>}
       {!mini && n.soon && <Badge dot={false}>به‌زودی</Badge>}
       {c > 0 && <span className={cx('navcount tnum rounded-full px-1.5 text-11 font-semibold', n.urgent ? 'bg-danger-bg text-danger' : 'bg-neutral-bg text-t2', mini && 'absolute top-0.5 left-1 px-1')}>{fa(c)}</span>}
-      {!mini && !n.soon && c === 0 && n.group !== 'امروز' && <button aria-label={s.pinned.includes(n.id) ? 'برداشتن سنجاق' : 'سنجاق به بالای منو'} title={s.pinned.includes(n.id) ? 'برداشتن سنجاق' : 'سنجاق به بالای منو'} onClick={(e) => { e.preventDefault(); setSession({ pinned: s.pinned.includes(n.id) ? s.pinned.filter((x) => x !== n.id) : [...s.pinned, n.id] }) }} className={cx('text-t3 hover:text-brand', s.pinned.includes(n.id) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100')}><Pin size={12} /></button>}
+      {!mini && !n.soon && n.group !== 'امروز' && <button aria-label={s.pinned.includes(n.id) ? 'برداشتن سنجاق' : 'سنجاق به بالای منو'} title={s.pinned.includes(n.id) ? 'برداشتن سنجاق' : 'سنجاق به بالای منو'} onClick={(e) => { e.preventDefault(); setSession({ pinned: s.pinned.includes(n.id) ? s.pinned.filter((x) => x !== n.id) : [...s.pinned, n.id] }) }} className={cx('grid size-5 shrink-0 place-items-center rounded text-t3 hover:bg-neutral-bg hover:text-brand', s.pinned.includes(n.id) ? 'opacity-100 [.bg-brand-solid_&]:text-white/80' : 'opacity-0 group-hover:opacity-100 focus:opacity-100', c > 0 && !s.pinned.includes(n.id) && 'hidden group-hover:grid')}><Pin size={12} className={s.pinned.includes(n.id) ? 'fill-current' : ''} /></button>}
     </NavLink>
   ) }
   const Head = ({ children }: { children: ReactNode }) => mini ? <div className="mx-3 my-1 border-t border-line" /> : <p className="px-2.5 pt-1 pb-1 text-11 font-medium text-t3">{children}</p>
@@ -79,7 +79,8 @@ function Sidebar({ mobile, onNav }: { mobile?: boolean; onNav?: () => void }) {
           <div className="space-y-0.5">{core.map(link)}</div>
           {pins.length > 0 && <div className="space-y-0.5"><Head>سنجاق‌شده‌های من</Head>{pins.map(link)}</div>}
           <div className={cx(!mini && 'border-t border-line pt-2')}>
-            {groups.map((g) => { const gi = items.filter((i) => i.group === g || i.also === g); const isOpen = mini || open === g; const urgent = gi.filter((n) => n.urgent).reduce((a, n) => a + (n.count?.(d) ?? 0), 0); const here = activeG === g; return (
+            {pins.length === 0 && !mini && <p className="flex items-center gap-1 px-2.5 pb-1.5 text-[10px] text-t3"><Pin size={10} />برای سنجاق، نشانگر را روی هر بخش ببرید و آیکون سنجاق کنارش را بزنید.</p>}
+            {groups.map((g) => { const gi = items.filter((i) => (i.group === g || i.also === g) && !s.pinned.includes(i.id)); if (!gi.length && !mini) return null; const isOpen = mini || open === g; const urgent = gi.filter((n) => n.urgent).reduce((a, n) => a + (n.count?.(d) ?? 0), 0); const here = activeG === g; return (
               <div key={g} className="mb-0.5">
                 {!mini ? <button onClick={() => setOpen(open === g ? null : g)} aria-expanded={isOpen} className={cx('flex min-h-8 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-12 font-semibold hover:bg-neutral-bg', here ? 'text-brand' : 'text-t1')}>
                   <span className="min-w-0 flex-1 text-right" title={GROUP_HINT[g]}><span className="block">{g}</span>{isOpen && GROUP_HINT[g] && <span className="block truncate text-[10px] font-normal text-t3">{GROUP_HINT[g]}</span>}</span>
@@ -99,7 +100,7 @@ function Sidebar({ mobile, onNav }: { mobile?: boolean; onNav?: () => void }) {
 const QUICK = [['افزودن کالا', '/admin/catalog/new'], ['کالا از لینک آمازون یا دیجی‌کالا', '/admin/catalog/import'], ['ورود موجودی با مالک', '/admin/ownership?tab=stock&intake=1'], ['سفارش دستی', '/admin/orders?new=1'], ['کد تخفیف', '/admin/pricing?tab=codes&new=1'], ['تیکت', '/admin/support'], ['قانون یا پارامتر', '/admin/rules']] as const
 
 function TopBar({ onMenu, onCmd, onAI }: { onMenu: () => void; onCmd: () => void; onAI: () => void }) {
-  const s = useSession(); const d = useDB(); const nav = useNavigate()
+  const s = useSession(); const d = useDB(); const nav = useNavigate(); const here = useLocation()
   const [panel, setPanel] = useState<null | 'alerts' | 'approvals' | 'status' | 'me' | 'quick'>(null)
   const me = currentUser()!
   const role = effectiveRole(s)
@@ -115,6 +116,8 @@ function TopBar({ onMenu, onCmd, onAI }: { onMenu: () => void; onCmd: () => void
       <button aria-label="منو" onClick={onMenu} className="grid size-9 place-items-center rounded-md text-t2 hover:bg-neutral-bg lg:hidden"><Menu size={18} /></button>
       {/* راست: پیدا کردن و دامنهٔ داده */}
       <button onClick={onCmd} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 text-13 text-t3 hover:border-brand md:max-w-md"><Search size={15} /><span className="truncate">جست‌وجوی سفارش، کالا، مشتری یا دستور</span><span className="mr-auto hidden whitespace-nowrap lg:block"><Kbd>Ctrl K</Kbd></span></button>
+      {/* غنی‌یاب: ابزار داخلی تیم؛ فقط برای نقش‌هایی که دسترسی‌اش را دارند دیده می‌شود */}
+      {can('ghaniyab') && <button onClick={() => { sessionStorage.setItem('gy-back', here.pathname + here.search); const u = ghaniyabUrl(); if (u) window.open(u, '_blank', 'noopener'); else nav('/ghaniyab') }} title="غنی‌یاب، دستیار خرید و اصالت‌سنجی (فقط تیم غنیمت)" className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#00a99d]/40 bg-[#00a99d]/10 px-2.5 text-12 font-bold text-[#00766d] hover:border-[#00a99d] dark:text-[#4fd1c5]"><GyMark size={18} /><span className="hidden sm:inline">غنی‌یاب</span><span className="hidden rounded bg-[#00a99d]/15 px-1 text-[10px] font-semibold lg:inline">داخلی</span></button>}
       <div className="hidden xl:block"><Select value={s.scope} onChange={(v) => setSession({ scope: v as any })} options={[['all', 'همهٔ انبارها'], ['tehran', 'انبار تهران'], ['mahabad', 'انبار مهاباد']]} className="h-9 w-36" /></div>
       {/* چپ: وضعیت فقط وقتی مشکلی هست، بعد اقدام، اعلان‌ها و حساب */}
       <div className="mr-auto flex items-center gap-1">
@@ -130,7 +133,6 @@ function TopBar({ onMenu, onCmd, onAI }: { onMenu: () => void; onCmd: () => void
         <span className="mx-1 hidden h-6 w-px bg-line md:block" />
         <IconBtn label="صندوق تأییدها" n={pend.length} onClick={() => setPanel('approvals')}><CheckCheck size={18} /></IconBtn>
         <IconBtn label="هشدارها" n={unread} onClick={() => setPanel('alerts')}><Bell size={18} /></IconBtn>
-        {can('ghaniyab') && <button onClick={() => { const u = ghaniyabUrl(); if (u) window.open(u, '_blank', 'noopener'); else nav('/ghaniyab') }} title="غنی‌یاب، دستیار خرید (پنل جدا)" className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line px-2 text-12 font-bold text-t1 hover:border-[#00a99d] hover:text-[#00766d]"><GyMark size={18} /><span className="hidden md:inline">غنی‌یاب</span></button>}
         <span className="hidden xl:block"><IconBtn label="مشاهدهٔ فروشگاه" onClick={() => window.dispatchEvent(new Event('site-preview'))}><ExternalLink size={17} /></IconBtn></span>
         <Button variant="ai" icon={<Sparkles size={15} />} onClick={onAI} className="mx-1"><span className="hidden lg:inline">دستیار</span></Button>
         <button onClick={() => setPanel(panel === 'me' ? null : 'me')} aria-expanded={panel === 'me'} className="flex items-center gap-2 rounded-lg p-1 hover:bg-neutral-bg"><Avatar name={me.name} /><span className="hidden text-right leading-4 lg:block"><span className="block text-12 font-semibold">{me.name}</span><span className="block text-11 text-t3">{ROLES[role].label}</span></span><ChevronDown size={13} className="hidden text-t3 lg:block" /></button>

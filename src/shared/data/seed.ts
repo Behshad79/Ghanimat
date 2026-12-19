@@ -317,6 +317,7 @@ const makeSeedBase = () => ({
     { id: 'u8', name: 'هستی', role: 'qc', phone: '09000000008', status: 'آنلاین', twoFA: false },
     { id: 'u9', name: 'دستیار بهشاد', role: 'assistant', phone: '09000000009', status: 'آنلاین', twoFA: true },
     { id: 'u10', name: 'یوسف', role: 'supplier', phone: '09120000011', status: 'آفلاین', twoFA: false },
+    { id: 'u11', name: 'خریدار میدانی', role: 'gybuyer', phone: '09000000012', status: 'آنلاین', twoFA: true },
   ],
   // مجوزهای سه‌حالته برای هر فرد (بخش ۲.۳): allow | approve | deny + سقف اختیاری
   perms: {

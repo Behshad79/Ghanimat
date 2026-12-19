@@ -1,10 +1,10 @@
 // غنی‌یاب (ghaniyab.ghanimat.com): نسخهٔ موبایلی و جدا از پنل، با همان سامانهٔ طراحی و رنگ تأکید فیروزه‌ای
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowUpLeft, ReceiptText, Camera, Check, ChevronLeft, DoorOpen, History as HistoryIcon, Images, LayoutDashboard, Loader2, LogOut, Plane, RotateCcw, ScanSearch, Search, ShoppingBasket, Store, X } from 'lucide-react'
+import { ArrowRight, ArrowUpLeft, ReceiptText, Camera, Check, ChevronLeft, DoorOpen, History as HistoryIcon, Images, LayoutDashboard, Loader2, LogOut, Plane, RotateCcw, ScanSearch, Search, ShoppingBasket, Store, X } from 'lucide-react'
 import { Avatar, Badge, Button, cx, Input } from '@/shared/ui/base'
 import { toast } from '@/shared/ui/overlay'
-import { ROLES, currentUser, fakeCall, setSession } from '@/shared/lib/store'
+import { ROLES, currentUser, fakeCall, getSession, setSession } from '@/shared/lib/store'
 import { fa, rel } from '@/shared/lib/fa'
 import { GY_SAMPLES, type GyScan } from '@/shared/data/ghaniyab'
 import { analyze, recognize, shrinkPhoto, VERDICT } from './lib'
@@ -48,7 +48,9 @@ function useAccount() {
   const nav = useNavigate()
   const goPanel = (path = '/admin') => { const u = panelUrl(path); if (u) location.href = u; else nav(path) }
   const logout = () => { setSession({ userId: null, viewAs: null }); nav('/ghaniyab/login', { replace: true }) }
-  return { goPanel, logout }
+  // حساب اختصاصی غنی‌یاب به پنل غنیمت راه ندارد؛ دکمهٔ «پنل غنیمت» برایش نمایش داده نمی‌شود
+  const s = getSession(); const u = currentUser(); const hasPanel = ROLES[s.viewAs ?? u?.role ?? '']?.face === 'full'
+  return { goPanel, logout, hasPanel }
 }
 
 function useNavItems() {
@@ -66,7 +68,7 @@ function useNavItems() {
 
 /** نوار کناری دسکتاپ: غنی‌یاب روی صفحهٔ بزرگ هم پنل کامل و جدای خودش را دارد */
 function Sidebar() {
-  const { g, trip } = useGy(); const items = useNavItems(); const { goPanel, logout } = useAccount()
+  const { g, trip } = useGy(); const items = useNavItems(); const { goPanel, logout, hasPanel } = useAccount()
   const user = currentUser(); const v = g.vendors.find((x) => x.id === trip.activeVendor)
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-[#0b1030] text-white lg:flex" aria-label="منوی غنی‌یاب">
@@ -86,7 +88,7 @@ function Sidebar() {
         <span className="mt-1 flex items-center gap-1 text-white/70"><Store size={12} />{v ? v.name : 'داخل فروشگاهی نیستید'}</span>
       </Link>
       <div className="mt-auto space-y-1 border-t border-white/10 p-3">
-        <button onClick={() => goPanel('/admin/inbound')} className="flex h-10 w-full items-center gap-2.5 rounded-md px-3 text-13 text-white/70 hover:bg-white/5 hover:text-white"><LayoutDashboard size={17} />پنل غنیمت<ArrowUpLeft size={14} className="ms-auto opacity-60" /></button>
+        {hasPanel && <button onClick={() => goPanel('/admin/inbound')} className="flex h-10 w-full items-center gap-2.5 rounded-md px-3 text-13 text-white/70 hover:bg-white/5 hover:text-white"><LayoutDashboard size={17} />پنل غنیمت<ArrowUpLeft size={14} className="ms-auto opacity-60" /></button>}
         <div className="flex items-center gap-2 rounded-md px-2 py-1.5">
           <Avatar name={user?.name ?? 'خریدار'} />
           <span className="min-w-0 flex-1 leading-4"><span className="block truncate text-12 font-bold">{user?.name}</span><span className="block text-11 text-white/50">{user ? ROLES[user.role]?.label : ''}</span></span>
@@ -98,7 +100,7 @@ function Sidebar() {
 }
 
 function TopBar() {
-  const { g, trip } = useGy(); const { goPanel, logout } = useAccount()
+  const { g, trip } = useGy(); const { goPanel, logout, hasPanel } = useAccount()
   const [menu, setMenu] = useState(false)
   const user = currentUser()
   const v = g.vendors.find((x) => x.id === trip.activeVendor)
@@ -106,8 +108,12 @@ function TopBar() {
   return (
     <header className="sticky top-0 z-30 bg-[#0b1030] text-white shadow-[0_6px_20px_rgba(11,16,48,.25)] lg:shadow-none">
       <div className="mx-auto flex max-w-[560px] items-center justify-between gap-2 px-3 py-2.5 lg:max-w-[820px] lg:px-6">
-        <Link to="/ghaniyab" aria-label="غنی‌یاب، صفحهٔ استعلام" className="lg:hidden"><GyLogo size={30} onDark sub="دستیار خرید غنیمت" /></Link>
-        <span className="hidden text-13 text-white/60 lg:block">ghaniyab.ghanimat.com</span>
+        <div className="flex min-w-0 items-center gap-2">
+          {/* بازگشت به همان صفحه‌ای از پنل که غنی‌یاب از آن باز شد؛ حساب «فقط غنی‌یاب» این دکمه را ندارد */}
+          {hasPanel && <button onClick={() => goPanel(sessionStorage.getItem('gy-back') || '/admin')} aria-label="بازگشت به پنل غنیمت" title="بازگشت به پنل غنیمت" className="flex h-8 shrink-0 items-center gap-1 rounded-md bg-white/10 px-2 text-12 font-semibold hover:bg-white/20"><ArrowRight size={16} /><span className="hidden sm:inline">پنل غنیمت</span></button>}
+          <Link to="/ghaniyab" aria-label="غنی‌یاب، صفحهٔ استعلام" className="lg:hidden"><GyLogo size={30} onDark sub="دستیار خرید غنیمت" /></Link>
+          <span className="hidden text-13 text-white/60 lg:block">ghaniyab.ghanimat.com</span>
+        </div>
         <div className="relative flex items-center gap-1.5">
           <Link to="/ghaniyab/trip" className="flex h-8 items-center gap-1 rounded-md bg-white/10 px-2 text-12 hover:bg-white/15"><Plane size={14} />{trip.city}، <span className="tnum">{fa(trip.rates[trip.currency])}</span> ت/{trip.currency}</Link>
           <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="حساب و پنل غنیمت" className="grid size-8 place-items-center rounded-full bg-[#00a99d] text-12 font-bold lg:hidden">{(user?.name ?? 'خ').trim()[0]}</button>
@@ -115,7 +121,7 @@ function TopBar() {
             <div className="fixed inset-0 z-0" aria-hidden onClick={() => setMenu(false)} />
             <div className="anim-pop absolute end-0 top-10 z-10 w-56 rounded-lg border border-line bg-surface p-1.5 text-13 text-t1 shadow-float">
               <div className="border-b border-line px-2.5 pb-2 pt-1"><div className="font-bold">{user?.name}</div><div className="text-11 text-t3">{user ? ROLES[user.role]?.label : ''}</div></div>
-              <button onClick={() => { setMenu(false); goPanel('/admin/inbound') }} className="mt-1 flex w-full items-center gap-2 rounded-md px-2.5 py-2 hover:bg-neutral-bg"><LayoutDashboard size={15} className="text-t2" />رفتن به پنل غنیمت</button>
+              {hasPanel && <button onClick={() => { setMenu(false); goPanel('/admin/inbound') }} className="mt-1 flex w-full items-center gap-2 rounded-md px-2.5 py-2 hover:bg-neutral-bg"><LayoutDashboard size={15} className="text-t2" />رفتن به پنل غنیمت</button>}
               <button onClick={() => { setMenu(false); logout() }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-danger hover:bg-danger-bg"><LogOut size={15} />خروج از حساب</button>
             </div>
           </>}
@@ -261,7 +267,7 @@ export function ScanRow({ s }: { s: GyScan }) {
       <Link to={`/ghaniyab/s/${s.id}`} className="flex items-center gap-2.5 rounded-lg border border-line bg-surface p-2.5 active:bg-surface-2">
         <Thumb scan={s} ref={ref} size={48} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-13 font-bold">{ref?.title ?? s.manual?.name ?? 'کالا شناخته نشد'}{s.manual && <Badge tone="warning" dot={false}>دستی</Badge>}</div>
+          <div className="truncate text-13 font-bold">{ref?.title ?? s.manual?.name ?? 'کالا شناخته نشد'}{s.manual && <Badge tone="warning" dot={false}>دستی</Badge>}{s.suspect && <Badge tone="danger" dot={false}>مشکوک</Badge>}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-1 text-11 text-t2">{vendor?.name ?? 'بی‌فروشنده'}، {rel(s.at)}{s.sent && <Badge tone="info" dot={false}>در پنل</Badge>}</div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">

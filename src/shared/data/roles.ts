@@ -1,8 +1,9 @@
 // نقش‌های پایه؛ پس از اولین اجرا در پایگاه‌داده کپی می‌شوند و از «تیم و دسترسی» قابل ویرایش‌اند
-export type Face = 'full' | 'simple' | 'partner' | 'supplier'
+export type Face = 'full' | 'simple' | 'partner' | 'supplier' | 'ghaniyab'
 /** deny: بخش‌هایی که حتی با modules '*' بسته‌اند (مثلاً دادهٔ محرمانهٔ مدیر کل برای مدیر کل دوم) */
 /** زیربخش‌هایی که از بخش مادر ارث می‌برند: اگر نقش، بخش مادر را داشته باشد زیربخش هم باز است؛ اگر مادر صریحاً بسته شده باشد، زیربخش هم بسته است (مگر جداگانه افزوده شود) */
-export const PARENT_MODULE: Record<string, string> = { investor: 'finance', inbound: 'ownership', social: 'orders', requests: 'support', calls: 'support', conversations: 'support', promotions: 'marketing', messaging: 'marketing', builder: 'content', site: 'content', experience: 'content', remote: 'settings', ghaniyab: 'inbound' }
+export const PARENT_MODULE: Record<string, string> = { investor: 'finance', inbound: 'ownership', social: 'orders', requests: 'support', calls: 'support', conversations: 'support', promotions: 'marketing', messaging: 'marketing', builder: 'content', site: 'content', experience: 'content', remote: 'settings' }
+/** غنی‌یاب ابزار داخلی تیم غنیمت است و از هیچ بخشی ارث نمی‌برد: فقط نقش‌های همه‌کاره (مدیر کل، مدیر کل دوم، دستیار)، نقش «خریدار غنی‌یاب» یا کسی که مدیر کل صریحاً برایش باز کند */
 export type RoleDef = { label: string; face: Face; modules: string[] | '*'; home: string; opens: string; custom?: boolean; desc?: string; deny?: string[] }
 /** بخش‌های محرمانهٔ مدیر کل که به‌طور پیش‌فرض برای مدیر کل دوم (شریک) بسته است؛ مدیر کل از «تیم و دسترسی» هر کدام را بخواهد باز می‌کند */
 export const OWNER_SECRET_MODULES = ['people', 'vault', 'finance', 'team', 'rules', 'settings', 'integrations', 'infra', 'trade', 'analytics']
@@ -18,6 +19,7 @@ export const BASE_ROLES: Record<string, RoleDef> = {
   finance: { label: 'کارشناس مالی', face: 'full', modules: ['home', 'planner', 'mail', 'finance', 'treasury', 'ownership', 'people', 'orders', 'pricing', 'returns', 'analytics'], home: '/admin/finance', opens: 'مالی و تسویه' },
   growth: { label: 'مارکتینگ، سئو و رشد', face: 'full', modules: ['home', 'planner', 'mail', 'readiness', 'blog', 'marketing', 'seo', 'growth', 'analytics', 'content', 'channels', 'pricing', 'reviews', 'merch'], home: '/admin/marketing', opens: 'مارکتینگ، سئو، رشد، تحلیل' },
   branch: { label: 'مدیر شعبهٔ شریک (دسترسی گسترده)', face: 'full', modules: ['home', 'planner', 'mail', 'live', 'network', 'orders', 'packing', 'ownership', 'social', 'shipping', 'returns', 'print', 'catalog', 'media', 'warehouse', 'supply', 'readiness', 'support', 'calls', 'requests', 'reviews', 'conversations', 'customers', 'merch', 'pricing', 'channels', 'sellers', 'messaging', 'analytics'], home: '/admin/live', opens: 'تقریباً کل پنل جز تیم و دسترسی، حقوق، تنظیمات سیستم، قوانین و اتصالات؛ فروش‌ها و سهم خودش را می‌بیند', desc: 'برای شریکی مثل یاسین که شعبه را می‌گرداند' },
+  gybuyer: { label: 'خریدار غنی‌یاب (حساب اختصاصی)', face: 'ghaniyab', modules: ['ghaniyab'], home: '/ghaniyab', opens: 'فقط غنی‌یاب: اسکن کالا، دادهٔ اصالت، تصمیم خرید و فاکتور؛ بدون دسترسی به پنل غنیمت', desc: 'برای خریدهای میدانی تیم غنیمت. کاربر فقط وارد غنی‌یاب می‌شود، کالا را بررسی و خرید را ثبت می‌کند و نتیجه برای تأیید به پنل می‌رود.' },
   qc: { label: 'کارشناس کنترل کیفیت و انبار', face: 'full', modules: ['home', 'planner', 'mail', 'warehouse', 'packing', 'catalog', 'media', 'trade', 'print'], home: '/admin/warehouse', opens: 'صف‌های انبار (نسخهٔ iPad)' },
 }
 

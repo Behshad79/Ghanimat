@@ -150,4 +150,5 @@
 | `finance` | کارشناس مالی | `full` | `/admin/finance` | `home`، `planner`، `mail`، `finance`، `treasury`، `ownership`، `people`، `orders`، `pricing`، `returns`، `analytics` |
 | `growth` | مارکتینگ، سئو و رشد | `full` | `/admin/marketing` | `home`، `planner`، `mail`، `readiness`، `blog`، `marketing`، `seo`، `growth`، `analytics`، `content`، `channels`، `pricing`، `reviews`، `merch` |
 | `branch` | مدیر شعبهٔ شریک (دسترسی گسترده) | `full` | `/admin/live` | `home`، `planner`، `mail`، `live`، `network`، `orders`، `packing`، `ownership`، `social`، `shipping`، `returns`، `print`، `catalog`، `media`، `warehouse`، `supply`، `readiness`، `support`، `calls`، `requests`، `reviews`، `conversations`، `customers`، `merch`، `pricing`، `channels`، `sellers`، `messaging`، `analytics` |
+| `gybuyer` | خریدار غنی‌یاب (حساب اختصاصی) | `ghaniyab` | `/ghaniyab` | `ghaniyab` |
 | `qc` | کارشناس کنترل کیفیت و انبار | `full` | `/admin/warehouse` | `home`، `planner`، `mail`، `warehouse`، `packing`، `catalog`، `media`، `trade`، `print` |

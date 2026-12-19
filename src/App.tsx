@@ -69,7 +69,7 @@ export function App() {
         <Route path="/ghaniyab/login" element={me ? <Navigate to="/ghaniyab" replace /> : <GyLogin />} />
         {!me ? <Route path="*" element={<ToLogin />} /> : (
           <>
-            <Route path="/admin" element={face === 'full' ? <Shell /> : <Navigate to={face === 'simple' ? '/simple' : face === 'supplier' ? '/supplier' : '/partner'} replace />}>
+            <Route path="/admin" element={face === 'full' ? <Shell /> : <Navigate to={face === 'simple' ? '/simple' : face === 'supplier' ? '/supplier' : face === 'ghaniyab' ? '/ghaniyab' : '/partner'} replace />}>
               <Route index element={<Home />} />
               <Route path="live" element={<Live />} />
               <Route path="orders" element={<Orders />} />
@@ -141,7 +141,7 @@ export function App() {
               <Route path="infra" element={<Infra />} />
               <Route path="design" element={<Design />} />
             </Route>
-            <Route path="/ghaniyab/*" element={face === 'full' && can('ghaniyab', s) ? <Ghaniyab /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
+            <Route path="/ghaniyab/*" element={(face === 'full' || face === 'ghaniyab') && can('ghaniyab', s) ? <Ghaniyab /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
             <Route path="/simple" element={face === 'simple' || (!s.viewAs && ['super', 'ops'].includes(me.role)) ? <Simple /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
             <Route path="/partner" element={face === 'partner' ? <Partner /> : <Navigate to={ROLES[s.viewAs ?? me.role].home} replace />} />
             {/* پرتال اختصاصی تأمین‌کننده؛ هیچ مسیر دیگری از پنل برایش باز نیست */}

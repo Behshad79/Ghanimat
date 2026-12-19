@@ -10,6 +10,7 @@ type SetScan = (p: Partial<GyScan>, a?: string) => void
 import { analyze, axisHasData, buyLines, colorSpread, history, linesLabel, offerUrl, pricedKeys, queryOf, recognize, scanTotals, searchUrl, tripQuotes, variantDiff, variantMatrix, VERDICT, vLabel } from './lib'
 import { gm, local, mToman, Sect, Thumb, useGy } from './common'
 import { ManualItem } from './Invoice'
+import { Evidence } from './Evidence'
 
 export function Result() {
   const { id } = useParams(); const { g, trip } = useGy(); const nav = useNavigate()
@@ -66,6 +67,7 @@ function Known({ s, set }: { s: GyScan; set: SetScan }) {
       </section>
 
       <Seller s={s} set={set} />
+      <Evidence s={s} set={set} />
 
       <section className={cx('rounded-xl p-3.5 text-white shadow-sm', an.verdict === 'buy' ? 'bg-[#0b6b45]' : an.verdict === 'careful' ? 'bg-[#8a4a05]' : an.verdict === 'skip' ? 'bg-[#9b2525]' : 'bg-[#3a3f5c]')} aria-live="polite">
         <div className="flex items-center justify-between gap-2">
@@ -251,6 +253,7 @@ function Unknown({ s, set }: { s: GyScan; set: SetScan }) {
       {s.note && <p className="mt-2 text-12 text-t2">{s.note}</p>}
       <div className="mt-3 flex gap-2"><Button size="sm" icon={<Pencil size={14} />} onClick={() => setMan(true)}>ویرایش</Button><Link to="/ghaniyab/invoice" className="inline-flex h-8 items-center rounded-md px-2.5 text-12 font-bold text-brand">دیدن در فاکتور</Link></div>
       {man && <ManualItem scan={s} onClose={() => setMan(false)} />}
+      <div className="mt-3"><Evidence s={s} set={set} /></div>
     </section>) }
   const r = q.trim().length >= 2 ? recognize(g.refs, { text: q }) : null
   const ids = (r ? [r.refId, ...r.guesses] : s.guesses ?? []).filter(Boolean) as string[]

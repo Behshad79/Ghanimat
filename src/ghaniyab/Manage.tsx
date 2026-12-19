@@ -1,7 +1,7 @@
 // خریدهای سفر و ارسال به پنل، فروشندگان (با تماس و ورود و خروج از مغازه) و تنظیمات سفر
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpLeft, Check, DoorOpen, LogIn, MessageCircle, Phone, Plus, ReceiptText, RefreshCw, Send, Store, Wallet } from 'lucide-react'
+import { ArrowUpLeft, Check, DoorOpen, LogIn, MessageCircle, Phone, Plus, ReceiptText, RefreshCw, Send, ShieldCheck, Store, Wallet } from 'lucide-react'
 import { Badge, Button, cx, Field, Input, Textarea, Toggle } from '@/shared/ui/base'
 import { Modal, confirm, toast } from '@/shared/ui/overlay'
 import { fa, jday, num, pct, rel } from '@/shared/lib/fa'
@@ -11,6 +11,7 @@ import { analyze, buyLines, commitTrip, linesLabel, manualLines, pendingLines, s
 import { gm, local, me, mToman, Sect, Thumb, uid, useGy } from './common'
 import { ScanRow } from './Ghaniyab'
 import { ManualItem } from './Invoice'
+import { shotCount } from './Evidence'
 
 export function Cart() {
   const { d, g, trip } = useGy()
@@ -47,6 +48,9 @@ export function Cart() {
           <div className="rounded-md bg-surface-2 p-2"><span className="text-t2">وزن بار</span><b className="tnum block text-14">{fa(weight.toFixed(1))} کیلو، حمل {mToman(weight * trip.freightPerKg)}</b></div>
         </div>
         {trip.budget ? <Budget trip={trip} spentLocal={spentLocal} /> : null}
+        {bought.length > 0 && (() => { const full = bought.filter((x) => shotCount(x) === 3).length; const sus = bought.filter((x) => x.suspect).length; return (
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-surface-2 px-2.5 py-2 text-12"><span className="flex items-center gap-1 font-bold"><ShieldCheck size={14} className="text-brand" />دادهٔ اصالت</span>
+            <span className="tnum text-t2">{fa(full)} از {fa(bought.length)} خرید با سه عکس استاندارد</span>{sus > 0 && <Badge tone="danger" dot={false}>{fa(sus)} مشکوک به تقلبی</Badge>}</div>) })()}
       </section>
 
       {nPend > 0 && (

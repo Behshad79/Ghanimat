@@ -52,6 +52,10 @@ export type GyScan = {
   sent?: { batchId: string; itemId: string; at: string }
   /** قلم دستی: غنی‌یاب اطلاعاتی پیدا نکرد و فقط نام، تعداد و قیمت ثبت شد؛ در فاکتور می‌آید و با کد تازه به پنل می‌رود */
   manual?: { name: string; brand?: string; model?: string }
+  /** دادهٔ اصالت: سه عکس استاندارد (کوچک‌شده) برای آموزش موتور شناسایی و اصالت‌سنجی */
+  shots?: { front?: string; back?: string; label?: string }
+  /** علامت «مشکوک به تقلبی» با دلیل؛ در رسید ایران پیش از انتشار کنترل می‌شود */
+  suspect?: { reasons: string[]; note?: string; at: string; by: string }
 }
 
 /** یک ردیف خرید: تنوع کامل، تعداد و قیمت هر عدد (بی‌قیمت = قیمت استعلام) */
@@ -204,7 +208,7 @@ export function makeGhaniyab(): GyDB {
   const scans: GyScan[] = [
     { id: 'gs1', at: ago(60 * 25.5), by, tripId: trip.id, sample: 'jbl', text: 'jbl charge 5', refId: 'r-jbl-c5', confidence: 0.96, v: { رنگ: 'مشکی' }, cond: 'آکبند', vendorId: 'gv1', price: 100000, qty: 6, decision: 'buy', boughtQty: 6, boughtAt: ago(60 * 25), lines: [{ v: { رنگ: 'مشکی' }, qty: 4 }, { v: { رنگ: 'آبی' }, qty: 2 }] },
     { id: 'gs2', at: ago(60 * 25.2), by, tripId: trip.id, sample: 'xm5', refId: 'r-xm5', confidence: 0.93, v: { رنگ: 'مشکی' }, cond: 'آکبند', vendorId: 'gv1', price: 470000, qty: 3, decision: 'skip', note: 'سود زیر هدف؛ در ایران ارزان‌تر پیدا می‌شود' },
-    { id: 'gs3', at: ago(60 * 22.5), by, tripId: trip.id, text: 'anker 737', refId: 'r-anker737', confidence: 0.9, v: { رنگ: 'مشکی' }, cond: 'استوک تمیز', vendorId: 'gv2', price: 95000, qty: 4, decision: 'buy', boughtQty: 4, boughtAt: ago(60 * 22.3) },
+    { id: 'gs3', at: ago(60 * 22.5), by, tripId: trip.id, text: 'anker 737', refId: 'r-anker737', confidence: 0.9, v: { رنگ: 'مشکی' }, cond: 'استوک تمیز', vendorId: 'gv2', price: 95000, qty: 4, decision: 'buy', suspect: { reasons: ['قیمت غیرعادی پایین', 'برچسب یا سریال'], note: 'سریال روی جعبه و بدنه یکی نیست؛ قیمت حدود ۲۰٪ زیر بقیهٔ بازار', at: ago(60 * 22.4), by }, boughtQty: 4, boughtAt: ago(60 * 22.3) },
     { id: 'gs4', at: ago(60 * 22.4), by, tripId: trip.id, sample: 'mx3s', refId: 'r-mx3s', confidence: 0.88, v: { رنگ: 'گرافیتی' }, cond: 'آکبند', vendorId: 'gv2', price: 142000, qty: 10, decision: 'maybe', note: 'قیمت را در مغازه‌های دیگر هم بپرس' },
     { id: 'gs5', at: ago(40), by, tripId: trip.id, text: 'mx master 3s graphite', refId: 'r-mx3s', confidence: 0.97, v: { رنگ: 'گرافیتی' }, cond: 'آکبند', vendorId: 'gv3', price: 128000, qty: 10, decision: 'pending' },
     { id: 'gs6', at: ago(32), by, tripId: trip.id, sample: 't7', refId: 'r-t7s-2tb', confidence: 0.81, v: { ظرفیت: '۲ ترابایت', رنگ: 'مشکی' }, cond: 'آکبند', vendorId: 'gv3', price: 205000, qty: 5, decision: 'pending', note: 'روی جعبه 2TB نوشته؛ با ۱ ترابایتی اشتباه نشود' },

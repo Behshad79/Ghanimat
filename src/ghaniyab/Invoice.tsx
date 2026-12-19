@@ -1,6 +1,7 @@
 // فاکتور خریدها: همهٔ خریدهای همهٔ سفرها با فیلتر سفر، شهر، فروشگاه، بازهٔ تاریخ و نوع ثبت،
 // و خروجی اکسل برای تطبیق بار وقتی به ایران رسید. قلم دستی برای کالاهایی است که غنی‌یاب اطلاعاتی از آن‌ها پیدا نکرد؛
 // با ارسال خریدها، قلم دستی هم با کد تازه به «تأمین و ورود بار» می‌رود و مشخصات و قیمت فروشش در پنل تکمیل می‌شود.
+import { shotCount } from './Evidence'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FileSpreadsheet, NotebookPen, Pencil, Plus, ReceiptText, Search, Store, Trash2 } from 'lucide-react'
@@ -110,14 +111,14 @@ function invoiceSheets(L: Row[], filters: string[]): Sheet[] {
   const meta = ['فاکتور خریدهای غنی‌یاب', `فیلترها: ${filters.join(' · ')}`, `تاریخ گزارش: ${jday(Date.now())}`]
   return [
     { name: 'فاکتور خرید', meta, total: [11, 16, ...(one ? [14] : [])],
-      head: ['ردیف', 'تاریخ خرید', 'سفر', 'شهر', 'فروشگاه', 'کالا', 'برند', 'مدل', 'تنوع', 'وضعیت کالا', 'نوع ثبت', 'تعداد', 'قیمت هر عدد', 'ارز', 'جمع به ارز', 'نرخ تبدیل (تومان)', 'جمع به تومان', 'ارسال به پنل', 'یادداشت'],
-      rows: L.map((r, i) => [i + 1, jdate(r.at), r.trip.title, r.city, r.vendor?.name ?? '', r.name, r.brand, r.model, vLabel(r.l.v), r.s.cond, r.s.manual ? 'دستی (فقط فاکتور)' : 'غنی‌یاب', r.l.qty, r.price || null, r.trip.currency, r.local || null, r.rate, r.toman || null, r.s.sent ? r.s.sent.batchId : 'ارسال نشده', r.s.note ?? '']) },
+      head: ['ردیف', 'تاریخ خرید', 'سفر', 'شهر', 'فروشگاه', 'کالا', 'برند', 'مدل', 'تنوع', 'وضعیت کالا', 'نوع ثبت', 'تعداد', 'قیمت هر عدد', 'ارز', 'جمع به ارز', 'نرخ تبدیل (تومان)', 'جمع به تومان', 'ارسال به پنل', 'عکس استاندارد', 'اصالت', 'یادداشت'],
+      rows: L.map((r, i) => [i + 1, jdate(r.at), r.trip.title, r.city, r.vendor?.name ?? '', r.name, r.brand, r.model, vLabel(r.l.v), r.s.cond, r.s.manual ? 'دستی (فقط فاکتور)' : 'غنی‌یاب', r.l.qty, r.price || null, r.trip.currency, r.local || null, r.rate, r.toman || null, r.s.sent ? r.s.sent.batchId : 'ارسال نشده', `${shotCount(r.s)} از ۳`, r.s.suspect ? `مشکوک${r.s.suspect.reasons.length ? `: ${r.s.suspect.reasons.join('، ')}` : ''}${r.s.suspect.note ? ` (${r.s.suspect.note})` : ''}` : '', r.s.note ?? '']) },
     { name: 'جمع فروشگاه‌ها', meta: meta.slice(0, 2), total: [4, 5, 8],
       head: ['ردیف', 'فروشگاه', 'شهر', 'تلفن', 'تعداد ردیف', 'تعداد کالا', 'جمع به ارز', 'ارز', 'جمع به تومان'],
       rows: [...vs.values()].map((R, i) => [i + 1, R[0].vendor?.name ?? 'بدون فروشنده', R[0].city, R[0].vendor?.phone ?? '', R.length, R.reduce((a, r) => a + r.l.qty, 0), R.reduce((a, r) => a + r.local, 0), [...new Set(R.map((r) => r.trip.currency))].join('، '), R.reduce((a, r) => a + r.toman, 0)]) },
     { name: 'چک‌لیست رسید', meta: ['چک‌لیست رسید بار در ایران: ستون «رسیده» و «خراب» را هنگام باز کردن بار پر کنید', ...meta.slice(1, 2)], total: [5, 6, 7, 8],
       head: ['ردیف', 'فروشگاه', 'کالا', 'تنوع', 'وضعیت کالا', 'تعداد خریداری', 'تعداد رسیده', 'خراب یا ایراددار', 'کسری', 'توضیح'],
-      rows: L.map((r, i) => [i + 1, r.vendor?.name ?? '', r.name, vLabel(r.l.v), r.s.cond, r.l.qty, null, null, { f: 'IF(G{r}="","",F{r}-G{r})' }, '']) },
+      rows: L.map((r, i) => [i + 1, r.vendor?.name ?? '', r.name, vLabel(r.l.v), r.s.cond, r.l.qty, null, null, { f: 'IF(G{r}="","",F{r}-G{r})' }, r.s.suspect ? 'مشکوک به تقلبی: پیش از انتشار کنترل اصالت شود' : '']) },
   ]
 }
 

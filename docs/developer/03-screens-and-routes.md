@@ -142,7 +142,7 @@
 | `super` | مدیر کل | `full` | `/admin` | همه |
 | `cofounder` | مدیر کل دوم (شریک انبار) | `full` | `/admin` | همه |
 | `assistant` | دستیار مدیر کل (همکار اجرایی) | `full` | `/admin` | همه |
-| `ops` | مدیر عملیات | `full` | `/admin/live` | `home`، `planner`، `mail`، `live`، `network`، `orders`، `packing`، `ownership`، `warehouse`، `shipping`، `print`، `returns`، `catalog`، `media`، `trade`، `readiness`، `team`، `trash` |
+| `ops` | مدیر عملیات | `full` | `/admin/live` | `home`، `planner`، `mail`، `live`، `network`، `orders`، `packing`، `ownership`، `warehouse`، `shipping`، `print`، `returns`، `catalog`، `media`، `trade`، `readiness`، `team`، `trash`، `ghaniyab` |
 | `simple` | اپراتور | `simple` | `/simple` | — |
 | `partner` | شریک فروش (شعبه) | `partner` | `/partner` | — |
 | `supplier` | شریک تأمین‌کننده (پرتال اختصاصی) | `supplier` | `/supplier` | — |

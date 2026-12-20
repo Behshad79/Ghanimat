@@ -78,7 +78,7 @@ export function Invoice() {
         </div>
       </section>
 
-      {L.length === 0 ? <div className="rounded-xl border border-line bg-surface"><EmptyState title="خریدی با این فیلترها نیست." desc="فیلترها را تغییر دهید یا قلم دستی ثبت کنید." /></div>
+      {L.length === 0 ? <div className="rounded-xl border border-line bg-surface"><EmptyState mascot="search" mascotSize={88} title="خریدی با این فیلترها نیست." desc="فیلترها را تغییر دهید یا قلم دستی ثبت کنید." /></div>
         : [...byVendor.entries()].map(([k, rows]) => { const v = g.vendors.find((x) => x.id === k); const sumT = rows.reduce((a, r) => a + r.toman, 0); return (
           <section key={k || 'none'} className="rounded-xl border border-line bg-surface p-3">
             <div className="mb-2 flex items-start justify-between gap-2">

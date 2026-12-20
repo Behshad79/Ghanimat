@@ -5,6 +5,7 @@ import { Check, ChevronDown, Copy, Eye, Inbox, Lock, RotateCcw, Search, Sparkles
 import { st, type Tone } from '../data/statuses'
 import { fa, mask } from '../lib/fa'
 import { mutate, setSession, useSession } from '../lib/store'
+import { Mascot, type MascotState } from './mascot/Mascot'
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ')
 
@@ -189,10 +190,12 @@ export const SkeletonPage = () => (
     {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-11" />)}
   </div>
 )
-export function EmptyState({ title, desc, action, icon }: { title: string; desc?: string; action?: ReactNode; icon?: ReactNode }) {
+/** mascot: فقط برای حالت‌های سطح صفحه (خالی کامل، خطای بارگذاری، نتیجهٔ صفر فیلتر)؛ در کارت‌های کوچک همان آیکون بماند */
+export function EmptyState({ title, desc, action, icon, mascot, mascotSize = 96 }: { title: string; desc?: string; action?: ReactNode; icon?: ReactNode; mascot?: MascotState; mascotSize?: number }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-      <div className="mb-1 grid size-12 place-items-center rounded-full bg-neutral-bg text-t3">{icon ?? <Inbox size={22} />}</div>
+      {mascot ? <div className="gh-mascot-in mb-1"><Mascot state={mascot} size={mascotSize} /></div>
+        : <div className="mb-1 grid size-12 place-items-center rounded-full bg-neutral-bg text-t3">{icon ?? <Inbox size={22} />}</div>}
       <p className="text-14 font-semibold">{title}</p>
       {desc && <p className="max-w-md text-13 text-t2">{desc}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -206,9 +209,9 @@ export function copyText(t: string): boolean {
   return fallback()
 }
 
-export function ErrorState({ title = 'داده‌ها بارگذاری نشد.', desc = 'سرور پاسخ نداد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید. اگر ادامه داشت، وضعیت سیستم را ببینید.', onRetry }: { title?: string; desc?: string; onRetry?: () => void }) {
+export function ErrorState({ title = 'داده‌ها بارگذاری نشد.', desc = 'سرور پاسخ نداد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید. اگر ادامه داشت، وضعیت سیستم را ببینید.', onRetry, mascot }: { title?: string; desc?: string; onRetry?: () => void; mascot?: boolean }) {
   return (
-    <EmptyState icon={<TriangleAlert size={22} className="text-danger" />} title={title} desc={desc}
+    <EmptyState icon={<TriangleAlert size={22} className="text-danger" />} mascot={mascot ? 'error' : undefined} title={title} desc={desc}
       action={<Button icon={<RotateCcw size={14} />} onClick={onRetry ?? (() => setSession({ viewState: 'normal' }))}>تلاش دوباره</Button>} />
   )
 }

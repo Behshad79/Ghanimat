@@ -40,8 +40,8 @@ export function Page({ title, sub, badge, actions, primary, children, module, em
       {!denied && fromCard && !hasSt && <div className="no-print mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/30 bg-brand-tint/40 px-3 py-2 text-12" role="status"><span className="flex-1">نمای فیلترشده برای <b className="text-brand">{fromCard}</b></span><Button size="sm" variant="ghost" onClick={() => (loc.key !== 'default' ? nav(-1) : nav('/admin'))}>بازگشت</Button><Button size="sm" onClick={() => nav(loc.pathname, { replace: true })}>نمایش همهٔ این بخش</Button></div>}
       {denied ? <Card><NoAccess what={typeof title === 'string' ? `«${title}»` : 'این صفحه'} /></Card>
         : s.viewState === 'loading' ? <SkeletonPage />
-        : s.viewState === 'error' ? <Card><ErrorState /></Card>
-        : s.viewState === 'empty' ? <Card><EmptyState {...(empty ?? { title: `${typeof title === 'string' ? `«${title}»` : 'این بخش'} هنوز داده‌ای ندارد.`, desc: 'با ثبت اولین مورد، اینجا پر می‌شود. اگر انتظار داده داشتید، بازهٔ زمانی یا فیلترها را بررسی کنید.' })} /></Card>
+        : s.viewState === 'error' ? <Card><ErrorState mascot /></Card>
+        : s.viewState === 'empty' ? <Card><EmptyState mascot="box" mascotSize={112} {...(empty ?? { title: `${typeof title === 'string' ? `«${title}»` : 'این بخش'} هنوز داده‌ای ندارد.`, desc: 'با ثبت اولین مورد، اینجا پر می‌شود. اگر انتظار داده داشتید، بازهٔ زمانی یا فیلترها را بررسی کنید.' })} /></Card>
         : children}
     </div>
   )

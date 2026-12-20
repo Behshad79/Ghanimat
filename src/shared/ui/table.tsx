@@ -146,7 +146,7 @@ export function DataTable<R>({ rows, cols, rowKey, name, onRow, search, filters,
 
       {view.length === 0 ? (
         rows.length === 0 ? <EmptyState {...empty} /> : (
-          <EmptyState icon={<SearchX size={22} />} title="چیزی پیدا نشد." desc="با این جست‌وجو یا فیلتر موردی نیست." action={<Button onClick={clearAll}>برداشتن فیلترها</Button>} />
+          <EmptyState icon={<SearchX size={22} />} mascot="search" mascotSize={80} title="چیزی پیدا نشد." desc="با این جست‌وجو یا فیلتر موردی نیست." action={<Button onClick={clearAll}>برداشتن فیلترها</Button>} />
         )
       ) : (
         <>

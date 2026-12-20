@@ -1,6 +1,7 @@
 // صفحهٔ «پیدا نشد» داخل پنل: نشانی اشتباه به‌جای رفتن بی‌صدا به خانه، توضیح و راه‌های رسیدن به مقصد را نشان می‌دهد
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Compass, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import { Mascot } from '@/shared/ui/mascot/Mascot'
 import { Button, Card } from '@/shared/ui/base'
 import { Page } from '@/shared/ui/page'
 import { can, useSession } from '@/shared/lib/store'
@@ -13,7 +14,7 @@ export function NotFound() {
   const pins = NAV.filter((n) => s.pinned.includes(n.id) && can(n.id, s)).slice(0, 4)
   return <Page title="این صفحه پیدا نشد">
     <Card><div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-brand-tint text-brand"><Compass size={26} /></span>
+      <div className="gh-mascot-in"><Mascot state="error" size={140} /></div>
       <p className="text-16 font-semibold">نشانی <span className="ltr font-mono text-13">{loc.pathname}</span> در پنل وجود ندارد.</p>
       <p className="max-w-md text-13 text-t2">ممکن است لینک قدیمی باشد یا بخش جابه‌جا شده باشد. از گزینه‌های زیر یا جست‌وجوی سراسری (Ctrl+K) استفاده کنید.</p>
       <div className="flex flex-wrap justify-center gap-2"><Button variant="primary" onClick={() => nav('/admin')}>رفتن به خانه</Button><Button icon={<Search size={14} />} onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}>جست‌وجوی سراسری</Button><Button variant="ghost" onClick={() => nav(-1)}>بازگشت</Button></div>

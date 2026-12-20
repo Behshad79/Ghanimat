@@ -287,3 +287,55 @@ table td .font-mono, table td bdi.font-mono { white-space: nowrap; }
 .ph-fill { background: var(--ph); }
 .ph-chip { background: var(--ph-bg); color: var(--ph); }
 .ph-edge { border-top: 4px solid var(--ph) !important; }
+
+/* مسکات «غنی»: حلقهٔ ۳٫۲ ثانیه‌ای؛ با کاهش حرکت در سیستم‌عامل، کاملاً ساکن */
+.gh-mascot { display: block; flex: none; overflow: visible; }
+.gh-mascot .ln { fill: none; stroke: #0b0d2a; stroke-linecap: round; stroke-linejoin: round; }
+/* در تم تیره دایرهٔ صحنه کم‌رنگ می‌شود تا لکهٔ روشن روی کارت نسازد */
+[data-theme='dark'] .gh-mascot .stage { opacity: .16; }
+@media (prefers-reduced-motion: no-preference) {
+  .gh-mascot.anim .whole { animation: ghm-bob 3.2s ease-in-out infinite; }
+  .gh-mascot.anim.m-sleep .whole { animation-duration: 5s; }
+  .gh-mascot.anim .board { animation: ghm-glow 3.2s ease-in-out infinite; }
+  .gh-mascot.anim .eye { transform-box: fill-box; transform-origin: center; animation: ghm-blink 4.6s infinite; }
+  .gh-mascot.anim .wave { animation: ghm-fade 1.2s ease-in-out infinite; }
+  .gh-mascot.anim .tw { transform-box: fill-box; transform-origin: center; animation: ghm-tw 1.8s ease-in-out infinite; }
+  .gh-mascot.anim .d1 { animation-delay: .3s; } .gh-mascot.anim .d2 { animation-delay: .6s; } .gh-mascot.anim .d3 { animation-delay: .9s; }
+  .gh-mascot.anim .dots circle { animation: ghm-fade 1.4s ease-in-out infinite; }
+  .gh-mascot.anim .dots circle:nth-child(2) { animation-delay: .25s; } .gh-mascot.anim .dots circle:nth-child(3) { animation-delay: .5s; }
+  .gh-mascot.anim .orb { transform-box: view-box; transform-origin: 120px 70px; animation: ghm-spin 3.5s linear infinite; }
+  .gh-mascot.anim .lens { transform-box: view-box; transform-origin: 150px 120px; animation: ghm-sway 2.4s ease-in-out infinite; }
+  .gh-mascot.anim .bag { transform-box: fill-box; transform-origin: 50% 0; animation: ghm-swing 3.2s ease-in-out infinite; }
+  .gh-mascot.anim .hg { transform-box: fill-box; transform-origin: center; animation: ghm-tilt 3.2s ease-in-out infinite; }
+  .gh-mascot.anim .sand { animation: ghm-pour .8s linear infinite; }
+  .gh-mascot.anim .qb { transform-box: fill-box; transform-origin: 20% 100%; animation: ghm-ask 3.2s ease-in-out infinite; }
+  .gh-mascot.anim .shield { transform-box: fill-box; transform-origin: center; animation: ghm-seal 3.2s ease-in-out infinite; }
+  .gh-mascot.anim .cart { animation: ghm-roll 3.2s ease-in-out infinite; }
+  .gh-mascot.anim .cf { transform-box: fill-box; animation: ghm-fall 2.6s ease-in infinite; }
+  .gh-mascot.anim .bubble circle { animation: ghm-type 1.2s ease-in-out infinite; }
+  .gh-mascot.anim .b2 { animation-delay: .2s !important; } .gh-mascot.anim .b3 { animation-delay: .4s !important; }
+  .gh-mascot.anim .z text { animation: ghm-zz 2.8s ease-in-out infinite; }
+  .gh-mascot.anim .z text:nth-child(2) { animation-delay: .5s; } .gh-mascot.anim .z text:nth-child(3) { animation-delay: 1s; }
+  .gh-mascot.anim .seal { animation: ghm-stamp 2.8s ease-in-out infinite; }
+  .gh-mascot.anim .speed { animation: ghm-speed .6s linear infinite; }
+  .gh-mascot-in { animation: ghm-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+}
+@keyframes ghm-bob { 50% { transform: translateY(-6px); } }
+@keyframes ghm-glow { 50% { opacity: .75; } }
+@keyframes ghm-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes ghm-fade { 50% { opacity: .25; } }
+@keyframes ghm-tw { 50% { transform: scale(.55) rotate(20deg); opacity: .6; } }
+@keyframes ghm-spin { to { transform: rotate(360deg); } }
+@keyframes ghm-sway { 50% { transform: rotate(-8deg) translateX(-4px); } }
+@keyframes ghm-swing { 50% { transform: rotate(-6deg); } }
+@keyframes ghm-fall { 0% { transform: translateY(-10px); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(60px) rotate(120deg); opacity: 0; } }
+@keyframes ghm-type { 50% { transform: translateY(-3px); opacity: .4; } }
+@keyframes ghm-zz { 0% { transform: translateY(6px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
+@keyframes ghm-stamp { 0%, 60%, 100% { transform: translate(206px, 48px) scale(1); } 70% { transform: translate(206px, 48px) scale(1.25); } 80% { transform: translate(206px, 48px) scale(.92); } }
+@keyframes ghm-speed { 50% { transform: translateX(6px); opacity: .6; } }
+@keyframes ghm-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(8deg); } }
+@keyframes ghm-pour { to { stroke-dashoffset: -10; } }
+@keyframes ghm-ask { 0%, 70%, 100% { transform: scale(1) rotate(0); } 80% { transform: scale(1.08) rotate(-4deg); } 90% { transform: scale(.98) rotate(2deg); } }
+@keyframes ghm-seal { 0%, 60%, 100% { transform: scale(1); } 70% { transform: scale(1.12); } 80% { transform: scale(.96); } }
+@keyframes ghm-roll { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes ghm-pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }

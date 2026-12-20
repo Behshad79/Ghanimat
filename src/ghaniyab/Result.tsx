@@ -11,11 +11,12 @@ import { analyze, axisHasData, buyLines, colorSpread, history, linesLabel, offer
 import { gm, local, mToman, Sect, Thumb, useGy } from './common'
 import { ManualItem } from './Invoice'
 import { Evidence } from './Evidence'
+import { Mascot } from '@/shared/ui/mascot/Mascot'
 
 export function Result() {
   const { id } = useParams(); const { g, trip } = useGy(); const nav = useNavigate()
   const s = g.scans.find((x) => x.id === id)
-  if (!s) return <div className="rounded-lg border border-line bg-surface p-6 text-center text-13">این استعلام پیدا نشد. <Link to="/ghaniyab" className="text-brand">استعلام تازه</Link></div>
+  if (!s) return <div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-surface p-6 text-center text-13"><div className="gh-mascot-in"><Mascot state="search" size={96} /></div><p>این استعلام پیدا نشد. <Link to="/ghaniyab" className="text-brand">استعلام تازه</Link></p></div>
   const ref = g.refs.find((r) => r.id === s.refId)
   const set = (p: Partial<GyScan>, action?: string) => gm((x) => { Object.assign(x.ghaniyab.scans.find((y) => y.id === s.id)!, p) }, action, ref?.title, (x) => { const y = x.ghaniyab.scans.find((z) => z.id === s.id)!; return { scanId: s.id, vendorId: y.vendorId, value: action === 'ثبت خرید' || action === 'ویرایش ریز خرید' ? linesLabel(buyLines(y)) : action === 'ثبت قیمت فروشنده' && y.price ? `${num(y.price)} ${trip.currency}` : undefined } })
   return (

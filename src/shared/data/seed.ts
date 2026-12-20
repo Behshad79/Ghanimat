@@ -3,8 +3,21 @@ const now = Date.now()
 const ago = (min: number) => new Date(now - min * 60000).toISOString()
 const inMin = (min: number) => new Date(now + min * 60000).toISOString()
 
-export type Courier = { name: string; phone: string; plate: string; vehicle: string; eta: number; code: string; cost: number; company?: string }
-export type Shipment = { id: string; warehouse: string; method: string; shipFee?: number; packPhotos?: { at: string; by: string; src: string }[]; pack?: { at: string; by: string; station: string; scans: { at: string; code: string; productId: string; variationId?: string; unitId?: string; owner: string; ok: boolean; why?: string }[] }; status: string; sla: string; items: { productId: string; unitId: string; qty: number; price: number; cancelled?: boolean; cancelBy?: string; variationId?: string; listPrice?: number }[]; courier: Courier | null; tracking: string; trackingUrl?: string; trackingCarrier?: string; allocReason: string }
+export type Courier = { name: string; phone: string; plate: string; vehicle: string; eta: number; code: string; cost: number; company?: string; nid?: string }
+/** رسید امضاشدهٔ تحویل بسته به پیک: چه کسی، کی، با چه مدرکی بسته را پلمب‌شده تحویل گرفت */
+export type Handover = {
+  /** شمارهٔ رسید، ثابت برای هر مرسوله */
+  no: string
+  /** زمان آخرین چاپ رسید */
+  printedAt?: string; printedBy?: string; prints?: number
+  /** چاپ خالی برای پر کردن با دست */
+  blank: boolean
+  name: string; nid?: string; phone?: string; company?: string; vehicle?: string; plate?: string
+  parcels: number; weight?: number; sealed: boolean; note?: string
+  /** ثبت تحویل امضاشده: زمان، ثبت‌کننده و عکس اختیاری رسید */
+  signedAt?: string; signedBy?: string; photo?: string
+}
+export type Shipment = { id: string; warehouse: string; method: string; shipFee?: number; packPhotos?: { at: string; by: string; src: string }[]; pack?: { at: string; by: string; station: string; scans: { at: string; code: string; productId: string; variationId?: string; unitId?: string; owner: string; ok: boolean; why?: string }[] }; status: string; sla: string; items: { productId: string; unitId: string; qty: number; price: number; cancelled?: boolean; cancelBy?: string; variationId?: string; listPrice?: number }[]; courier: Courier | null; handover?: Handover; tracking: string; trackingUrl?: string; trackingCarrier?: string; allocReason: string }
 export type Pdp = { videos: { kind: string; url: string; src?: 'upload' | 'link'; file?: { name: string; size: number; poster?: string; duration?: number } }[]; flaws: { zone: string; status: string; note: string }[]; importRoute: string; variantGroup: string; variantLabel: string; variant?: Record<string, string>; covered: string; notCovered: string; saleMode?: 'online' | 'inquiry'; amazonUrl?: string; featured?: boolean; cardLines?: { mode: 'inherit' | 'add' | 'replace'; pick: string[]; custom: { id: string; text: string; icon: string; color: string; dur?: number; weight?: number }[]; over?: Record<string, { dur?: number; weight?: number; text?: string }> }; showQA?: boolean; showReviews?: boolean; headCode?: string; route?: ImportRoute; qc?: Record<string, boolean>; showPriceChart?: boolean; similar?: string[]; trade?: TradeInfo }
 /** مبدأ و مسیر واردات (فیگما: صفحهٔ کالا › مبدأ و مسیر واردات) */
 export type ImportRoute = { origin: 'amazon' | 'store' | 'china'; store: string; seller: string; boughtAt: string; inbound: 'tehran' | 'baneh'; inAt: string; transferAt?: string; invoice?: string; invoiceOk?: boolean }
@@ -158,7 +171,7 @@ const makeSeedBase = () => ({
         { id: 'GH-10479-2', warehouse: 'mahabad', method: 'پست پیشتاز', status: 'ship.partner_confirm', sla: inMin(35), items: [{ productId: 'p5', unitId: 'GU-20441', qty: 1, price: 24500000 }], courier: null, tracking: '', allocReason: 'تهران ناموجود بود؛ به انبار مهاباد رفت.' },
       ] },
     { id: 'GH-10478', customerId: 'c2', createdAt: ago(60 * 3), status: 'order.shipped', pay: 'ترب‌پی', total: 30900000, discount: 0, shippingFee: 0, fee: 1854000, margin: 15.9, risk: 10, channel: 'ترب', tags: ['اقساطی', 'تحویل سریع'], lockedBy: null,
-      shipments: [{ id: 'GH-10478-1', warehouse: 'tehran', method: 'تحویل سریع (پیک)', status: 'ship.in_transit', sla: inMin(14), items: [{ productId: 'p4', unitId: 'GU-20430', qty: 1, price: 30900000 }], courier: { name: 'رضا احمدی', phone: '09120000000', plate: 'موتور ۱۲۳-۴۵۶۷۸', vehicle: 'موتور', eta: 14, code: 'SB-88213', cost: 185000 }, tracking: '', allocReason: 'موجودی تهران کافی بود.' }] },
+      shipments: [{ id: 'GH-10478-1', warehouse: 'tehran', method: 'تحویل سریع (پیک)', status: 'ship.in_transit', sla: inMin(14), items: [{ productId: 'p4', unitId: 'GU-20430', qty: 1, price: 30900000 }], courier: { name: 'رضا احمدی', phone: '09120000000', plate: 'موتور ۱۲۳-۴۵۶۷۸', vehicle: 'موتور', eta: 14, code: 'SB-88213', cost: 185000, company: 'اسنپ‌باکس', nid: '0012345678' }, handover: { no: 'HO-104781', blank: false, name: 'رضا احمدی', nid: '0012345678', phone: '09120000000', company: 'اسنپ‌باکس', vehicle: 'موتور', plate: 'موتور ۱۲۳-۴۵۶۷۸', parcels: 1, weight: 1.2, sealed: true, printedAt: ago(32), printedBy: 'نیما', prints: 1, signedAt: ago(28), signedBy: 'نیما' }, tracking: '', allocReason: 'موجودی تهران کافی بود.' }] },
     { id: 'GH-10475', customerId: 'c3', createdAt: ago(60 * 7), status: 'order.needs_decision', pay: 'زرین‌پال', total: 74900000, discount: 0, shippingFee: 120000, fee: 749000, margin: 18.5, risk: 15, channel: 'سایت', tags: ['کمبود تأمین'], lockedBy: 'نیما',
       decision: { kind: 'other_warehouse', alt: 'tehran', items: ['GH-10475-1|0'], deadline: inMin(60 * 17), at: ago(60 * 7), by: 'نیما' }, shipments: [{ id: 'GH-10475-1', warehouse: 'mahabad', method: 'پست پیشتاز', status: 'ship.pending', sla: inMin(60 * 16), items: [{ productId: 'p7', unitId: 'GU-20450', qty: 1, price: 74900000 }, { productId: 'p9', unitId: '', qty: 1, price: 1500000 }], courier: null, tracking: '', allocReason: 'فقط در انبار مهاباد موجود بود. شریک اعلام «ندارم» کرد.' }] },
     { id: 'GH-10470', customerId: 'c4', createdAt: ago(60 * 24), status: 'order.shipped', pay: 'کیف پول + زرین‌پال', total: 4500000, discount: 0, shippingFee: 0, fee: 45000, margin: 32.3, risk: 5, channel: 'سایت', tags: ['حقوقی', 'فاکتور رسمی'], lockedBy: null,

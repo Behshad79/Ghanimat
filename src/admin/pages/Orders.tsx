@@ -1,7 +1,7 @@
 import { BrandLogo, WithLogo } from '@/shared/ui/brandLogo'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardPaste, ExternalLink, Eye, Link2, Lock, MapPin, PackageCheck, Pencil, Phone, Printer, ScanLine, Sparkles, Truck, Undo2, Warehouse } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardPaste, ExternalLink, Eye, FileSignature, Link2, Lock, MapPin, PackageCheck, Pencil, Phone, Printer, ScanLine, Sparkles, Truck, Undo2, Warehouse } from 'lucide-react'
 import { AITag, Avatar, Badge, Button, Card, CopyId, Field, Input, Masked, Row, Segmented, Select, StatusBadge, Tabs, copyText, cx } from '@/shared/ui/base'
 import { Page, Stepper, StickyStepBar, Timeline, useScrolledPast } from '@/shared/ui/page'
 import { DataTable, type Col } from '@/shared/ui/table'
@@ -37,6 +37,7 @@ import { OrderReturns, OrderWarranties, ReturnShipButton } from '../orders/Order
 import { DeliveredCelebration } from '../orders/Delivered'
 import { DeliverConfirm } from '../orders/DeliverConfirm'
 import { QuickPrint } from '../print/QuickPrint'
+import { HandoverDesk, HandoverRecord, isCourierShip } from '../orders/Handover'
 import { StoreSale } from '../stock/ExtSites'
 import { OrderLedger } from '../stock/OrderLedger'
 import { guardForeign, myWarehouses } from '../stock/foreign'
@@ -113,7 +114,7 @@ export function Orders() {
         filters={<><Select value={wh} onChange={setWh} options={[['all', 'همهٔ انبارها'], ...d.stock.warehouses.map((w) => [w.id, w.name] as [string, string]), ['both', 'هر دو انبار']]} className="w-36" other={false} /><Select value={own} onChange={setOwn} options={[['all', 'همهٔ مالک‌ها'], ...d.stock.parties.filter((p) => p.active).map((p) => [p.id, `کالای ${p.name}${p.brandName ? ` (${p.brandName})` : ''}`] as [string, string])]} className="w-44" other={false} /></>}
         empty={{ title: 'سفارشی در این نما نیست.', desc: 'نمای دیگری را انتخاب کنید یا فیلتر انبار را بردارید.' }}
         bulk={(ids, clear) => <>
-          <span className="w-44"><Select label="چاپ گروهی" value="" placeholder={`چاپ گروهی ${fa(ids.length)} سفارش…`} other={false} onChange={(v) => { nav(`/admin/print?view=batch&orders=${ids.join(',')}&docs=${v}`); clear() }} options={[['invoice', 'چاپ فاکتورها'], ['post', 'چاپ برچسب و رسید پستی'], ['courier', 'چاپ برچسب پیک'], ['pickup', 'چاپ رسید تحویل حضوری'], ['pick', 'لیست جمع‌آوری تجمیعی انبار'], ['invoice,post,courier', 'فاکتور و برچسب ارسال با هم'], ['manifest', 'مانیفست تحویل به پست']]} /></span>
+          <span className="w-44"><Select label="چاپ گروهی" value="" placeholder={`چاپ گروهی ${fa(ids.length)} سفارش…`} other={false} onChange={(v) => { nav(`/admin/print?view=batch&orders=${ids.join(',')}&docs=${v}`); clear() }} options={[['invoice', 'چاپ فاکتورها'], ['post', 'چاپ برچسب و رسید پستی'], ['courier', 'چاپ برچسب پیک'], ['handover', 'چاپ رسید تحویل به پیک'], ['pickup', 'چاپ رسید تحویل حضوری'], ['pick', 'لیست جمع‌آوری تجمیعی انبار'], ['invoice,post,courier', 'فاکتور و برچسب ارسال با هم'], ['invoice,courier,handover', 'فاکتور، برچسب پیک و رسید تحویل به پیک'], ['manifest', 'مانیفست تحویل به پست']]} /></span>
           <Button size="sm" icon={<Printer size={13} />} onClick={() => { nav(`/admin/print?orders=${ids.join(',')}`); clear() }}>چاپ بستهٔ کامل {fa(ids.length)} سفارش</Button>
           <Button size="sm" onClick={() => { const undo = snapshot(); mutate((x) => x.orders.filter((o) => ids.includes(o.id)).forEach((o) => (o.lockedBy = null, o.tags = [...new Set([...o.tags, 'تخصیص: نیما'])])), { action: 'تخصیص سفارش به انباردار', target: ids.join('، ') }); toast(`${fa(ids.length)} سفارش به نیما تخصیص یافت.`, { undo }); clear() }}>تخصیص به انباردار</Button>
         </>} />}
@@ -189,7 +190,7 @@ function SmartPaste({ orderId, shipId, carrierName }: { orderId: string; shipId:
 export function OrderDetail() {
   const { id } = useParams(); const { d, customer, product, unit, rule } = useLookup(); const nav = useNavigate()
   const [packing, setPacking] = useState<string | null>(null)
-  const [qprint, setQprint] = useState<string | null>(null)
+  const [qprint, setQprint] = useState<string | null>(null); const [hprint, setHprint] = useState<string | null>(null)
   const [refund, setRefund] = useState(false); const [amount, setAmount] = useState(''); const [dest, setDest] = useState('کیف پول')
   const [cancelSh, setCancelSh] = useState<{ sid: string; total: number } | null>(null); const [restock, setRestock] = useState<RestockMode>('site'); const [rdest, setRdest] = useState('کیف پول'); const [racct, setRacct] = useState('')
   const [editOpen, setEditOpen] = useState(false); const [addrOpen, setAddrOpen] = useState(false); const [msg, setMsg] = useState<string | null>(null)
@@ -308,6 +309,7 @@ export function OrderDetail() {
                     {s.status === 'ship.picking' && <Button onClick={() => advance(s.id, 'ship.packed', 'تأیید بسته‌بندی بدون اسکن')} title="مالک هر قلم طبق قاعدهٔ اولویت برداشت تعیین و ثبت می‌شود">تأیید بدون اسکن</Button>}
                     {['ship.handed', 'ship.in_transit'].includes(s.status) && <DeliverConfirm o={o} sid={s.id} />}
                     <Button icon={<Printer size={14} />} onClick={() => setQprint(s.id)}>چاپ برچسب {post ? 'پستی' : 'پیک'}</Button><QuickPrint open={qprint === s.id} onClose={() => setQprint(null)} o={o} s={s} doc={post ? 'post' : 'courier'} />
+                    {isCourierShip(s) && <><Button icon={<FileSignature size={14} />} onClick={() => setHprint(s.id)} title="برگه‌ای که پیک هنگام گرفتن بسته امضا می‌کند؛ با مشخصات پیک یا خالی">رسید تحویل به پیک</Button><HandoverDesk open={hprint === s.id} onClose={() => setHprint(null)} o={o} s={s} /></>}
                     <Button variant="ghost" icon={<MapPin size={14} />} disabled={['ship.handed', 'ship.in_transit'].includes(s.status)} title={['ship.handed', 'ship.in_transit'].includes(s.status) ? 'پس از تحویل به پیک، نشانی قابل تغییر نیست.' : ''} onClick={() => setAddrOpen(true)}>ویرایش نشانی</Button>
                     <span className="mr-auto flex flex-wrap items-center gap-2"><RollbackShip o={o} sid={s.id} /><Button variant="danger" size="sm" onClick={() => cancelShip(s.id, total)}>لغو مرسوله</Button></span>
                   </div>
@@ -320,6 +322,7 @@ export function OrderDetail() {
               {s.courier && <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-neutral-bg px-3 py-2 text-12"><b>پیک: {s.courier.name}</b><span>پلاک {s.courier.plate}</span><span>{s.courier.vehicle}</span>{s.status !== 'ship.delivered' && <span>حدود {fa(s.courier.eta)} دقیقهٔ دیگر می‌رسد</span>}<span className="ltr font-mono">{s.courier.code}</span><Button size="sm" variant="ghost" icon={<Phone size={12} />} onClick={() => callTo(s.courier!.phone, `پیک ${s.courier!.name}`)}>تماس</Button></div>}
               {s.tracking && <p className="text-12">کد رهگیری: <CopyId v={s.tracking} /></p>}
               <PackRecord s={s} />
+              {isCourierShip(s) && s.status !== 'ship.cancelled' && <HandoverRecord o={o} s={s} />}
               {(/حضوری/.test(s.method) || d.pickups.some((p) => p.orderId === o.id)) && s.status !== 'ship.cancelled' && <PickupReceipt orderId={o.id} customerId={o.customerId} items={s.items.map((x) => x.productId)} />}
               {s.status !== 'ship.cancelled' && <details className="rounded-lg border border-line" open={!s.packPhotos?.length && ['ship.picking', 'ship.packed'].includes(s.status)}><summary className="flex cursor-pointer items-center justify-between px-3 py-2 text-12 font-semibold">عکس پیش از ارسال{s.packPhotos?.length ? <Badge tone="success">{fa(s.packPhotos.length)} عکس بایگانی شد</Badge> : <Badge tone="warning">ثبت نشده</Badge>}</summary><div className="border-t border-line p-3"><PackPhotos orderId={o.id} shipId={s.id} readOnly={['ship.delivered', 'ship.in_transit', 'ship.handed'].includes(s.status)} /></div></details>}
                 </div>

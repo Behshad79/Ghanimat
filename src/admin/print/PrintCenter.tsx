@@ -7,7 +7,7 @@ import { confirm, Drawer, toast } from '@/shared/ui/overlay'
 import { DataTable } from '@/shared/ui/table'
 import { currentUser, mutate, useDB, useSession } from '@/shared/lib/store'
 import { fa, rel } from '@/shared/lib/fa'
-import { CourierLabel, Invoice, Manifest, PickList, PickupReceipt, PostLabel, QCSheet, ReturnForm, WarrantyCard, type DocOpts } from './docs'
+import { CourierHandover, CourierLabel, handoverOf, Invoice, Manifest, PickList, PickupReceipt, PostLabel, QCSheet, ReturnForm, WarrantyCard, type DocOpts } from './docs'
 import { useQuickChips } from '../pages/_shared'
 import { EditableDoc } from './EditableDoc'
 import { BatchPrint, pageEls } from './BatchPrint'
@@ -18,6 +18,7 @@ export const DOCS: { id: string; label: string; src: 'order' | 'ship' | 'unit' |
   { id: 'proforma', label: 'پیش‌فاکتور (برای خریدار حقوقی و استعلام قیمت)', src: 'order', papers: ['A4'], fields: [['paymentInfo', 'اطلاعات پرداخت'], ['nid', 'کد ملی خریدار حقیقی (پوشیده)']] },
   { id: 'post', label: 'برچسب مرسولهٔ پستی (قانون پست: A5 افقی)', src: 'ship', papers: ['A5 افقی', 'A6', '100x150', 'A5'], fields: [['carrierLogo', 'لوگوی شرکت حمل'], ['barcode', 'بارکد مرسوله و رهگیری'], ['fragile', 'علامت شکستنی'], ['contents', 'محتوای کلی']] },
   { id: 'courier', label: 'برچسب مرسولهٔ پیک', src: 'ship', papers: ['100x100'], fields: [] },
+  { id: 'handover', label: 'رسید تحویل مرسوله به پیک', src: 'ship', papers: ['A5'], fields: [] },
   { id: 'labels', label: 'برچسب کالا و واحد', src: 'labels', papers: ['50x30', '40x25', '60x40', 'A4'], fields: [] },
   { id: 'qc', label: 'برگهٔ کنترل کیفیت', src: 'unit', papers: ['A5'], fields: [] },
   { id: 'warranty', label: 'کارت گارانتی', src: 'unit', papers: ['کارت ۸۵×۵۴'], fields: [] },
@@ -87,6 +88,7 @@ export function PrintCenter() {
           {doc.id === 'proforma' && <Invoice o={order} opts={{ ...opts, proforma: true, seal: false }} />}
           {doc.id === 'post' && <PostLabel o={ship.order} s={ship} opts={opts} paper={paper} />}
           {doc.id === 'courier' && <CourierLabel o={ship.order} s={ship} opts={opts} />}
+          {doc.id === 'handover' && (() => { const h = handoverOf(ship); return <CourierHandover o={ship.order} s={ship} opts={opts} f={h.f} blank={sp.get('blank') === '1' || h.blank} /> })()}
           {doc.id === 'qc' && <QCSheet unitId={unitId} opts={opts} />}
           {doc.id === 'warranty' && <WarrantyCard unitId={unitId} code={sp.get('code') ?? undefined} opts={opts} bw={bw} />}
           {doc.id === 'pick' && <PickList ships={batch} opts={opts} />}
@@ -132,7 +134,7 @@ function PrintArchive() {
     {tab === 'all' ? <DataTable name="اسناد" rows={all} rowKey={(r) => r.id} onRow={(r) => nav(r.to)} search={(r) => `${r.ref} ${r.who} ${r.label}`} empty={{ title: 'سندی نیست.' }}
       filters={<span className="text-11 text-t3">{kinds.join(' · ')}</span>}
       cols={[{ key: 'label', title: 'نوع سند', render: (r) => r.label }, { key: 'ref', title: 'شماره', render: (r) => <span className="ltr font-mono">{r.ref}</span> }, { key: 'who', title: 'مشتری یا کالا', render: (r) => r.who }, { key: 'at', title: 'تاریخ', render: (r) => new Date(r.at).toLocaleDateString('fa-IR'), sort: (r) => +new Date(r.at) }, { key: 'pr', title: 'چاپ', render: (r) => { const n = printed(r.doc, r.ref); return n.length ? <Badge tone="success">{fa(n.length)} بار · {rel(n[0].at)}</Badge> : <Badge tone="neutral">چاپ نشده</Badge> }, text: (r) => (printed(r.doc, r.ref).length ? 'چاپ‌شده' : 'چاپ نشده') }, { key: 'go', title: '', render: () => <span className="text-11 text-brand">پیش‌نمایش و چاپ</span> }]} />
-      : <DataTable name="سابقهٔ چاپ" rows={d.printLog} rowKey={(r) => r.id} onRow={(r) => nav(r.doc === 'invoice' || r.doc === 'pickup' || r.doc === 'proforma' ? `/admin/print?doc=${r.doc}&orders=${r.ref}` : r.doc === 'post' || r.doc === 'courier' ? `/admin/print?doc=${r.doc}&ship=${r.ref}` : r.doc === 'return' ? `/admin/print?doc=return&ret=${r.ref}` : `/admin/print?doc=${r.doc}&unit=${r.ref}`)} search={(r) => `${r.ref} ${r.label} ${r.by}`} empty={{ title: 'هنوز چیزی چاپ نشده است.' }}
+      : <DataTable name="سابقهٔ چاپ" rows={d.printLog} rowKey={(r) => r.id} onRow={(r) => nav(r.doc === 'invoice' || r.doc === 'pickup' || r.doc === 'proforma' ? `/admin/print?doc=${r.doc}&orders=${r.ref}` : r.doc === 'post' || r.doc === 'courier' || r.doc === 'handover' ? `/admin/print?doc=${r.doc}&ship=${r.ref}` : r.doc === 'return' ? `/admin/print?doc=return&ret=${r.ref}` : `/admin/print?doc=${r.doc}&unit=${r.ref}`)} search={(r) => `${r.ref} ${r.label} ${r.by}`} empty={{ title: 'هنوز چیزی چاپ نشده است.' }}
         cols={[{ key: 'id', title: 'شناسه', render: (r) => <span className="ltr font-mono text-11">{r.id}</span> }, { key: 'label', title: 'سند', render: (r) => r.label }, { key: 'ref', title: 'شماره', render: (r) => <span className="ltr font-mono">{r.ref}</span> }, { key: 'copy', title: 'نسخه', render: (r) => (r.copy > 1 ? <Badge tone="warning">نسخهٔ {fa(r.copy)}</Badge> : 'اول'), sort: (r) => r.copy }, { key: 'paper', title: 'کاغذ', render: (r) => r.paper }, { key: 'by', title: 'چاپ‌کننده', render: (r) => r.by }, { key: 'at', title: 'زمان', render: (r) => rel(r.at), sort: (r) => +new Date(r.at) }]} />}
   </div>
 }

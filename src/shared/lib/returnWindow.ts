@@ -18,7 +18,8 @@ export function returnDeadline(deliveredAt: number | string | Date, n = RETURN_W
 
 /** چند روز کاری از مهلت مرجوعی باقی مانده است (صفر یعنی تمام شده) */
 export function returnDaysLeft(deliveredAt: number | string | Date, now = Date.now()): number {
-  const end = returnDeadline(deliveredAt).getTime(); if (now > end) return 0
+  // تاریخ تحویل نامعتبر (مثلاً مرجوعی بدون مرسولهٔ تحویل‌شده): بدون این شرط حلقهٔ پایین هرگز تمام نمی‌شود و صفحه قفل می‌شود
+  const end = returnDeadline(deliveredAt).getTime(); if (!Number.isFinite(end) || now > end) return 0
   const t = new Date(now); let n = isWorking(t) ? 1 : 0
   for (;;) { t.setDate(t.getDate() + 1); t.setHours(0, 0, 0, 0); if (t.getTime() > end) break; if (isWorking(t)) n++ }
   return n

@@ -6,7 +6,7 @@
 
 1. **REST با JSON**، پیشوند `/api/v1`، احراز هویت با توکن حامل (JWT کوتاه‌عمر + refresh) پس از ورود با کد یکبارمصرف پیامکی.
 2. **هر مجموعه در `04-data-model.md` یک منبع (resource) است**: `GET /api/v1/{collection}` با صفحه‌بندی (`page`، `size`)، مرتب‌سازی (`sort`)، جست‌وجو (`q`) و فیلتر وضعیت (`status` با کدهای `05-statuses-and-rules.md`)؛ `GET/PATCH/DELETE /api/v1/{collection}/{id}` و `POST /api/v1/{collection}`.
-3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (424 فراخوانی در کد، هر کدام با خط دقیق).
+3. **هر عملیات دامنه یک endpoint فعل‌دار است** نه یک PATCH خام؛ مثلاً `POST /api/v1/orders/{id}/cancel` با بدنهٔ `{ reasonCode, reasonText }`. فهرست کامل عملیات‌ها پایین همین سند است (428 فراخوانی در کد، هر کدام با خط دقیق).
 4. **دسترسی سمت سرور** با همان شناسه‌های ماژول `03-screens-and-routes.md` و جدول مجوز عملیات (`perms`: `allow` / `approve` / `deny`). عملیات نیازمند تأیید یک ردیف در `approvals` می‌سازد.
 5. **لاگ ممیزی** برای همهٔ عملیات نوشتنی: کاربر، عملیات، هدف، مقدار قبل و بعد، زمان، IP. ساختار ردیف همان `audit` در دادهٔ نمونه.
 6. **حذف نرم**: حذف به `trash` می‌رود و قابل بازگردانی است.
@@ -382,6 +382,13 @@
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
 | ثبت تحویل به مشتری | [34](../../src/admin/orders/DeliverConfirm.tsx#L34) |
+### `src/admin/orders/Handover.tsx` — ماژول `orders`
+
+| عملیات (ثبت در لاگ ممیزی) | خط |
+|---|---|
+| چاپ رسید تحویل به پیک | [62](../../src/admin/orders/Handover.tsx#L62) |
+| ثبت رسید امضاشدهٔ تحویل به پیک | [116](../../src/admin/orders/Handover.tsx#L116) |
+| ثبت عکس رسید تحویل به پیک | [151](../../src/admin/orders/Handover.tsx#L151) |
 ### `src/admin/orders/History.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -481,15 +488,15 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تخصیص سفارش به انباردار | [118](../../src/admin/pages/Orders.tsx#L118) |
-| الحاق کد رهگیری | [139](../../src/admin/pages/Orders.tsx#L139) |
-| ثبت پیک با لینک | [160](../../src/admin/pages/Orders.tsx#L160) |
-| لغو مرسوله | [208](../../src/admin/pages/Orders.tsx#L208) |
-| درخواست بازگشت وجه | [216](../../src/admin/pages/Orders.tsx#L216) |
-| بازگشت وجه | [217](../../src/admin/pages/Orders.tsx#L217) |
-| تأیید سفارش مشکوک | [278](../../src/admin/pages/Orders.tsx#L278) |
-| یادداشت داخلی | [339](../../src/admin/pages/Orders.tsx#L339) |
-| ساخت تیکت | [349](../../src/admin/pages/Orders.tsx#L349) |
+| تخصیص سفارش به انباردار | [119](../../src/admin/pages/Orders.tsx#L119) |
+| الحاق کد رهگیری | [140](../../src/admin/pages/Orders.tsx#L140) |
+| ثبت پیک با لینک | [161](../../src/admin/pages/Orders.tsx#L161) |
+| لغو مرسوله | [209](../../src/admin/pages/Orders.tsx#L209) |
+| درخواست بازگشت وجه | [217](../../src/admin/pages/Orders.tsx#L217) |
+| بازگشت وجه | [218](../../src/admin/pages/Orders.tsx#L218) |
+| تأیید سفارش مشکوک | [279](../../src/admin/pages/Orders.tsx#L279) |
+| یادداشت داخلی | [342](../../src/admin/pages/Orders.tsx#L342) |
+| ساخت تیکت | [352](../../src/admin/pages/Orders.tsx#L352) |
 ### `src/admin/pages/Org.tsx` — ماژول `(چند ماژول)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -583,7 +590,7 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| چاپ گروهی | [72](../../src/admin/print/BatchPrint.tsx#L72) |
+| چاپ گروهی | [74](../../src/admin/print/BatchPrint.tsx#L74) |
 ### `src/admin/print/EditableDoc.tsx` — ماژول `print`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -594,15 +601,16 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| چاپ سند | [54](../../src/admin/print/PrintCenter.tsx#L54) |
-| ذخیرهٔ قالب چاپ | [100](../../src/admin/print/PrintCenter.tsx#L100) |
-| اعمال سبک روی همهٔ اسناد | [100](../../src/admin/print/PrintCenter.tsx#L100) |
-| بازگردانی نسخهٔ قالب چاپ | [108](../../src/admin/print/PrintCenter.tsx#L108) |
+| چاپ سند | [55](../../src/admin/print/PrintCenter.tsx#L55) |
+| ذخیرهٔ قالب چاپ | [102](../../src/admin/print/PrintCenter.tsx#L102) |
+| اعمال سبک روی همهٔ اسناد | [102](../../src/admin/print/PrintCenter.tsx#L102) |
+| بازگردانی نسخهٔ قالب چاپ | [110](../../src/admin/print/PrintCenter.tsx#L110) |
 ### `src/admin/print/QuickPrint.tsx` — ماژول `print`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| چاپ سند | [27](../../src/admin/print/QuickPrint.tsx#L27) |
+| چاپ رسید تحویل به پیک | [30](../../src/admin/print/QuickPrint.tsx#L30) |
+| چاپ سند | [31](../../src/admin/print/QuickPrint.tsx#L31) |
 ### `src/admin/pro/CatalogPro.tsx` — ماژول `integrations`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -840,11 +848,11 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تغییر وضعیت مرسوله | [328](../../src/shared/data/seed.ts#L328) |
-| پیش‌نویس پاسخ تیکت | [329](../../src/shared/data/seed.ts#L329) |
-| درخواست بازگشت وجه | [330](../../src/shared/data/seed.ts#L330) |
-| مشاهدهٔ دادهٔ حساس | [331](../../src/shared/data/seed.ts#L331) |
-| تغییر موجودی | [332](../../src/shared/data/seed.ts#L332) |
+| تغییر وضعیت مرسوله | [341](../../src/shared/data/seed.ts#L341) |
+| پیش‌نویس پاسخ تیکت | [342](../../src/shared/data/seed.ts#L342) |
+| درخواست بازگشت وجه | [343](../../src/shared/data/seed.ts#L343) |
+| مشاهدهٔ دادهٔ حساس | [344](../../src/shared/data/seed.ts#L344) |
+| تغییر موجودی | [345](../../src/shared/data/seed.ts#L345) |
 ### `src/shared/lib/fx.ts` — ماژول `(مشترک)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

@@ -8,7 +8,7 @@ import { currentUser, mutate, useDB, useSession } from '@/shared/lib/store'
 import { fa, toman } from '@/shared/lib/fa'
 import { st } from '@/shared/data/statuses'
 import type { Order, Shipment } from '@/shared/data/seed'
-import { CourierLabel, Invoice, Manifest, PickList, PickupReceipt, PostLabel, type DocOpts } from './docs'
+import { CourierHandover, CourierLabel, handoverOf, Invoice, Manifest, PickList, PickupReceipt, PostLabel, type DocOpts } from './docs'
 import { PAPERS, printPages, saveBlob, toPdf, type OutPage } from '@/shared/lib/printOut'
 
 /** سندهایی که گروهی چاپ می‌شوند؛ per = به‌ازای هر سفارش یا هر مرسوله، all = یک سند تجمیعی برای همه */
@@ -17,12 +17,13 @@ export const BATCH_DOCS: { id: string; label: string; per: 'order' | 'ship' | 'a
   { id: 'proforma', label: 'پیش‌فاکتور', per: 'order', hint: 'برای خریدار حقوقی و استعلام' },
   { id: 'post', label: 'برچسب و رسید پستی', per: 'ship', hint: 'فقط مرسوله‌های پست، پیشتاز و تیپاکس' },
   { id: 'courier', label: 'برچسب مرسولهٔ پیک', per: 'ship', hint: 'فقط مرسوله‌های پیک و ارسال سریع' },
+  { id: 'handover', label: 'رسید تحویل مرسوله به پیک', per: 'ship', hint: 'برای امضای پیک؛ با مشخصات ثبت‌شده یا خالی برای نوشتن با دست' },
   { id: 'pickup', label: 'رسید دریافت حضوری', per: 'order', hint: 'فقط سفارش‌های تحویل حضوری' },
   { id: 'pick', label: 'لیست جمع‌آوری تجمیعی انبار', per: 'all', hint: 'یک برگه برای همهٔ اقلام' },
   { id: 'manifest', label: 'مانیفست تحویل به پست', per: 'all', hint: 'فهرست همهٔ مرسوله‌های پستی' },
 ]
 /** اندازه‌های قابل انتخاب برای هر نوع سند (پیش‌فرض: اولی) */
-export const SIZE_OPTS: Record<string, string[]> = { invoice: ['A4', 'A5', 'Letter'], proforma: ['A4', 'A5', 'Letter'], post: ['A6', 'A5 افقی', '100x150', 'A5'], courier: ['100x100', '100x150', 'A6'], pickup: ['80mm', '58mm', 'A6', 'A5'], pick: ['A4', 'A4 افقی', 'A5'], manifest: ['A4', 'A4 افقی', 'A5'] }
+export const SIZE_OPTS: Record<string, string[]> = { invoice: ['A4', 'A5', 'Letter'], proforma: ['A4', 'A5', 'Letter'], post: ['A6', 'A5 افقی', '100x150', 'A5'], courier: ['100x100', '100x150', 'A6'], handover: ['A5', 'A4', 'A6'], pickup: ['80mm', '58mm', 'A6', 'A5'], pick: ['A4', 'A4 افقی', 'A5'], manifest: ['A4', 'A4 افقی', 'A5'] }
 export function pageEls(root: ParentNode, sel: string): HTMLElement[] { return [...root.querySelectorAll<HTMLElement>(sel)].map((w) => w.querySelector<HTMLElement>('.doc-sheet') ?? w) }
 const isPost = (s: Shipment) => /پست|پیشتاز|تیپاکس|باربری/.test(s.method)
 const isCourier = (s: Shipment) => !isPost(s) && !/حضوری/.test(s.method)
@@ -61,6 +62,7 @@ export function BatchPrint() {
   const perOrder = (o: Order) => docs.flatMap((doc) => { const B = BATCH_DOCS.find((b) => b.id === doc)!; if (B.per === 'all') return []
     if (doc === 'invoice' || doc === 'proforma') return o.status === 'order.cancelled' && doc === 'invoice' ? [] : Array.from({ length: doc === 'invoice' ? copies : 1 }, (_, c) => ({ key: `${doc}-${o.id}-${c}`, doc, ref: o.id, el: <Invoice o={o} opts={doc === 'proforma' ? { ...opts(doc), proforma: true, seal: false } : opts(doc)} /> }))
     if (doc === 'pickup') return isPickup(o) ? [{ key: `pickup-${o.id}`, doc, ref: o.id, el: <PickupReceipt o={o} opts={opts(doc)} /> }] : []
+    if (doc === 'handover') return o.shipments.filter(live).filter(isCourier).filter((s) => !['ship.delivered', 'ship.returned'].includes(s.status)).map((s) => { const h = handoverOf(s); return { key: `handover-${s.id}`, doc, ref: s.id, el: <CourierHandover o={o} s={s} opts={opts(doc)} f={h.f} blank={h.blank} /> } })
     return o.shipments.filter(live).filter(doc === 'post' ? isPost : isCourier).map((s) => ({ key: `${doc}-${s.id}`, doc, ref: s.id, el: doc === 'post' ? <PostLabel o={o} s={s} opts={opts(doc)} paper={paper} /> : <CourierLabel o={o} s={s} opts={opts(doc)} /> }))
   })
   const ships = orders.flatMap((o) => o.shipments.filter(live).map((s) => ({ ...s, order: o })))

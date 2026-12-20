@@ -287,3 +287,62 @@ export function PickupReceipt({ o, opts }: { o: Order; opts: DocOpts }) {
     </Sheet>
   )
 }
+
+/** ۱۰) رسید تحویل مرسوله به پیک — پیک با امضا تأیید می‌کند بستهٔ پلمب‌شده را تحویل گرفته است؛ مشخصات پیک چاپی یا خالی برای پر کردن با دست */
+export type HandoverFields = { name?: string; nid?: string; phone?: string; company?: string; vehicle?: string; plate?: string; parcels?: number; weight?: number; note?: string }
+export const handoverNo = (shipId: string) => `HO-${shipId.replace(/\D/g, '')}`
+/** فقط رقم‌ها، با پذیرش رقم فارسی و عربی */
+export const digits = (x?: string) => (x ?? '').replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/\D/g, '')
+/** فیلدهای رسید از روی آخرین رسید یا پیک ثبت‌شده؛ بدون هیچ‌کدام، خالی برای پر کردن دستی */
+export const handoverOf = (s: Shipment): { f: HandoverFields; blank: boolean } => {
+  const h = s.handover; const c = s.courier
+  if (h && !h.blank) return { f: { name: h.name, nid: h.nid, phone: h.phone, company: h.company, vehicle: h.vehicle, plate: h.plate, parcels: h.parcels, weight: h.weight, note: h.note }, blank: false }
+  if (c?.name) return { f: { name: c.name, nid: c.nid, phone: c.phone, company: c.company, vehicle: c.vehicle, plate: c.plate, parcels: h?.parcels ?? 1, weight: h?.weight }, blank: false }
+  return { f: { parcels: h?.parcels ?? 1, weight: h?.weight }, blank: true }
+}
+export function CourierHandover({ o, s, opts, f, blank }: { o: Order; s: Shipment; opts: DocOpts; f: HandoverFields; blank?: boolean }) {
+  const { c } = useParties(o)
+  const v = (x?: string | number) => (blank || x === undefined || x === '' ? '' : typeof x === 'number' ? fa(x) : x)
+  const Line = ({ val, w = '100%' }: { val?: string; w?: string }) => <span className="inline-block border-b border-dotted border-black align-bottom font-bold" style={{ width: w, minHeight: '6mm' }}>{val}</span>
+  const Row = ({ k, children }: { k: string; children: ReactNode }) => <div className="flex items-end gap-[2mm] py-[1.3mm]"><span className="w-[27mm] shrink-0 text-[8.5pt] text-[#3a3d55]">{k}</span><span className="flex-1">{children}</span></div>
+  const Check = ({ on, children }: { on?: boolean; children: ReactNode }) => <p className="flex items-start gap-[1.6mm] text-[8.3pt] leading-5"><span className="mt-[0.6mm] grid size-[3.6mm] shrink-0 place-items-center border border-black text-[8pt] font-black">{on ? '✓' : ''}</span><span>{children}</span></p>
+  const items = s.items.filter((x) => !x.cancelled).reduce((a, x) => a + x.qty, 0)
+  return (
+    <Sheet w="148mm" h="210mm" o={{ ...opts, margin: Math.min(opts.margin, 8) }}>
+      <div className="flex items-start justify-between border-b-2 border-black pb-[2mm]">
+        <Logo h={26} />
+        <div className="text-left"><p className="text-[12pt] font-black">رسید تحویل مرسوله به پیک</p><p className="text-[8pt]">شمارهٔ رسید <b className="ltr font-mono">{handoverNo(s.id)}</b></p></div>
+      </div>
+      <table className="mt-[2.5mm] w-full border-collapse text-center text-[8pt]"><tbody><tr className="bg-[#f1f2f7]">{['سفارش', 'مرسوله', 'سرویس ارسال', 'تعداد بسته', 'وزن تقریبی'].map((h) => <th key={h} className="border border-black p-[1.2mm] font-bold">{h}</th>)}</tr>
+        <tr><td className="ltr border border-black p-[1.4mm] font-mono font-bold">{o.id}</td><td className="ltr border border-black p-[1.4mm] font-mono font-bold">{s.id}</td><td className="border border-black p-[1.4mm]">{s.method}</td><td className="border border-black p-[1.4mm] font-bold">{fa(f.parcels ?? 1)} بسته · {fa(items)} قلم</td><td className="border border-black p-[1.4mm]">{f.weight ? `${fa(f.weight)} کیلوگرم` : '........'}</td></tr></tbody></table>
+      <p className="mt-[1.8mm] text-[8pt]">مقصد: <b>{c.name}</b> · {[c.addr?.city, c.addr?.district].filter(Boolean).join('، ') || '—'} <span className="text-[#5a5e78]">(نشانی کامل روی برچسب بسته است)</span></p>
+
+      <div className="mt-[3mm] rounded-[2mm] border-[1.5px] border-black px-[3mm] py-[1.5mm]">
+        <p className="mb-[0.5mm] text-[9pt] font-black">مشخصات پیک تحویل‌گیرنده</p>
+        <Row k="نام و نام خانوادگی"><Line val={v(f.name)} /></Row>
+        <Row k="کد ملی"><Boxes v={blank ? '' : fa(digits(f.nid))} n={10} size={5.2} /></Row>
+        <Row k="شمارهٔ همراه"><Boxes v={blank ? '' : fa(digits(f.phone))} n={11} size={5.2} /></Row>
+        <Row k="شرکت یا سرویس پیک"><Line val={v(f.company)} /></Row>
+        <div className="grid grid-cols-2 gap-x-[4mm]"><Row k="نوع وسیله"><Line val={v(f.vehicle)} /></Row><Row k="کد سفر سرویس"><Line val={blank ? '' : s.courier?.code ?? ''} /></Row></div>
+        <Row k="شمارهٔ پلاک">{!blank && f.plate ? <Line val={f.plate} /> : <span className="flex items-center gap-[3mm] text-[7pt] text-[#3a3d55]">
+          <span className="flex items-center gap-[1mm]">خودرو<span className="ltr flex h-[8mm] items-stretch border-[1.5px] border-black" style={{ direction: 'ltr' }}><span className="w-[2.5mm] bg-[#1f3fbf]" /><span className="w-[8mm] border-l border-black" /><span className="grid w-[6mm] place-items-center border-l border-black text-[6pt]">حرف</span><span className="w-[11mm] border-l border-black" /><span className="flex w-[9mm] flex-col items-center border-l-[1.5px] border-black text-[5pt]">ایران</span></span></span>
+          <span className="flex items-center gap-[1mm]">موتور<span className="ltr flex h-[8mm] w-[18mm] flex-col border-[1.5px] border-black" style={{ direction: 'ltr' }}><span className="h-1/2 border-b border-black" /><span className="h-1/2" /></span></span></span>}</Row>
+      </div>
+
+      <div className="mt-[3mm] space-y-[1mm]">
+        <Check>بسته با چسب پلمب غنیمت بسته و سالم است و آثار بازشدگی، پارگی یا خیسی ندارد.</Check>
+        <Check>برچسب مرسوله روی بسته است و شناسهٔ آن با این رسید یکی است.</Check>
+        <Check>کارت شناسایی یا کارت فعالیت پیک دیده شد.</Check>
+      </div>
+      <p className="mt-[2.5mm] text-justify text-[8pt] leading-[1.75]">اینجانب پیک نام‌برده، مرسولهٔ بالا را پلمب‌شده و سالم از انبار غنیمت تحویل گرفتم. از این لحظه تا تحویل به گیرنده، نگهداری بسته و سالم ماندن پلمب آن بر عهدهٔ من است. بسته را فقط به گیرنده یا فرد معرفی‌شده و پس از گرفتن کد تأیید پیامکی تحویل می‌دهم. مفقودی، آسیب یا باز شدن پلمب طبق مقررات و قرارداد سرویس ارسال پیگیری می‌شود.</p>
+      {f.note && !blank && <p className="mt-[1.5mm] text-[8pt]">توضیح: {f.note}</p>}
+      <p className="mt-[2.5mm] text-[8.5pt]">تاریخ و ساعت تحویل: <Line w="34mm" /> ساعت <Line w="16mm" /></p>
+
+      <div className="mt-[3mm] grid grid-cols-[1fr_1fr] gap-[3mm] text-[8pt]">
+        <div className="rounded-[1.5mm] border border-black p-[2mm]"><p className="font-bold">امضای پیک</p><div className="mt-[1mm] flex items-end justify-between gap-[2mm]"><span className="h-[16mm] flex-1" /><span className="grid h-[16mm] w-[13mm] place-items-center border border-dashed border-black text-center text-[6pt] text-[#5a5e78]">اثر انگشت</span></div></div>
+        <div className="rounded-[1.5mm] border border-black p-[2mm]"><p className="font-bold">تحویل‌دهندهٔ انبار</p><p className="mt-[1.5mm]">نام: <Line w="70%" /></p><p className="mt-[3mm]">امضا و مهر:</p></div>
+      </div>
+      <div className="mt-[3mm] flex items-end justify-between gap-[3mm]"><Barcode value={s.id} height={22} module={1.2} className="h-[9mm] w-[62mm]" /><p className="text-left text-[6.5pt] leading-4 text-[#5a5e78]">این رسید پس از امضا در پروندهٔ سفارش بایگانی می‌شود.<br />{opts.footer || 'غنیمت · ghanimat.com'}</p></div>
+    </Sheet>
+  )
+}

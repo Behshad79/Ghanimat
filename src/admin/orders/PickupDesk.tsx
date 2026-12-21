@@ -132,3 +132,41 @@ function PickupWaiting({ p }: { p: Pickup }) {
     </div>
   )
 }
+
+/** تحویل حضوری از صفحهٔ سفارش: پیک ندارد؛ مشتری فرم تحویل را امضا می‌کند، عکس یا نسخهٔ کاغذی بایگانی می‌شود و سفارش «تحویل‌شده» می‌شود */
+export function PickupHandover({ orderId, customerId, items, open, onClose }: { orderId: string; customerId: string; items: string[]; open: boolean; onClose: () => void }) {
+  const d = useDB(); const cname = d.customers.find((c) => c.id === customerId)?.name ?? ''
+  const blank = { receiver: cname, receiverId: '', relation: 'خود مشتری', receipt: '', paper: false }
+  const [f, setF] = useState(blank); const close = () => { setF(blank); onClose() }
+  const done = () => {
+    if (shipBlocked(orderId)) return
+    if (!f.receiver.trim()) return toast('نام تحویل‌گیرنده را بنویسید.', { tone: 'err' })
+    if (!f.receipt && !f.paper) return toast('از فرم امضاشده عکس بگیرید، یا تأیید کنید نسخهٔ کاغذی بایگانی شد.', { tone: 'err' })
+    const at = new Date().toISOString(); const by = currentUser()?.name ?? 'شما'
+    mutate((x) => {
+      const patch = { status: 'handed' as const, receiver: f.receiver.trim(), receiverId: f.receiverId, relation: f.relation, receipt: f.receipt || undefined, handedAt: at, by }
+      const q = x.pickups.find((y) => y.orderId === orderId)
+      if (q) Object.assign(q, patch)
+      else x.pickups.unshift({ id: `PU-${1300 + x.pickups.length}`, orderId, customerId, branch: 'شعبهٔ تهران', window: '—', code: '—', deadline: at, items, ...patch })
+      const o = x.orders.find((y) => y.id === orderId)
+      if (o) { o.status = 'order.delivered'; o.deliveredAt = at; o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method) && sh.status !== 'ship.cancelled') sh.status = 'ship.delivered' }) }
+    }, { action: 'تحویل حضوری با امضای فرم', target: orderId, after: `${f.receiver.trim()} · ${f.relation}${f.receipt ? ' · عکس فرم بایگانی شد' : ' · فرم کاغذی بایگانی شد'}` })
+    toast('تحویل حضوری ثبت شد و سفارش «تحویل‌شده» شد.'); close()
+  }
+  return (
+    <Modal open={open} onClose={close} title={`تحویل حضوری سفارش ${orderId}`} footer={<><Button variant="primary" icon={<CheckCircle2 size={14} />} onClick={done}>ثبت تحویل به مشتری</Button><Button variant="ghost" onClick={close}>انصراف</Button></>}>
+      <div className="space-y-3">
+        <ol className="grid gap-2 text-12 sm:grid-cols-3">{['فرم تحویل را چاپ کنید.', 'مشتری کالا را می‌بیند و فرم را امضا می‌کند.', 'از فرم عکس بگیرید و تحویل را ثبت کنید.'].map((t, i) => <li key={i} className="flex gap-2 rounded-lg bg-neutral-bg px-3 py-2"><b className="grid size-5 shrink-0 place-items-center rounded-full bg-brand-solid text-11 text-white">{fa(i + 1)}</b>{t}</li>)}</ol>
+        <Button size="sm" icon={<Printer size={13} />} onClick={() => window.open(`#/admin/print?doc=pickup&orders=${orderId}`, '_blank')}>چاپ فرم تحویل برای امضا</Button>
+        <div className="grid gap-2 sm:grid-cols-2"><Field label="نام تحویل‌گیرنده"><Input value={f.receiver} onChange={(e) => setF({ ...f, receiver: e.target.value })} /></Field><Field label="کد ملی تحویل‌گیرنده" help="اختیاری؛ برای تحویل به شخص دیگر لازم است"><Input className="ltr text-left" inputMode="numeric" value={f.receiverId} onChange={(e) => setF({ ...f, receiverId: e.target.value })} /></Field></div>
+        <Field label="نسبت با مشتری"><Select value={f.relation} onChange={(v) => setF({ ...f, relation: v })} options={['خود مشتری', 'تحویل‌گیرندهٔ معرفی‌شده در سفارش', 'نمایندهٔ شرکت (معرفی‌نامه)', 'سایر (با هماهنگی تلفنی)']} /></Field>
+        <div className="rounded-xl border border-dashed border-line p-3">
+          <p className="mb-2 flex items-center gap-1 text-12 font-semibold"><Camera size={13} />عکس فرم امضاشده</p>
+          {f.receipt && <img src={f.receipt} alt="فرم امضاشده" className="mb-2 max-h-48 rounded-lg" />}
+          <input type="file" accept="image/*" capture="environment" aria-label="عکس فرم امضاشده" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setF({ ...f, receipt: await fileToImage(file, 1000, 0.8), paper: false }) }} className="text-12" />
+          {!f.receipt && <label className="mt-2 flex items-center gap-2 text-12 text-t2"><input type="checkbox" checked={f.paper} onChange={(e) => setF({ ...f, paper: e.target.checked })} />عکس ندارم؛ فرم کاغذی امضا و بایگانی شد</label>}
+        </div>
+      </div>
+    </Modal>
+  )
+}

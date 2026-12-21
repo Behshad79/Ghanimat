@@ -10,7 +10,7 @@ export const makeSite = () => ({
     on: true, interval: 4, tone: 'brand' as 'brand' | 'ink' | 'yellow',
     items: [
       { id: 'an1', text: 'خرید کالای اصل، با ضمانتی که می‌توانید به آن اعتماد کنید', to: '/trust', on: true },
-      { id: 'an2', text: 'تحویل حدود ۳ ساعته در تهران و کرج', to: '/help/shipping', on: true },
+      { id: 'an2', text: 'ارسال ۳ ساعته در مناطق تحت پوشش تهران و البرز', to: '/help/shipping', on: true },
       { id: 'an3', text: '۷ روز کاری مهلت بازگشت کالا', to: '/help/return-policy', on: true },
       { id: 'an4', text: 'ارسال رایگان خریدهای بالای {آستانه_ارسال_رایگان}', to: '/help/shipping', on: true },
     ],
@@ -36,10 +36,10 @@ export const makeSite = () => ({
     { id: 'm4', label: 'کالاهای استوک و تست‌شده', to: '/c/all?cond=used', children: [] },
   ] as (Link & { mega?: boolean })[],
   footer: {
-    about: 'غنیمت کالای اصل و اورجینال وارداتی را با تضمین اصالت و ارسال سریع در تهران و کرج به دست شما می‌رساند.',
+    about: 'غنیمت کالای اصل و اورجینال وارداتی را با تضمین اصالت و ارسال ۳ ساعته در مناطق تحت پوشش تهران و البرز به دست شما می‌رساند.',
     strip: [
       { id: 'st1', text: 'پشتیبانی ۲۴ ساعته', on: true }, { id: 'st2', text: 'امکان بازگشت کالا', on: true }, { id: 'st3', text: 'گارانتی ۳ تا ۱۲ ماهه', on: true },
-      { id: 'st4', text: 'تضمین اصالت کالا', on: true }, { id: 'st5', text: 'ارسال سریع تهران و کرج', on: true },
+      { id: 'st4', text: 'تضمین اصالت کالا', on: true }, { id: 'st5', text: 'ارسال ۳ ساعته تهران و البرز', on: true },
     ],
     columns: [
       { id: 'f1', title: 'قوانین', links: <Link[]>[{ id: 'f1a', label: 'قوانین و مقررات', to: '/terms' }, { id: 'f1b', label: 'حریم خصوصی', to: '/privacy' }, { id: 'f1c', label: 'شرایط استفاده', to: '/conditions' }] },

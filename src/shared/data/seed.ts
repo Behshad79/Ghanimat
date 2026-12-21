@@ -44,7 +44,9 @@ export type OrderDecision = { kind: 'unsupplied' | 'out_of_stock' | 'other_wareh
 export type CancelInfo = { by: 'غنیمت' | 'مشتری'; reason: string; at: string; amount: number; to: string; refund: 'در جریان' | 'بازگشت داده شد' | 'ناموفق'; ref?: string; refundAt?: string; failWhy?: string; apology?: string; code?: { code: string; amount: number; until: string }; notify?: boolean; partial?: boolean }
 export type Refund = { id: string; orderId: string; customerId: string; amount: number; source: string; dest: string; note?: string; at: string; by: string; status: 'requested' | 'approved' | 'sent' | 'done' | 'failed'; via?: string; account?: string; ref?: string; sentAt?: string; doneAt?: string; failWhy?: string; log: { at: string; by: string; step: string; note?: string }[] }
 export type GatewayHold = { id: string; customerId: string; items: { productId: string; unitId: string; qty: number }[]; gateway: string; amount: number; at: string; status: 'in_gateway' | 'paid' | 'failed' | 'cancelled' | 'expired' | 'released'; endedAt?: string; note?: string; orderId?: string }
-export type Order = { bnpl?: import('./inbound').Bnpl; refunded?: number; refundPending?: number; payHold?: { amount: number; method: 'لینک پرداخت' | 'کارت به کارت'; at: string; by: string; status: 'pending' | 'paid' | 'released' | 'waived'; ref?: string; note?: string; doneAt?: string; doneBy?: string; reminders?: number }; receiver?: { name: string; mobile: string }; edits?: { at: string; by: string; src: string; reason: string; changes: string[]; diff: number; settle?: string; sms: boolean; prev?: string; undone?: { at: string; by: string } }[]; rollbacks?: { at: string; by: string; shipId: string; from: string; to: string; reason: string; prev: { status: string; orderStatus: string; tracking: string; courier: any }; undone?: { at: string; by: string } }[]; cancelInfo?: CancelInfo; decision?: OrderDecision; customerNote?: string; customerNoteDone?: boolean; notes?: { id: string; at: string; by: string; src: 'تماس تلفنی' | 'پیام‌رسان' | 'حضوری' | 'داخلی'; text: string; act?: boolean; done?: boolean; doneBy?: string }[]; shipTo?: string; id: string; customerId: string; buyer?: 'person' | 'legal'; legalId?: string; deliveredAt?: string; invoiceNo?: string; createdAt: string; status: string; pay: string; total: number; discount: number; shippingFee: number; fee: number; margin: number; risk: number; channel: string; tags: string[]; lockedBy: string | null; shipments: Shipment[] }
+/** gift: سفارش هدیه؛ نام گیرنده و پیام خریدار برای کارت پیام هدیهٔ داخل جعبه */
+export type Order = { gift?: { to: string; message: string; from?: string }; bnpl?: import('./inbound').Bnpl; refunded?: number; refundPending?: number; payHold?: { amount: number; method: 'لینک پرداخت' | 'کارت به کارت'; at: string; by: string; status: 'pending' | 'paid' | 'released' | 'waived'; ref?: string; note?: string; doneAt?: string; doneBy?: string; reminders?: number }; receiver?: { name: string; mobile: string }; edits?: { at: string; by: string; src: string; reason: string; changes: string[]; diff: number; settle?: string; sms: boolean; prev?: string; undone?: { at: string; by: string } }[]; rollbacks?: { at: string; by: string; shipId: string; from: string; to: string; reason: string; prev: { status: string; orderStatus: string; tracking: string; courier: any }; undone?: { at: string; by: string } }[]; cancelInfo?: CancelInfo; decision?: OrderDecision; customerNote?: string; customerNoteDone?: boolean; notes?: { id: string; at: string; by: string; src: 'تماس تلفنی' | 'پیام‌رسان' | 'حضوری' | 'داخلی'; text: string; act?: boolean; done?: boolean; doneBy?: string }[]; shipTo?: string; id: string; customerId: string; buyer?: 'person' | 'legal'; legalId?: string; deliveredAt?: string; invoiceNo?: string; createdAt: string; status: string; pay: string; total: number; discount: number; shippingFee: number; fee: number; margin: number; risk: number; channel: string; tags: string[]; lockedBy: string | null; shipments: Shipment[] }
+export type BoxInsertSel = { on?: string[]; /** کارت‌های دورویی که فقط رو چاپ می‌شوند */ single?: string[]; f?: Record<string, Record<string, string>>; color?: boolean; layout?: 'a4' | 'own'; skip?: boolean; /** ابعاد چاپ هر قلم به میلی‌متر (عرض، ارتفاع)؛ نبودن یعنی اندازهٔ استاندارد */ sz?: Record<string, [number, number]>; /** اقلامی که برای هر کالا جدا چاپ می‌شوند (پیش‌فرض: یک کارت مشترک) */ each?: string[]; prints?: { at: string; by: string; items: string[]; layout: string; color: boolean }[] }
 
 import { labelCode, makeStock, type StockSale as StockSaleT } from './stock'
 import { syncQty } from './ledger'
@@ -374,7 +376,7 @@ const makeSeedBase = () => ({
   // اطلاعات فروشنده و انبارها: منبع همهٔ اسناد چاپی (فاکتور، برچسب پستی، کارت گارانتی). مقدارها فرضی‌اند و از «تنظیمات › فروشنده و انبارها» عوض می‌شوند.
   seller: {
     legalName: 'شرکت غنیمت تجارت نوین (سهامی خاص)', brand: 'غنیمت', nationalId: '14000000000', regNo: '600000', economicCode: '411100000000',
-    address: 'تهران، خیابان ولیعصر، خیابان نمونه، پلاک ۰، واحد ۰', postalCode: '1500000000', phone: '021-00000000', website: 'ghanimat.com',
+    address: 'تهران، خیابان ولیعصر، خیابان نمونه، پلاک ۰، واحد ۰', postalCode: '1500000000', phone: '021-82806074', website: 'ghanimat.com',
     seal: '' as string, signature: '' as string, assumed: true,
   },
   warehouses: [
@@ -396,6 +398,8 @@ const makeSeedBase = () => ({
   gatewayHolds: [] as GatewayHold[],
   refunds: [] as Refund[],
   docOverrides: {} as Record<string, { html: string; at: string }>,
+  /** اقلام چاپی داخل جعبهٔ هر سفارش: انتخاب، متن ویرایش‌شده، رنگی یا سیاه‌وسفید، چیدمان و سابقهٔ چاپ */
+  boxInserts: {} as Record<string, BoxInsertSel>,
   newsletter: makeNewsletter(),
   articleBlocks: {} as Record<string, { id: string; t: string; v: string; href?: string; w?: number; h?: number }[]>,
   smsLog: [
@@ -550,6 +554,7 @@ export const makeSeed = () => {
     s.products.splice(s.products.indexOf(base) + 1, 0, pga)
     const o0 = s.orders.find((o) => o.id === 'GH-10510')!
     s.orders.unshift({ ...structuredClone(o0), id: 'GH-10512', customerId: 'c3', createdAt: ago(0.4), total: 26900000 + 26900000, tags: ['چند ویژگی'], shipments: [{ ...structuredClone(o0.shipments[0]), id: 'GH-10512-1', status: 'ship.picking', pack: undefined, items: [{ productId: 'pga', unitId: '', qty: 1, price: 26900000, variationId: 'var-pga-2' }, { productId: 'pga', unitId: '', qty: 1, price: 26900000, variationId: 'var-pga-1' }], allocReason: 'سفید ۱۲۸ و سبز ۱۲۸ نسخهٔ خاورمیانه در تهران موجود بود.' }] }) }
+  { const g = s.orders.find((o) => o.id === 'GH-10479'); if (g) g.gift = { to: 'مریم', message: 'تولدت مبارک! امیدوارم هر بار که این را برمی‌داری، یاد امروز بیفتی.', from: '' } }
   // فروش‌های نمونهٔ سایت غنیمت در دفتر شرکا، سفارش واقعی خودشان را دارند تا از صورت‌حساب به سفارش رفت
   { const base = s.orders.find((o) => o.id === 'GH-10412')!; let n = 0
     s.stock.sales.filter((x) => x.channel === 'gh-site' && !x.orderId).forEach((x) => { n++; const id = `GH-${10519 + n}`; const shipId = `${id}-1`

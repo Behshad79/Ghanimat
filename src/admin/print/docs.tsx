@@ -57,7 +57,7 @@ export function Invoice({ o, opts }: { o: Order; opts: DocOpts }) {
       <div className="mt-[4mm] flex border border-[#9aa0b4]">
         <div className="grid w-[22mm] shrink-0 place-items-center border-l border-[#9aa0b4] bg-[#f1f2f7] font-bold">فروشنده</div>
         <div className="flex-1 space-y-[1.2mm] p-[2.4mm] text-[8.5pt]"><p><b>فروشنده:</b> فروشگاه اینترنتی {seller.brand} — {seller.assumed ? <Ph v="نام حقوقی شرکت" /> : seller.legalName}&nbsp;&nbsp;&nbsp;<b>شناسهٔ ملی:</b> {seller.assumed ? <Ph v="شناسهٔ ملی" /> : fa(seller.nationalId)}&nbsp;&nbsp;&nbsp;<b>شمارهٔ ثبت:</b> {seller.assumed ? <Ph v="شمارهٔ ثبت" /> : fa(seller.regNo)}</p>
-          <p><b>نشانی:</b> {seller.assumed ? <Ph v="نشانی قانونی شرکت" /> : seller.address}&nbsp;&nbsp;&nbsp;<b>تلفن:</b> {seller.assumed ? <Ph v="تلفن رسمی" /> : fa(seller.phone)}&nbsp;&nbsp;&nbsp;<b>کد پستی:</b> {seller.assumed ? <Ph v="کد پستی" /> : fa(seller.postalCode)}&nbsp;&nbsp;&nbsp;<b>کد اقتصادی:</b> {seller.assumed ? <Ph v="کد اقتصادی" /> : fa(seller.economicCode)}</p></div>
+          <p><b>نشانی:</b> {seller.assumed ? <Ph v="نشانی قانونی شرکت" /> : seller.address}&nbsp;&nbsp;&nbsp;<b>تلفن:</b> {seller.phone ? <bdi dir="ltr">{fa(seller.phone)}</bdi> : <Ph v="تلفن رسمی" />}&nbsp;&nbsp;&nbsp;<b>کد پستی:</b> {seller.assumed ? <Ph v="کد پستی" /> : fa(seller.postalCode)}&nbsp;&nbsp;&nbsp;<b>کد اقتصادی:</b> {seller.assumed ? <Ph v="کد اقتصادی" /> : fa(seller.economicCode)}</p></div>
       </div>
       <div className="mt-[2.4mm] flex border border-[#9aa0b4]">
         <div className="grid w-[22mm] shrink-0 place-items-center border-l border-[#9aa0b4] bg-[#f1f2f7] font-bold">خریدار</div>
@@ -99,7 +99,7 @@ export function PostLabel({ o, s, opts, paper }: { o: Order; s: Shipment; opts: 
           <p className="text-[9pt] font-black">فرستنده — FROM</p>
           <L k="فرستنده" v={`${d.seller.brand} · ${w.name}`} />
           <L k="نشانی" v={`${w.province}، ${w.city}، ${w.district}، ${w.street}، ${w.alley}، پلاک ${fa(w.plaque)}`} />
-          <L k="تلفن" v={<span className="ltr">{fa(w.phone)}</span>} />
+          <L k="تلفن" v={<span className="ltr">{fa(d.seller.phone || w.phone)}</span>} />
           <div className="flex items-center gap-1"><b>کد پستی:</b><Boxes v={w.postalCode} size={3.4} /></div>
         </div>
         <div dir="rtl" className="flex flex-col items-end justify-between gap-[2mm]">
@@ -133,7 +133,7 @@ export function PostLabel({ o, s, opts, paper }: { o: Order; s: Shipment; opts: 
           <p className="text-[8pt] font-black">نشانی فرستنده — FROM</p>
           <L k="فرستنده" v={`${d.seller.brand} · ${w.name}`} />
           <L k="نشانی" v={`${w.province}، ${w.city}، ${w.district}، ${w.street}، ${w.alley}، پلاک ${fa(w.plaque)}`} />
-          <div className="flex items-center justify-between gap-2"><span>مبدأ: <b>{w.city}</b> · تلفن: <span className="ltr">{fa(w.phone)}</span></span><span className="flex items-center gap-1"><b>کد پستی:</b><Boxes v={w.postalCode} size={3.6} /></span></div>
+          <div className="flex items-center justify-between gap-2"><span>مبدأ: <b>{w.city}</b> · تلفن: <span className="ltr">{fa(d.seller.phone || w.phone)}</span></span><span className="flex items-center gap-1"><b>کد پستی:</b><Boxes v={w.postalCode} size={3.6} /></span></div>
         </div>
         <div className="mt-[2.4mm] flex-1 space-y-[1.4mm] rounded-[2mm] border-[0.5mm] border-black p-[2.4mm] text-[8.5pt]">
           <p className="text-[9pt] font-black">نشانی گیرنده — TO</p>
@@ -173,7 +173,7 @@ export function CourierLabel({ o, s, opts }: { o: Order; s: Shipment; opts: DocO
 }
 
 /** ۴) کارت گارانتی — هم‌سبک کارت‌های گارانتی پنل مشتری: زمینهٔ تیره، عدد بزرگ مدت، نشان «گارانتی غنیمت» */
-export function WarrantyCard({ unitId, code, opts, bw }: { unitId: string; code?: string; opts: DocOpts; bw?: boolean }) {
+export function WarrantyCard({ unitId, code, opts, bw, face, dim }: { unitId: string; code?: string; opts: DocOpts; bw?: boolean; face?: 0 | 1; dim?: [number, number] }) {
   const d = useDB()
   // کارت ثبت‌شده (خودکار یا دستی) منبع اصلی است؛ کد، مدت، تاریخ و کالا از همان می‌آید
   const wc = code ? d.wcards.find((c) => c.code === code) : d.wcards.find((c) => c.unitId === unitId && c.status !== 'invalid' && c.status !== 'archived')
@@ -185,10 +185,8 @@ export function WarrantyCard({ unitId, code, opts, bw }: { unitId: string; code?
   const wcode = wc?.code ?? d.warranties.find((w) => w.unitId === u?.id)?.code ?? `GW-${(u?.id ?? '0').replace(/\D/g, '').padStart(6, '8')}`
   const title = wc?.productTitle ?? p?.title ?? '—'; const serial = wc?.serial ?? u?.serial ?? '—'
   const dark = !bw
-  const card = (children: ReactNode) => <div data-wcard className={cx('relative overflow-hidden rounded-[3.2mm]', dark ? 'bg-[#10123d] text-white' : 'border-[0.4mm] border-black bg-white text-black')} style={{ width: '85.6mm', height: '54mm', padding: '4mm', fontFamily: "'PeydaNoEn', 'Vazirmatn', sans-serif" }}>{children}</div>
-  return (
-    <div className="flex flex-wrap justify-center gap-[6mm]">
-      {card(<>
+  const card = (children: ReactNode) => <div data-wcard className={cx('relative overflow-hidden rounded-[3.2mm]', dark ? 'bg-[#10123d] text-white' : 'border-[0.4mm] border-black bg-white text-black')} style={{ width: `${dim?.[0] ?? 85.6}mm`, height: `${dim?.[1] ?? 54}mm`, padding: '4mm', fontFamily: "'PeydaNoEn', 'Vazirmatn', sans-serif" }}>{children}</div>
+  const front = card(<>
         {dark && <div className="pointer-events-none absolute -top-10 -left-10 size-40 rounded-full bg-[#0000ff] opacity-40 blur-2xl" />}
         <div className="relative flex items-start justify-between">
           <div><p className="text-[7pt] opacity-80">کارت گارانتی</p><p className="text-[10pt] font-black">{d.seller.brand}</p></div>
@@ -202,15 +200,16 @@ export function WarrantyCard({ unitId, code, opts, bw }: { unitId: string; code?
           <div className="space-y-[0.4mm]">{(u?.code ?? p?.code) && <p>کد کالا: <b className="ltr font-mono">{u?.code ?? p?.code}</b></p>}<p>کد گارانتی: <b className="ltr font-mono">{wcode}</b></p><p>از {jd(start)} تا {jd(end)}</p></div>
           <div className="rounded-[1mm] bg-white p-[0.8mm]"><QR value={`https://ghanimat.com/warranty/${wcode}`} size={50} /></div>
         </div>
-      </>)}
-      {card(<div className="flex h-full flex-col text-[6.6pt] leading-[1.55]">
+      </>)
+  const back = card(<div className="flex h-full flex-col text-[6.6pt] leading-[1.55]">
         <p className="mb-[1mm] text-[8pt] font-black">شرایط گارانتی</p>
         <p className="opacity-90">{(wc?.note ?? p?.warrantyTerms) ?? 'تعمیر یا تعویض در صورت ایراد فنی؛ آسیب فیزیکی، آب‌خوردگی و باز کردن دستگاه شامل نمی‌شود.'}</p>
         <p className="mt-[1mm] opacity-90">برای استعلام، QR روی کارت را اسکن کنید یا کد گارانتی را در «پنل کاربری › گارانتی‌ها» وارد کنید.</p>
         <div className="mt-auto flex items-end justify-between"><Barcode value={u?.code ?? p?.code ?? wcode} height={20} module={1} showText={false} className="h-[8mm] w-[46mm] rounded-[0.6mm]" /><span className="text-[6pt] opacity-80">{d.seller.website}</span></div>
-      </div>)}
-    </div>
-  )
+      </div>)
+  // face: فقط رو (۰) یا پشت (۱)، برای چاپ هر رو روی کارت جدا
+  if (face !== undefined) return face ? back : front
+  return <div className="flex flex-wrap justify-center gap-[6mm]">{front}{back}</div>
 }
 
 /** ۵) برگهٔ کنترل کیفیت (داخل بسته) */

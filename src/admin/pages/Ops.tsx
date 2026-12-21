@@ -114,7 +114,7 @@ export function Shipping() {
   const { d, rule } = useLookup(); const nav = useNavigate(); const [tab, setTab] = useTab('methods'); const [file, setFile] = useState(false); const [scan, setScan] = useState(false)
   const ships = d.orders.flatMap((o) => o.shipments.map((s) => ({ ...s, orderId: o.id })))
   const carriers = d.providers.filter((p) => p.family === 'carrier')
-  const methods = [[`تحویل ${fa(rule('fast_delivery_hours'))} ساعته`, 'انبار تهران · محدودهٔ تهران و کرج · تا ساعت قطع سفارش', 185000], ['تحویل سریع در بازهٔ انتخابی', 'انبار تهران · تهران و کرج · برای فردا یا روزهای بعد', 185000], ['پست پیشتاز', 'هر دو انبار · سراسر کشور', 95000], ['تیپاکس', 'هر دو انبار · مراکز استان', 140000], ['باربری کالای سنگین', 'انبار تهران · کلاس سنگین', 450000], ['دریافت حضوری از شعبه', 'شعبهٔ مرکزی', 0]] as const
+  const methods = [[`تحویل ${fa(rule('fast_delivery_hours'))} ساعته`, 'انبار تهران · مناطق تحت پوشش تهران و البرز · تا ساعت قطع سفارش', 185000], ['تحویل سریع در بازهٔ انتخابی', 'انبار تهران · مناطق تحت پوشش تهران و البرز · برای فردا یا روزهای بعد', 185000], ['پست پیشتاز', 'هر دو انبار · سراسر کشور', 95000], ['تیپاکس', 'هر دو انبار · مراکز استان', 140000], ['باربری کالای سنگین', 'انبار تهران · کلاس سنگین', 450000], ['دریافت حضوری از شعبه', 'شعبهٔ مرکزی', 0]] as const
   return (
     <Page title="ارسال و لجستیک" module="shipping" sub={`ارسال رایگان برای سبدهای بالای ${compactToman(rule('free_shipping_threshold'))} (از قوانین کسب‌وکار)`}
       empty={{ title: 'هنوز روش ارسالی تعریف نشده است.', desc: 'دست‌کم یک روش ارسال تعریف کنید تا مشتری بتواند سفارش ثبت کند.' }}

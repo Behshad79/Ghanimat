@@ -6,13 +6,13 @@ import { KPI } from '@/shared/ui/page'
 import { toast } from '@/shared/ui/overlay'
 import { mutate, useDB } from '@/shared/lib/store'
 import { fileToImage } from '@/shared/lib/image'
-import { fa, num, pct, toman } from '@/shared/lib/fa'
+import { fa, jdate, num, pct, toman } from '@/shared/lib/fa'
 import { tierOf, type StoreCfg } from '@/shared/data/storeCfg'
 import { FX_CURS, refreshAll } from '@/shared/lib/fx'
 import { BrandLogo, WithLogo } from '@/shared/ui/brandLogo'
 import { RemoteFor } from '@/shared/ui/remoteUpload'
 
-type Part = 'identity' | 'media' | 'social' | 'loyalty' | 'checkout' | 'pdp' | 'fx'
+type Part = 'identity' | 'media' | 'social' | 'loyalty' | 'checkout' | 'pdp' | 'fx' | 'returns'
 
 /** پیش‌نویس محلی + نوار شناور «لغو / ذخیرهٔ تغییرات» */
 function useDraft<K extends Part>(k: K) {
@@ -162,6 +162,21 @@ export function LoyaltyClub() {
   )
 }
 
+// ───────── تقویم مهلت مرجوعی (روز کاری) ─────────
+function ReturnCalendar() {
+  const C = useDraft('returns'); const v = C.v ?? { thursdayOff: true, holidays: [] }
+  const [day, setDay] = useState('')
+  const add = () => { if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return toast('تاریخ را انتخاب کنید.', { tone: 'err' }); if (v.holidays.includes(day)) return toast('این روز قبلاً ثبت شده است.', { tone: 'err' }); C.set({ holidays: [...v.holidays, day].sort() }); setDay('') }
+  return <>
+    <Sec title="تقویم مهلت مرجوعی" sub="مهلت ۷ روز کاری از تاریخ تحویل هر مرسوله شمرده می‌شود (مادهٔ ۳۷ قانون تجارت الکترونیکی). جمعه همیشه تعطیل است؛ تعطیلات رسمی هر سال این‌جا وارد شود.">
+      <Toggle on={v.thursdayOff} onChange={(x) => C.set({ thursdayOff: x })} text="پنجشنبه روز کاری شمرده نشود (به نفع مشتری)" />
+      <div className="mt-3 flex flex-wrap items-end gap-2"><Field label="افزودن تعطیل رسمی"><Input type="date" className="ltr" value={day} onChange={(e) => setDay(e.target.value)} /></Field><Button onClick={add}>افزودن</Button></div>
+      <div className="mt-3 flex flex-wrap gap-1.5">{v.holidays.length ? v.holidays.map((h) => <span key={h} className="flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-12">{jdate(h)}<button aria-label="حذف" className="text-danger" onClick={() => C.set({ holidays: v.holidays.filter((x) => x !== h) })}>×</button></span>) : <p className="text-12 text-warning">هنوز تعطیل رسمی ثبت نشده است؛ تا ثبت نشود، فقط جمعه{v.thursdayOff ? ' و پنجشنبه' : ''} از مهلت کم می‌شود.</p>}</div>
+    </Sec>
+    <SaveBar dirty={C.dirty} onCancel={C.reset} onSave={() => C.save('تقویم مهلت مرجوعی')} />
+  </>
+}
+
 // ───────── پرداخت، سبد و مالی ─────────
 export function CheckoutRules() {
   const nav = useNavigate(); const C = useDraft('checkout'); const v = C.v
@@ -204,6 +219,7 @@ export function CheckoutRules() {
           <p className="mt-2 flex items-center gap-1.5 text-11 text-t2"><Globe size={12} />تحویل سریع و پیک با ثبت تحویل توسط پیک یا شعبه بسته می‌شود و این قاعده شامل آن‌ها نیست.</p>
         </Sec>
       </div>
+      <ReturnCalendar />
       <FxSettings />
       <Card><p className="flex flex-wrap items-center gap-2 text-12 text-t2"><Badge tone="info" dot={false}>مرتبط</Badge>درگاه‌ها و سرویس‌های اقساطی در <button className="text-brand underline" onClick={() => nav('/admin/finance?tab=gateways')}>مالی ← درگاه‌ها</button>، روش‌ها و هزینهٔ ارسال در <button className="text-brand underline" onClick={() => nav('/admin/shipping?tab=methods')}>ارسال ← روش‌ها</button>.</p></Card>
       <SaveBar dirty={C.dirty} onCancel={C.reset} onSave={() => { if (v.minCart && v.maxCart && v.minCart >= v.maxCart) return toast('حداقل سبد باید از حداکثر کمتر باشد.', { tone: 'err' }); C.save('قوانین پرداخت و سبد') }} />
@@ -238,11 +254,11 @@ export function ProductPageRules() {
         <Sec title={<span className="flex items-center gap-1.5"><Wallet size={15} />کادر خرید اقساطی</span>} sub="فیگما: «خرید اقساطی با تسهیلات · در ۴ قسط ماهانه با یکی از سرویس‌های زیر» و «تنها با ماهی … تومان».">
           <Toggle on={inst.on} onChange={(x) => setInst({ on: x })} text="کادر اقساط در صفحهٔ کالا نمایش داده شود" />
           <div className={cx('mt-3 space-y-3', !inst.on && 'pointer-events-none opacity-40')}>
-            <div className="grid gap-3 sm:grid-cols-2"><Field label="تعداد قسط"><Segmented value={String(inst.count)} onChange={(x) => setInst({ count: +x, text: `در ${fa(+x)} قسط ماهانه با یکی از سرویس‌های زیر` })} options={[['3', '۳'], ['4', '۴'], ['6', '۶']]} /></Field><Field label="متن کادر"><Input value={inst.text} onChange={(e) => setInst({ text: e.target.value })} /></Field></div>
+            <div className="grid gap-3 sm:grid-cols-2"><Field label="عدد نمایشی اقساط" help="فقط برای معرفی و نمونهٔ مبلغ؛ تعداد واقعی را سرویس اقساط در صفحهٔ خودش تعیین می‌کند."><Segmented value={String(inst.count)} onChange={(x) => setInst({ count: +x })} options={[['3', '۳'], ['4', '۴'], ['6', '۶']]} /></Field><Field label="متن کادر"><Input value={inst.text} onChange={(e) => setInst({ text: e.target.value })} /></Field></div>
             <Field label="سرویس‌های نمایش‌داده‌شده" help="فقط سرویسی را روشن کنید که قراردادش امضا و در «مالی ← درگاه‌ها» فعال شده است.">
               <div className="flex flex-wrap gap-2">{(bnpl.length ? bnpl.map((p) => p.name) : ['اسنپ‌پی', 'ترب‌پی', 'دیجی‌پی']).map((n) => { const on = inst.providers.includes(n); const pv = bnpl.find((p) => p.name === n); const live = pv ? ['prov.active', 'prov.slow'].includes(pv.status) : undefined; return <button key={n} type="button" onClick={() => setInst({ providers: on ? inst.providers.filter((x) => x !== n) : [...inst.providers, n] })} className={cx('flex items-center gap-1.5 rounded-full border px-3 py-1 text-12', on ? 'border-brand bg-brand-tint text-brand' : 'border-line')}><BrandLogo name={n} size={16} fallback={false} />{n}{live === false && <Badge tone="warning" dot={false}>غیرفعال در مالی</Badge>}</button> })}</div>
             </Field>
-            <p className="rounded-xl bg-surface-2 px-3 py-2 text-12">نمونه: {toman(sample)} ← ماهی <b>{toman(Math.round(sample / inst.count / 1000) * 1000)}</b> ({fa(inst.count)} ماه). مبلغ دقیق قسط و پیش‌پرداخت را سرویس اقساطی تعیین می‌کند؛ عدد صفحه «تقریبی» است.</p>
+            <p className="rounded-xl bg-surface-2 px-3 py-2 text-12">نمونه: {toman(sample)} ← ماهی <b>{toman(Math.round(sample / inst.count / 1000) * 1000)}</b> ({fa(inst.count)} ماه). تعداد اقساط، مبلغ دقیق قسط و پیش‌پرداخت را سرویس اقساط در صفحهٔ پرداخت خودش تعیین می‌کند و مشتری همان‌جا انتخاب می‌کند؛ عدد صفحهٔ کالا فقط نمایشی است. غنیمت جدول اقساط را محاسبه یا ذخیره نمی‌کند.</p>
           </div>
         </Sec>
       </div>

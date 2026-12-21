@@ -11,7 +11,7 @@ import { CustomerProgress, rollShipped } from '../orders/Progress'
 import { canSecret, currentUser, isChief, fakeCall, getDB, mutate, snapshot } from '@/shared/lib/store'
 import { OrdersOverview } from '../orders/OrdersOverview'
 import { DateFilter, inRange, useDateRange } from '@/shared/ui/datefilter'
-import { PickupDesk, PickupReceipt } from '../orders/PickupDesk'
+import { PickupDesk, PickupHandover, PickupReceipt } from '../orders/PickupDesk'
 import { ItemVariant } from '../catalog/Choices'
 import { ShipChips, SplitBanner } from '../orders/Split'
 import { OrderAlerts, openEvents } from '../orders/OrderEvents'
@@ -37,6 +37,7 @@ import { OrderReturns, OrderWarranties, ReturnShipButton } from '../orders/Order
 import { DeliveredCelebration } from '../orders/Delivered'
 import { DeliverConfirm } from '../orders/DeliverConfirm'
 import { QuickPrint } from '../print/QuickPrint'
+import { OrderInserts } from '../print/inserts'
 import { HandoverDesk, HandoverRecord, isCourierShip } from '../orders/Handover'
 import { StoreSale } from '../stock/ExtSites'
 import { OrderLedger } from '../stock/OrderLedger'
@@ -219,6 +220,7 @@ export function OrderDetail() {
   }
   // اقدام بعدی: اولین مرسولهٔ فعال تعیین می‌کند الان چه کاری باید انجام شود
   const live = o.shipments.find((s) => !['ship.cancelled', 'ship.delivered'].includes(s.status))
+  const [handOpen, setHandOpen] = useState(false)
   const goShip = (sid: string) => document.getElementById(`ship-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const [sumRef, pastSum] = useScrolledPast<HTMLDivElement>()
   const stepNames = o.shipments.length && o.shipments.every((x) => /حضوری/.test(x.method)) ? ['پرداخت', 'تأیید', 'آماده‌سازی', 'آماده در شعبه', step > 4 ? 'تحویل شد' : 'تحویل حضوری'] : ['پرداخت', 'تأیید', 'آماده‌سازی', step > 3 ? 'ارسال شد' : 'ارسال', step > 4 ? 'تحویل شد' : 'تحویل']
@@ -228,6 +230,7 @@ export function OrderDetail() {
     : live.status === 'ship.pending' ? { label: 'شروع جمع‌آوری', hint: `مرسولهٔ ${live.id} از ${WAREHOUSE[live.warehouse]}`, run: () => advance(live.id, 'ship.picking', 'شروع جمع‌آوری') }
     : live.status === 'ship.picking' ? { label: 'بسته‌بندی با اسکن', hint: `مرسولهٔ ${live.id}: هر قلم را اسکن کنید`, run: () => void openPack(live.id) }
     : live.status === 'ship.partner_confirm' ? { label: 'منتظر تأیید موجودی شریک', hint: 'پیامک و پیام‌رسان برای او ارسال شده است.', tone: 'wait' }
+    : /حضوری/.test(live.method) && !['ship.pending', 'ship.picking', 'ship.partner_confirm'].includes(live.status) ? { label: 'تحویل حضوری با امضای فرم', hint: `مرسولهٔ ${live.id} آمادهٔ تحویل در شعبه است؛ پیک لازم نیست`, run: () => setHandOpen(true), tone: 'deliver' }
     : live.status === 'ship.packed' ? { label: /پست|تیپاکس|باربری/.test(live.method) ? 'ثبت تحویل به پست و کد رهگیری' : 'ثبت پیک و تحویل بسته', hint: `مرسولهٔ ${live.id} آمادهٔ ارسال است`, run: () => goShip(live.id) }
     : { label: 'ثبت تحویل به مشتری', hint: `مرسولهٔ ${live.id} در مسیر است؛ گام پایانی`, run: () => { goShip(live.id); setTimeout(() => (document.querySelector(`#ship-${live.id} .deliver-cta`) as HTMLElement | null)?.click(), 380) }, tone: 'deliver' }
   return (
@@ -307,8 +310,9 @@ export function OrderDetail() {
                     {s.status === 'ship.pending' && <Button variant="primary" onClick={() => advance(s.id, 'ship.picking', 'شروع جمع‌آوری')}>شروع جمع‌آوری</Button>}
                     {['ship.pending', 'ship.picking'].includes(s.status) && packing !== s.id && <Button variant={s.status === 'ship.picking' ? 'primary' : 'secondary'} icon={<ScanLine size={14} />} onClick={() => void openPack(s.id)}>بسته‌بندی با اسکن</Button>}
                     {s.status === 'ship.picking' && <Button onClick={() => advance(s.id, 'ship.packed', 'تأیید بسته‌بندی بدون اسکن')} title="مالک هر قلم طبق قاعدهٔ اولویت برداشت تعیین و ثبت می‌شود">تأیید بدون اسکن</Button>}
-                    {['ship.handed', 'ship.in_transit'].includes(s.status) && <DeliverConfirm o={o} sid={s.id} />}
-                    <Button icon={<Printer size={14} />} onClick={() => setQprint(s.id)}>چاپ برچسب {post ? 'پستی' : 'پیک'}</Button><QuickPrint open={qprint === s.id} onClose={() => setQprint(null)} o={o} s={s} doc={post ? 'post' : 'courier'} />
+                    {['ship.handed', 'ship.in_transit'].includes(s.status) && !/حضوری/.test(s.method) && <DeliverConfirm o={o} sid={s.id} />}
+                    {/حضوری/.test(s.method) && !['ship.pending', 'ship.picking'].includes(s.status) && <Button icon={<PackageCheck size={14} />} onClick={() => setHandOpen(true)} className="deliver-cta border-0">تحویل حضوری با امضای فرم</Button>}
+                    <Button icon={<Printer size={14} />} onClick={() => setQprint(s.id)}>چاپ برچسب {post ? 'پستی' : /حضوری/.test(s.method) ? 'بسته' : 'پیک'}</Button><QuickPrint open={qprint === s.id} onClose={() => setQprint(null)} o={o} s={s} doc={post ? 'post' : 'courier'} />
                     {isCourierShip(s) && <><Button icon={<FileSignature size={14} />} onClick={() => setHprint(s.id)} title="برگه‌ای که پیک هنگام گرفتن بسته امضا می‌کند؛ با مشخصات پیک یا خالی">رسید تحویل به پیک</Button><HandoverDesk open={hprint === s.id} onClose={() => setHprint(null)} o={o} s={s} /></>}
                     <Button variant="ghost" icon={<MapPin size={14} />} disabled={['ship.handed', 'ship.in_transit'].includes(s.status)} title={['ship.handed', 'ship.in_transit'].includes(s.status) ? 'پس از تحویل به پیک، نشانی قابل تغییر نیست.' : ''} onClick={() => setAddrOpen(true)}>ویرایش نشانی</Button>
                     <span className="mr-auto flex flex-wrap items-center gap-2"><RollbackShip o={o} sid={s.id} /><Button variant="danger" size="sm" onClick={() => cancelShip(s.id, total)}>لغو مرسوله</Button></span>
@@ -332,6 +336,8 @@ export function OrderDetail() {
           <OrderWarranties o={o} />
           <OrderReturns o={o} />
           <OrderNotes o={o} />
+          {o.shipments.length > 0 && <OrderInserts o={o} />}
+          <PickupHandover open={handOpen} onClose={() => setHandOpen(false)} orderId={o.id} customerId={o.customerId} items={o.shipments.filter((x) => /حضوری/.test(x.method)).flatMap((x) => x.items.map((y) => y.productId))} />
           <Card title="تاریخچه و یادداشت‌ها" defaultOpen={false}>
             <ChangeHistory o={o} />
             <Timeline items={[

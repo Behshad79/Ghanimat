@@ -11,6 +11,7 @@ import { CourierHandover, CourierLabel, handoverOf, Invoice, Manifest, PickList,
 import { useQuickChips } from '../pages/_shared'
 import { EditableDoc } from './EditableDoc'
 import { BatchPrint, pageEls } from './BatchPrint'
+import { OrderInserts } from './inserts'
 import { PAPERS, paperKey, printPages, saveBlob, toPdf } from '@/shared/lib/printOut'
 
 export const DOCS: { id: string; label: string; src: 'order' | 'ship' | 'unit' | 'ret' | 'batch' | 'labels'; papers: string[]; fields: [string, string][] }[] = [
@@ -27,6 +28,7 @@ export const DOCS: { id: string; label: string; src: 'order' | 'ship' | 'unit' |
   { id: 'return', label: 'برچسب و فرم مرجوعی', src: 'ret', papers: ['A5'], fields: [] },
   { id: 'pickup', label: 'رسید دریافت حضوری', src: 'order', papers: ['۸۰ میلی‌متر'], fields: [] },
   { id: 'bundle', label: 'بستهٔ کامل سفارش', src: 'order', papers: ['A4 و برچسب'], fields: [] },
+  { id: 'inserts', label: 'اقلام داخل جعبه (کارت تشکر، هدیه، اصالت…)', src: 'order', papers: ['A4'], fields: [] },
 ]
 const DEF: DocOpts = { font: 1, margin: 10, footer: '', seal: true, hide: [] }
 
@@ -60,6 +62,17 @@ export function PrintCenter() {
   const pdf = async () => { if (cancelled) return toast('این مرسوله لغو شده است و برچسب برای آن چاپ نمی‌شود.', { tone: 'err' }); const els = sheets(); if (!els.length) return toast('سندی در پیش‌نمایش نیست.', { tone: 'err' }); setBusy(true); try { const blob = await toPdf(els); saveBlob(blob, `ghanimat-${doc.id}-${doc.src === 'order' ? order.id : doc.src === 'ship' ? ship.id : doc.src === 'unit' ? unitId : 'batch'}.pdf`); toast(`PDF در اندازهٔ ${PAPERS[paperKey(paper)]?.label ?? paper} ساخته شد.`) } catch (e) { toast(`ساخت PDF ناموفق بود: ${(e as Error).message}`, { tone: 'err' }) } finally { setBusy(false) } }
   if (sp.get('view') === 'batch') return <BatchPrint />
   if (doc.id === 'labels') { nav('/admin/labels', { replace: true }); return null }
+  if (doc.id === 'inserts') return (
+    <Page title="چاپ و خروجی" module="print" back="/admin/orders" sub={doc.label} actions={<><Button variant="ghost" icon={<ChevronRight size={14} />} onClick={() => nav(`/admin/orders/${order.id}`)}>بازگشت به جزئیات سفارش</Button><Button variant="ghost" onClick={() => nav('/admin/print?view=archive')}>بایگانی همهٔ اسناد</Button></>}>
+      <div className="grid gap-4 lg:grid-cols-[290px_1fr]">
+        <div className="space-y-4">
+          <Card title="سند"><ul className="space-y-0.5">{DOCS.map((x) => <li key={x.id}><button onClick={() => { if (x.id === 'labels') return nav('/admin/labels'); go({ doc: x.id }); setPaper(x.papers[0]) }} className={cx('flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-right text-13 transition-colors', x.id === doc.id ? 'bg-brand-tint font-semibold text-brand' : 'hover:bg-neutral-bg')}><FileText size={14} />{x.label}</button></li>)}</ul></Card>
+          <Card title="منبع"><Field label="سفارش"><Select chips={qc.orders} value={order.id} onChange={(v) => go({ orders: v })} options={d.orders.map((o) => [o.id, `${o.id} · ${d.customers.find((c) => c.id === o.customerId)?.name}`])} /></Field></Card>
+        </div>
+        <Card title={<>اقلام داخل جعبهٔ <span className="ltr font-mono">{order.id}</span></>}><OrderInserts key={order.id} o={order} embedded /></Card>
+      </div>
+    </Page>
+  )
   if (sp.get('view') === 'archive') return <Page title="بایگانی اسناد چاپی" module="print" back="/admin/print" sub="همهٔ اسناد قابل چاپ و سابقهٔ هر چاپ، در یک جدول قابل جست‌وجو" actions={<Button onClick={() => nav('/admin/print')}>مرکز چاپ</Button>}><PrintArchive /></Page>
   return (
     <Page title="چاپ و خروجی" module="print" back="/admin/orders" sub={doc.label}
@@ -124,7 +137,7 @@ function PrintArchive() {
   const printed = (doc: string, ref: string) => d.printLog.filter((x) => x.doc === doc && x.ref === ref)
   type R = { id: string; doc: string; label: string; ref: string; who: string; at: string; to: string }
   const all: R[] = [
-    ...d.orders.flatMap((o) => { const c = d.customers.find((y) => y.id === o.customerId)?.name ?? ''; return [{ id: `inv-${o.id}`, doc: 'invoice', label: 'فاکتور فروش', ref: o.id, who: c, at: o.createdAt, to: `/admin/print?doc=invoice&orders=${o.id}` }, ...(o.shipments.some((s) => /حضوری/.test(s.method)) ? [{ id: `pk-${o.id}`, doc: 'pickup', label: 'رسید دریافت حضوری', ref: o.id, who: c, at: o.createdAt, to: `/admin/print?doc=pickup&orders=${o.id}` }] : []), ...o.shipments.map((s) => ({ id: `sh-${s.id}`, doc: /پست|تیپاکس|باربری/.test(s.method) ? 'post' : 'courier', label: /پست|تیپاکس|باربری/.test(s.method) ? 'برچسب مرسولهٔ پستی' : 'برچسب مرسولهٔ پیک', ref: s.id, who: c, at: o.createdAt, to: `/admin/print?doc=${/پست|تیپاکس|باربری/.test(s.method) ? 'post' : 'courier'}&ship=${s.id}` }))] }),
+    ...d.orders.flatMap((o) => { const c = d.customers.find((y) => y.id === o.customerId)?.name ?? ''; return [{ id: `inv-${o.id}`, doc: 'invoice', label: 'فاکتور فروش', ref: o.id, who: c, at: o.createdAt, to: `/admin/print?doc=invoice&orders=${o.id}` }, ...(o.shipments.length && o.status !== 'order.cancelled' ? [{ id: `ins-${o.id}`, doc: 'inserts', label: 'اقلام داخل جعبه', ref: o.id, who: c, at: o.createdAt, to: `/admin/print?doc=inserts&orders=${o.id}` }] : []), ...(o.shipments.some((s) => /حضوری/.test(s.method)) ? [{ id: `pk-${o.id}`, doc: 'pickup', label: 'رسید دریافت حضوری', ref: o.id, who: c, at: o.createdAt, to: `/admin/print?doc=pickup&orders=${o.id}` }] : []), ...o.shipments.map((s) => ({ id: `sh-${s.id}`, doc: /پست|تیپاکس|باربری/.test(s.method) ? 'post' : 'courier', label: /پست|تیپاکس|باربری/.test(s.method) ? 'برچسب مرسولهٔ پستی' : 'برچسب مرسولهٔ پیک', ref: s.id, who: c, at: o.createdAt, to: `/admin/print?doc=${/پست|تیپاکس|باربری/.test(s.method) ? 'post' : 'courier'}&ship=${s.id}` }))] }),
     ...d.units.flatMap((u) => [{ id: `qc-${u.id}`, doc: 'qc', label: 'برگهٔ کنترل کیفیت', ref: u.id, who: d.products.find((p) => p.id === u.productId)?.en ?? '', at: u.received, to: `/admin/print?doc=qc&unit=${u.id}` }, ...(u.status === 'unit.sold' ? [{ id: `wr-${u.id}`, doc: 'warranty', label: 'کارت گارانتی', ref: u.id, who: d.products.find((p) => p.id === u.productId)?.en ?? '', at: u.received, to: `/admin/print?doc=warranty&unit=${u.id}` }] : [])]),
     ...d.returns.map((r) => ({ id: `rt-${r.id}`, doc: 'return', label: 'برچسب و فرم مرجوعی', ref: r.id, who: d.customers.find((y) => y.id === r.customerId)?.name ?? '', at: r.createdAt, to: `/admin/print?doc=return&ret=${r.id}` })),
   ]
@@ -134,7 +147,7 @@ function PrintArchive() {
     {tab === 'all' ? <DataTable name="اسناد" rows={all} rowKey={(r) => r.id} onRow={(r) => nav(r.to)} search={(r) => `${r.ref} ${r.who} ${r.label}`} empty={{ title: 'سندی نیست.' }}
       filters={<span className="text-11 text-t3">{kinds.join(' · ')}</span>}
       cols={[{ key: 'label', title: 'نوع سند', render: (r) => r.label }, { key: 'ref', title: 'شماره', render: (r) => <span className="ltr font-mono">{r.ref}</span> }, { key: 'who', title: 'مشتری یا کالا', render: (r) => r.who }, { key: 'at', title: 'تاریخ', render: (r) => new Date(r.at).toLocaleDateString('fa-IR'), sort: (r) => +new Date(r.at) }, { key: 'pr', title: 'چاپ', render: (r) => { const n = printed(r.doc, r.ref); return n.length ? <Badge tone="success">{fa(n.length)} بار · {rel(n[0].at)}</Badge> : <Badge tone="neutral">چاپ نشده</Badge> }, text: (r) => (printed(r.doc, r.ref).length ? 'چاپ‌شده' : 'چاپ نشده') }, { key: 'go', title: '', render: () => <span className="text-11 text-brand">پیش‌نمایش و چاپ</span> }]} />
-      : <DataTable name="سابقهٔ چاپ" rows={d.printLog} rowKey={(r) => r.id} onRow={(r) => nav(r.doc === 'invoice' || r.doc === 'pickup' || r.doc === 'proforma' ? `/admin/print?doc=${r.doc}&orders=${r.ref}` : r.doc === 'post' || r.doc === 'courier' || r.doc === 'handover' ? `/admin/print?doc=${r.doc}&ship=${r.ref}` : r.doc === 'return' ? `/admin/print?doc=return&ret=${r.ref}` : `/admin/print?doc=${r.doc}&unit=${r.ref}`)} search={(r) => `${r.ref} ${r.label} ${r.by}`} empty={{ title: 'هنوز چیزی چاپ نشده است.' }}
+      : <DataTable name="سابقهٔ چاپ" rows={d.printLog} rowKey={(r) => r.id} onRow={(r) => nav(r.doc === 'invoice' || r.doc === 'pickup' || r.doc === 'proforma' || r.doc === 'inserts' ? `/admin/print?doc=${r.doc}&orders=${r.ref}` : r.doc === 'post' || r.doc === 'courier' || r.doc === 'handover' ? `/admin/print?doc=${r.doc}&ship=${r.ref}` : r.doc === 'return' ? `/admin/print?doc=return&ret=${r.ref}` : `/admin/print?doc=${r.doc}&unit=${r.ref}`)} search={(r) => `${r.ref} ${r.label} ${r.by}`} empty={{ title: 'هنوز چیزی چاپ نشده است.' }}
         cols={[{ key: 'id', title: 'شناسه', render: (r) => <span className="ltr font-mono text-11">{r.id}</span> }, { key: 'label', title: 'سند', render: (r) => r.label }, { key: 'ref', title: 'شماره', render: (r) => <span className="ltr font-mono">{r.ref}</span> }, { key: 'copy', title: 'نسخه', render: (r) => (r.copy > 1 ? <Badge tone="warning">نسخهٔ {fa(r.copy)}</Badge> : 'اول'), sort: (r) => r.copy }, { key: 'paper', title: 'کاغذ', render: (r) => r.paper }, { key: 'by', title: 'چاپ‌کننده', render: (r) => r.by }, { key: 'at', title: 'زمان', render: (r) => rel(r.at), sort: (r) => +new Date(r.at) }]} />}
   </div>
 }

@@ -6,7 +6,9 @@ export const makeTapin = (): TapinCfg => ({ on: true, token: 'jwt ••••�
   sender: { name: 'فروشگاه غنیمت', mobile: '09120000000', postal: '1966700000', province: 'تهران', city: 'تهران', address: 'تهران، سعادت‌آباد، انبار غنیمت' }, balance: 1850000, lastSync: new Date(Date.now() - 36e5).toISOString(), log: [] })
 export const makeDelivery = () => ({
   tapin: makeTapin(),
-  openHour: 9, fastCutoff: 19, nightAfter: 22, fastHours: 2, closedDays: ['جمعه'],
+  openHour: 9, fastCutoff: 19, nightAfter: 22, fastHours: 3, closedDays: ['جمعه'],
+  // حالت پرظرفیت ارسال سریع: وقتی بازهٔ جاری پر است یا دستی روشن شود، زمان پیش از پرداخت «حدود ۵ تا ۶ ساعت» اعلام می‌شود
+  busyFrom: 5, busyTo: 6, busyOn: false,
   slots: [
     { id: 'sl1', from: 8, to: 10, cap: 14 }, { id: 'sl2', from: 10, to: 12, cap: 16 }, { id: 'sl3', from: 12, to: 14, cap: 16 },
     { id: 'sl4', from: 14, to: 16, cap: 16 }, { id: 'sl5', from: 16, to: 18, cap: 14 }, { id: 'sl6', from: 18, to: 20, cap: 12 }, { id: 'sl7', from: 20, to: 22, cap: 8 },

@@ -60,7 +60,7 @@ export function makeMail() {
     msg('mb-u2', 'inbox', ['پست پیشتاز', 'noreply@post.example'], ['nima@ghanimat.com'], 'رسید تحویل مرسوله‌های امروز', 'تعداد ۱۴ مرسولهٔ امروز تحویل شد. فهرست کامل در فایل پیوست.', 200, { attachments: [{ name: 'post-receipts.pdf', size: 230000, type: 'application/pdf' }] }),
     msg('mb-u6', 'inbox', ['حسابداری مالیاتی', 'tax@advisor.example'], ['maryam@ghanimat.com'], 'یادآوری اظهارنامهٔ ارزش افزوده', 'یادآوری: مهلت ارسال اظهارنامهٔ فصل جاری تا ۱۵ آذر است.', 1400),
     msg('mb-support', 'sent', ['پشتیبانی غنیمت', 'support@ghanimat.com'], ['customer@example.com'], 'پاسخ: وضعیت گارانتی', 'سلام. کالای شما در مرکز خدمات غنیمت در حال بررسی است و نتیجه حداکثر تا ۴۸ ساعت اعلام می‌شود.', 500, { sentBy: 'u5' }),
-    msg('mb-noreply', 'sent', ['غنیمت', 'noreply@ghanimat.com'], ['m.kiani@example.com'], 'سفارش GH-10479 ثبت شد', 'سفارش شما با موفقیت ثبت شد. ارسال: حدود ۳ ساعته در تهران و کرج.', 1500),
+    msg('mb-noreply', 'sent', ['غنیمت', 'noreply@ghanimat.com'], ['m.kiani@example.com'], 'سفارش GH-10479 ثبت شد', 'سفارش شما با موفقیت ثبت شد. ارسال: ۳ ساعته در مناطق تحت پوشش تهران و البرز.', 1500),
   ]
   messages.filter((m) => ['ml3', 'ml5'].includes(m.id)).forEach((m) => { m.starred = true })
   return {

@@ -9,12 +9,23 @@ import { fa, rel } from '@/shared/lib/fa'
 import { DAYS, type Delivery } from '@/shared/data/delivery'
 const hh = (h: number) => `${fa(h)}`
 
+/** حالت پرظرفیت ارسال سریع: روشن‌شدن دستی، یا پر بودن بازه‌ای که ساعت ثبت در آن است؛ خروجی دلیل است یا null */
+export function fastBusy(D: Delivery, h: number): string | null {
+  if (D.busyOn) return 'حالت پرظرفیت دستی روشن است'
+  const cur = D.slots.find((s) => h >= s.from && h < s.to)
+  return cur && (D.booked[`today:${cur.id}`] ?? 0) >= cur.cap ? `بازهٔ ${hh(cur.from)} تا ${hh(cur.to)} امروز پر است` : null
+}
+
 /** موتور بازهٔ ارسال: از زمان ثبت سفارش، بازهٔ تحویل را طبق ساعت قطع و ظرفیت محاسبه می‌کند */
 export function computeSlot(D: Delivery, when: Date, fast: boolean) {
   const h = when.getHours() + when.getMinutes() / 60
   const dayName = DAYS[(when.getDay() + 1) % 7]
   const free = (day: 'today' | 'tomorrow', id: string, cap: number) => (D.booked[`${day}:${id}`] ?? 0) < cap
-  if (fast && !D.closedDays.includes(dayName) && h >= D.openHour && h < D.fastCutoff) return { day: 'امروز', label: `حداکثر ${fa(D.fastHours)} ساعت بعد (تا ساعت ${fa(Math.min(23, Math.ceil(h + D.fastHours)))})`, why: `ثبت بین ساعت ${hh(D.openHour)} و ساعت قطع ${hh(D.fastCutoff)}؛ تحویل ${fa(D.fastHours)} ساعته.` }
+  if (fast && !D.closedDays.includes(dayName) && h >= D.openHour && h < D.fastCutoff) {
+    const busy = fastBusy(D, h)
+    if (busy) return { day: 'امروز', busy: true, label: `حدود ${fa(D.busyFrom)} تا ${fa(D.busyTo)} ساعت بعد (تا ساعت ${fa(Math.min(23, Math.ceil(h + D.busyTo)))})`, why: `${busy}؛ این زمان پیش از پرداخت به مشتری نشان داده و روی مرسوله ثبت می‌شود.` }
+    return { day: 'امروز', label: `ارسال ${fa(D.fastHours)} ساعته (تا ساعت ${fa(Math.min(23, Math.ceil(h + D.fastHours)))})`, why: `ثبت بین ساعت ${hh(D.openHour)} و ساعت قطع ${hh(D.fastCutoff)}؛ ظرفیت آزاد است.` }
+  }
   const todayLeft = D.slots.filter((s) => s.from >= h + 1 && free('today', s.id, s.cap))
   if (!fast && h < D.nightAfter && todayLeft.length && !D.closedDays.includes(dayName)) return { day: 'امروز', label: `ساعت ${hh(todayLeft[0].from)} تا ${hh(todayLeft[0].to)}`, why: 'اولین بازهٔ امروز که ظرفیت خالی دارد.' }
   const next = D.slots.find((s) => free('tomorrow', s.id, s.cap))
@@ -35,9 +46,11 @@ export function SlotsEngine() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="شروع کار روزانه (ساعت)"><Input type="number" min={0} max={23} value={D.openHour} onChange={(e) => set((x) => { x.openHour = +e.target.value })} /></Field>
             <Field label="ساعت قطع تحویل سریع" help="بعد از این ساعت، تحویل سریع به فردا می‌رود."><Input type="number" min={0} max={23} value={D.fastCutoff} onChange={(e) => set((x) => { x.fastCutoff = +e.target.value })} /></Field>
-            <Field label="مدت تحویل سریع (ساعت)"><Input type="number" min={1} max={6} value={D.fastHours} onChange={(e) => set((x) => { x.fastHours = +e.target.value })} /></Field>
+            <Field label="مدت تحویل سریع (ساعت)" help="همین عدد در سایت اعلام می‌شود: «ارسال ۳ ساعته»."><Input type="number" min={1} max={6} value={D.fastHours} onChange={(e) => set((x) => { x.fastHours = +e.target.value })} /></Field>
+            <Field label="مدت در حالت پرظرفیت (از تا، ساعت)" help="وقتی بازهٔ جاری پر است، پیش از پرداخت این بازه نشان داده می‌شود."><span className="flex items-center gap-1"><Input aria-label="از" type="number" min={1} max={12} className="w-16 text-center" value={D.busyFrom} onChange={(e) => set((x) => { x.busyFrom = +e.target.value })} />تا<Input aria-label="تا" type="number" min={1} max={12} className="w-16 text-center" value={D.busyTo} onChange={(e) => set((x) => { x.busyTo = +e.target.value })} /></span></Field>
             <Field label="سفارش‌های بعد از ساعت … → صبح فردا" help="مثلاً سفارش ساعت ۱۲ شب برای فردا ۸ تا ۱۰ زمان‌بندی می‌شود."><Input type="number" min={0} max={23} value={D.nightAfter} onChange={(e) => set((x) => { x.nightAfter = +e.target.value })} /></Field>
           </div>
+          <div className="mt-3"><Toggle on={D.busyOn} onChange={(v) => set((x) => { x.busyOn = v }, v ? 'روشن کردن حالت پرظرفیت ارسال سریع' : 'خاموش کردن حالت پرظرفیت ارسال سریع')} text={`حالت پرظرفیت را دستی روشن کن (حدود ${fa(D.busyFrom)} تا ${fa(D.busyTo)} ساعت)`} /></div>
           <p className="mt-3 text-12 font-semibold">روزهای تعطیل ارسال</p>
           <div className="mt-1 flex flex-wrap gap-1.5">{DAYS.map((x) => <button key={x} onClick={() => set((y) => { y.closedDays = y.closedDays.includes(x) ? y.closedDays.filter((z) => z !== x) : [...y.closedDays, x] }, 'تغییر روزهای تعطیل ارسال')} className={cx('rounded-full border px-3 py-1 text-12', D.closedDays.includes(x) ? 'border-transparent bg-danger-solid text-white' : 'border-line')}>{x}</button>)}</div>
         </Card>
@@ -50,7 +63,7 @@ export function SlotsEngine() {
       <Card title={<span className="flex items-center gap-2"><CalendarClock size={15} />شبیه‌ساز زمان تحویل</span>} className="h-fit lg:sticky lg:top-20">
         <Field label="ساعت ثبت سفارش"><Input type="time" className="ltr" value={t} onChange={(e) => setT(e.target.value)} /></Field>
         <div className="mt-3"><Segmented value={fast ? 'f' : 'n'} onChange={(v) => setFast(v === 'f')} options={[['f', 'ارسال سریع'], ['n', 'پیک روز و ساعت']]} /></div>
-        <div className="mt-4 rounded-2xl bg-brand-tint p-4 text-center"><p className="text-12 text-t2">زمان تحویلی که به مشتری نشان داده می‌شود</p><p className="mt-1 text-18 font-bold text-brand">{sim.day} · {sim.label}</p></div>
+        <div className="mt-4 rounded-2xl bg-brand-tint p-4 text-center"><p className="text-12 text-t2">زمان تحویلی که به مشتری نشان داده می‌شود</p><p className="mt-1 text-18 font-bold text-brand">{sim.day} · {sim.label}</p>{'busy' in sim && sim.busy && <Badge tone="warning" dot={false}>حالت پرظرفیت</Badge>}</div>
         <p className="mt-2 text-12 text-t2">{sim.why}</p>
         <div className="mt-3 flex flex-wrap gap-1">{['00:00', '08:30', '12:00', '18:45', '19:30', '23:10'].map((x) => <button key={x} onClick={() => setT(x)} className="ltr rounded-full border border-line px-2 py-0.5 text-11 hover:border-brand">{x}</button>)}</div>
       </Card>
@@ -102,7 +115,7 @@ function DayTimeline({ D }: { D: Delivery }) {
   return (
     <Card title="روز ارسال به زبان ساده">
       <ol className="mb-4 grid gap-2 text-13 sm:grid-cols-3">
-        <li className="rounded-xl bg-success-bg/70 p-3"><b className="block text-success">۱. تحویل سریع همان روز</b>سفارش بین ساعت {hh(D.openHour)} و {hh(D.fastCutoff)} ثبت شود، حداکثر {fa(D.fastHours)} ساعت بعد می‌رسد.</li>
+        <li className="rounded-xl bg-success-bg/70 p-3"><b className="block text-success">۱. تحویل سریع همان روز</b>سفارش بین ساعت {hh(D.openHour)} و {hh(D.fastCutoff)} ثبت شود، {fa(D.fastHours)} ساعت بعد می‌رسد. اگر بازهٔ جاری پر باشد، پیش از پرداخت «حدود {fa(D.busyFrom)} تا {fa(D.busyTo)} ساعت» اعلام می‌شود.</li>
         <li className="rounded-xl bg-brand-tint/70 p-3"><b className="block text-brand">۲. بازهٔ انتخابی</b>مشتری یکی از بازه‌های ۲ ساعته را برای امروز (اگر جا داشته باشد) یا روزهای بعد انتخاب می‌کند. هر بازه ظرفیت مشخص دارد.</li>
         <li className="rounded-xl bg-warning-bg/70 p-3"><b className="block text-warning">۳. بعد از ساعت {hh(D.nightAfter)}</b>سفارش شب (مثلا ساعت ۱۲) خودکار برای فردا اولین بازه ({hh(D.slots[0]?.from ?? 8)} تا {hh(D.slots[0]?.to ?? 10)}) زمان‌بندی می‌شود. {D.closedDays.length ? `${D.closedDays.join('، ')} ارسال نداریم.` : ''}</li>
       </ol>

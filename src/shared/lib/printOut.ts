@@ -19,14 +19,18 @@ export const PAPERS: Record<string, { w: number; h: number; label: string }> = {
 /** نام کاغذهای قدیمی پنل به کلید استاندارد */
 export const paperKey = (p: string) => (p === '۸۰ میلی‌متر' ? '80mm' : p === 'A4 و برچسب' ? 'A4' : PAPERS[p] ? p : 'A4')
 
-export type OutPage = { el: HTMLElement; paper: string; name?: string }
+/** pad: حاشیهٔ سفید دور تصویر به میلی‌متر؛ برای اقلامی که باید دقیقاً به اندازهٔ واقعی چاپ شوند ۰ یا عدد ثابت داده می‌شود */
+export type OutPage = { el: HTMLElement; paper: string; name?: string; pad?: number; size?: { w: number; h: number }; /** برگه دقیقاً همان کادر خودش است؛ بیرون‌زدگی فرزندان (مثل هالهٔ بریده‌شده) در اندازه حساب نمی‌شود */ exact?: boolean }
+/** کاغذ هر صفحه: اندازهٔ دلخواه (میلی‌متر) یا یکی از کاغذهای استاندارد */
+const paperOf = (p: OutPage) => (p.size ? { ...p.size, label: `${p.size.w}×${p.size.h}` } : PAPERS[paperKey(p.paper)])
 
-async function snap(el: HTMLElement) {
+async function snap(el: HTMLElement, exact?: boolean) {
   const { toJpeg } = await import('html-to-image')
   // در سند راست‌به‌چپ، محتوای پهن‌تر از برگه به سمت چپ بیرون می‌زند؛ کادر کامل همهٔ فرزندها اندازه گرفته می‌شود تا چیزی بریده نشود
   const r = el.getBoundingClientRect(); let minL = r.left, maxR = r.right, maxB = r.bottom
   el.querySelectorAll('*').forEach((c) => { const b = c.getBoundingClientRect(); if (b.width && b.height && !(c as HTMLElement).closest('.no-print')) { minL = Math.min(minL, b.left); maxR = Math.max(maxR, b.right); maxB = Math.max(maxB, b.bottom) } })
-  const shift = Math.round(r.left - minL); const w = Math.ceil(maxR - minL); const h = Math.ceil(Math.max(el.scrollHeight, maxB - r.top))
+  if (exact) { minL = r.left; maxR = r.right; maxB = r.bottom }
+  const shift = Math.round(r.left - minL); const w = Math.ceil(maxR - minL); const h = exact ? Math.ceil(r.height) : Math.ceil(Math.max(el.scrollHeight, maxB - r.top))
   const url = await toJpeg(el, { quality: 0.92, pixelRatio: 2, backgroundColor: '#ffffff', width: w, height: h, cacheBust: true, style: { margin: '0', transform: shift ? `translateX(${shift}px)` : 'none', boxShadow: 'none' }, filter: (n) => !(n instanceof HTMLElement && n.classList.contains('no-print')) })
   return { url, w, h }
 }
@@ -37,8 +41,8 @@ export async function toPdf(pages: OutPage[], onProgress?: (i: number, n: number
   let pdf: InstanceType<typeof jsPDF> | null = null
   for (let i = 0; i < pages.length; i++) {
     onProgress?.(i + 1, pages.length)
-    const P = PAPERS[paperKey(pages[i].paper)]; const s = await snap(pages[i].el)
-    const m = P.h ? 4 : 2; const aw = P.w - m * 2
+    const P = paperOf(pages[i]); const s = await snap(pages[i].el, pages[i].exact)
+    const m = pages[i].pad ?? (P.h ? 4 : 2); const aw = P.w - m * 2
     const ph = P.h || (aw * s.h) / s.w + m * 2; const ah = ph - m * 2
     const k = Math.min(aw / s.w, ah / s.h); const iw = s.w * k, ih = s.h * k
     const fmt: [number, number] = [P.w, ph]; const ori = P.w > ph ? 'l' : 'p'
@@ -59,8 +63,8 @@ export function saveBlob(blob: Blob, name: string) {
 /** چاپ در پنجرهٔ جدا با اندازهٔ کاغذ؛ اگر مرورگر پنجره را ببندد false برمی‌گردد */
 export async function printPages(pages: OutPage[]): Promise<boolean> {
   const w = window.open('', '_blank'); if (!w) return false
-  const imgs = await Promise.all(pages.map(async (p) => ({ ...(await snap(p.el)), P: PAPERS[paperKey(p.paper)] })))
-  const css = imgs.map((x, i) => `@page p${i} { size: ${x.P.w}mm ${x.P.h ? `${x.P.h}mm` : 'auto'}; margin: 0 } .p${i} { page: p${i}; width: ${x.P.w}mm; ${x.P.h ? `height: ${x.P.h}mm;` : ''} }`).join('\n')
+  const imgs = await Promise.all(pages.map(async (p) => ({ ...(await snap(p.el, p.exact)), P: paperOf(p), pad: p.pad })))
+  const css = imgs.map((x, i) => `@page p${i} { size: ${x.P.w}mm ${x.P.h ? `${x.P.h}mm` : 'auto'}; margin: 0 } .p${i} { page: p${i}; width: ${x.P.w}mm; ${x.P.h ? `height: ${x.P.h}mm;` : ''}${x.pad !== undefined ? ` padding: ${x.pad}mm;` : ''} }`).join('\n')
   w.document.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>body{margin:0;background:#fff} .pg{display:flex;align-items:flex-start;justify-content:center;box-sizing:border-box;padding:3mm;break-after:page;page-break-after:always;overflow:hidden} .pg:last-child{break-after:auto} .pg img{max-width:100%;max-height:100%;object-fit:contain} ${css}</style></head><body>${imgs.map((x, i) => `<div class="pg p${i}"><img src="${x.url}"></div>`).join('')}<script>window.onload=()=>{setTimeout(()=>{window.print()},300)}<\/script></body></html>`)
   w.document.close(); return true
 }

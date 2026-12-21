@@ -90,7 +90,7 @@ export const makeEntities = (): Record<string, Rec[]> => ({
     { id: 'hb3', name: 'شگفت‌انگیز', kind: 'کاروسل قانون‌محور', title: 'پیشنهاد شگفت‌انگیز', order: 3, active: true },
     { id: 'hb4', name: 'زندگی هوشمندتر', kind: 'ردیف دسته‌ها', title: 'زندگی هوشمندتر', order: 4, active: true },
     { id: 'hb5', name: 'پرفروش‌ها', kind: 'کاروسل قانون‌محور', title: 'محصولات پرفروش و محبوب', order: 5, active: true },
-    { id: 'hb6', name: 'ارسال سریع', kind: 'کاروسل قانون‌محور', title: 'کالاهای ارسال سریع در تهران و کرج', order: 6, active: true },
+    { id: 'hb6', name: 'ارسال سریع', kind: 'کاروسل قانون‌محور', title: 'کالاهای ارسال سریع در تهران و البرز', order: 6, active: true },
     { id: 'hb7', name: 'پیشنهاد شخصی', kind: 'کاروسل شخصی‌سازی‌شده', title: 'بر اساس جست‌وجو و بازدید شما', order: 7, active: true },
     { id: 'hb8', name: 'استوک', kind: 'کاروسل قانون‌محور', title: 'کالاهای نو، جعبه‌باز و استوک', order: 8, active: true },
     { id: 'hb9', name: 'تأمین کالا', kind: 'تأمین کالا', title: 'کالا از کجا می‌آید؟', order: 9, active: true },
@@ -111,7 +111,7 @@ export const makeEntities = (): Record<string, Rec[]> => ({
   faqs: [
     { id: 'fq1', q: 'کالای استوک یعنی چه؟', a: 'کالای استفاده‌شده‌ای که در دو مرحله تست شده و گرید ظاهری دارد.', group: 'وضعیت کالا', helpful: 86 },
     { id: 'fq2', q: 'مهلت مرجوعی چند روز است؟', a: '{مهلت_مرجوعی} روز از زمان تحویل.', group: 'مرجوعی', helpful: 91 },
-    { id: 'fq3', q: 'تحویل سریع در کدام مناطق است؟', a: 'محدودهٔ تهران و کرج، تا ساعت قطع سفارش.', group: 'ارسال', helpful: 78 },
+    { id: 'fq3', q: 'تحویل سریع در کدام مناطق است؟', a: 'مناطق تحت پوشش استان تهران و البرز، تا ساعت قطع سفارش. پوشش هر نشانی هنگام انتخاب آدرس بررسی می‌شود.', group: 'ارسال', helpful: 78 },
   ],
   legal: [
     { id: 'lg1', title: 'قوانین و مقررات', version: 4, effective: d(5), status: 'منتظر تأیید حقوقی' },
@@ -145,8 +145,8 @@ export const makeEntities = (): Record<string, Rec[]> => ({
     { id: 'in1', title: 'قطعی درگاه اقساطی تارا', owner: 'مسئول فنی', severity: 'بالا', status: 'باز', at: new Date(now - 9 * 6e4).toISOString().slice(0, 16) },
   ],
   shipMethods: [
-    { id: 'sm1', name: 'تحویل {مدت_تحویل_سریع} ساعته', scope: 'انبار تهران · محدودهٔ تهران و کرج · تا ساعت قطع سفارش', price: 150000, perKg: 0, maxKg: 30, timeMode: 'انتخاب بازه توسط مشتری', timeText: 'تا {مدت_تحویل_سریع} ساعت پس از پرداخت', active: true },
-    { id: 'sm2', name: 'تحویل سریع در بازهٔ انتخابی (برای بعد)', scope: 'انبار تهران · تهران و کرج', price: 95000, perKg: 0, maxKg: 30, timeMode: 'انتخاب بازه توسط مشتری', timeText: 'بازه‌های ۲ ساعته تا ۷ روز آینده', active: true },
+    { id: 'sm1', name: 'تحویل {مدت_تحویل_سریع} ساعته', scope: 'انبار تهران · مناطق تحت پوشش تهران و البرز · تا ساعت قطع سفارش', price: 150000, perKg: 0, maxKg: 30, timeMode: 'انتخاب بازه توسط مشتری', timeText: 'تا {مدت_تحویل_سریع} ساعت پس از پرداخت', active: true },
+    { id: 'sm2', name: 'تحویل سریع در بازهٔ انتخابی (برای بعد)', scope: 'انبار تهران · مناطق تحت پوشش تهران و البرز', price: 95000, perKg: 0, maxKg: 30, timeMode: 'انتخاب بازه توسط مشتری', timeText: 'بازه‌های ۲ ساعته تا ۷ روز آینده', active: true },
     { id: 'sm3', name: 'پست پیشتاز', scope: 'هر دو انبار · سراسر کشور', price: 90000, perKg: 15000, maxKg: 30, timeMode: 'متن ثابت', timeText: '۲ تا ۴ روز کاری', active: true },
     { id: 'sm4', name: 'تیپاکس', scope: 'هر دو انبار · مراکز استان', price: 140000, perKg: 20000, maxKg: 50, timeMode: 'متن ثابت', timeText: '۱ تا ۳ روز کاری', active: true },
     { id: 'sm5', name: 'باربری کالای سنگین', scope: 'انبار تهران · کلاس سنگین', price: 450000, perKg: 8000, maxKg: 300, timeMode: 'متن ثابت', timeText: 'هماهنگی تلفنی پس از پرداخت', active: true },

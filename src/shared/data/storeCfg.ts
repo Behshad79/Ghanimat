@@ -43,13 +43,15 @@ export function makeStoreCfg() {
         paths: { دلار: 'usd.sell', درهم: 'aed.sell', دینار: 'iqd.sell', یوان: 'cny.sell' } as Record<'دلار' | 'درهم' | 'دینار' | 'یوان', string>, autoMin: 60 },
     },
     pdp: {
-      insurance: { on: true, rate: 1.5, min: 150000, max: 5000000, title: 'بیمهٔ سفارش برای این کالا', terms: 'پوشش آسیب یا مشکل در فرایند ارسال.', minPrice: 5000000 },
-      installments: { on: true, count: 4, providers: ['اسنپ‌پی', 'ترب‌پی', 'دیجی‌پی'], text: 'در ۴ قسط ماهانه با یکی از سرویس‌های زیر' },
+      insurance: { on: false, rate: 1.5, min: 150000, max: 5000000, title: 'بیمهٔ سفارش برای این کالا', terms: 'پوشش آسیب یا مشکل در فرایند ارسال.', minPrice: 5000000 },
+      installments: { on: true, count: 4, providers: ['اسنپ‌پی', 'ترب‌پی', 'دیجی‌پی'], text: 'پرداخت اقساطی با یکی از سرویس‌های زیر؛ تعداد اقساط در صفحهٔ سرویس انتخاب می‌شود' },
       priceChart: { on: true, range: '6m', minPoints: 3 },
-      lowStock: 3, lastUpdate: true, otherSellers: true, sellerScore: true,
+      lowStock: 3, lastUpdate: true, otherSellers: false, sellerScore: false,
       share: { copy: true, sms: true, bale: true, eitaa: true, whatsapp: true },
       notifyMe: true, report: true, compare: true, lists: true,
     },
+    // تقویم مهلت مرجوعی: جمعه همیشه تعطیل؛ پنجشنبه و تعطیلات رسمی (YYYY-MM-DD میلادی) از این‌جا
+    returns: { thursdayOff: true, holidays: [] as string[] },
     feeds: { torob: true, emalls: true, snapppay: true, torobpay: true, onlyInStock: true },
     apiKeys: [
       { id: 'key1', label: 'همگام‌سازی موجودی شریک', scope: ['products:read', 'units:read'], created: new Date(Date.now() - 864e5 * 40).toISOString(), last: new Date(Date.now() - 36e5 * 2).toISOString(), masked: 'gk_live_••••••••3f9a', active: true },

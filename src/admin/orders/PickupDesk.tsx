@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { OtherUpload } from '@/shared/ui/upload'
 import { useNavigate } from 'react-router-dom'
 import { Camera, CheckCircle2, FileSignature, KeyRound, MessageSquareText, Printer, Store } from 'lucide-react'
@@ -16,17 +16,23 @@ import type { Pickup } from '@/shared/data/pickups'
 import { ProductImg, CustLink } from '../pages/_shared'
 import { RemoteFor } from '@/shared/ui/remoteUpload'
 import { shipBlocked } from './PayHold'
+import { PickupHandoverForm } from '../print/docs'
+import { printPages, saveBlob, toPdf } from '@/shared/lib/printOut'
+
+/** رقم فارسی و عربی به لاتین، فاصله‌ها حذف */
+const toEn = (t: string) => t.replace(/[۰-۹]/g, (z) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(z))).replace(/[٠-٩]/g, (z) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(z))).replace(/\s/g, '')
 
 const COL: [Pickup['status'], string, string][] = [['preparing', 'در حال آماده‌سازی', 'bg-info-bg text-info'], ['ready', 'آماده تحویل (پیامک ارسال شد)', 'bg-warning-bg text-warning'], ['handed', 'تحویل‌شده با رسید', 'bg-success-bg text-success'], ['expired', 'مهلت تمام‌شده', 'bg-danger-bg text-danger']]
 
 /** میز دریافت حضوری: آماده‌سازی، پیامک، ثبت تحویل‌گیرنده و بایگانی رسید امضاشده */
 export function PickupDesk() {
   const d = useDB(); const nav = useNavigate(); const P = d.pickups; const [dr, setDr] = useDateRange()
-  const [hand, setHand] = useState<Pickup | null>(null); const [f, setF] = useState({ code: '', receiver: '', receiverId: '', relation: 'خود مشتری', receipt: '', extra: [] as { title: string; src: string }[] }); const [view, setView] = useState<string | null>(null)
+  const [hand, setHand] = useState<Pickup | null>(null); const [f, setF] = useState({ code: '', noCode: false, receiver: '', receiverId: '', relation: 'خود مشتری', receipt: '', extra: [] as { title: string; src: string }[] }); const [view, setView] = useState<string | null>(null)
+  const pk = hand; const needCode = !!d.delivery.pickup.showCode && !!hand && /^\d{4,6}$/.test(hand.code)
   const name = (id: string) => d.customers.find((c) => c.id === id)?.name ?? id
   const set = (id: string, patch: Partial<Pickup>, action: string) => mutate((x) => { Object.assign(x.pickups.find((p) => p.id === id)!, patch) }, { action, target: id })
-  const ready = (p: Pickup) => { if (shipBlocked(p.orderId)) return; mutate((x) => { const o = x.orders.find((y) => y.id === p.orderId); if (o) { o.status = 'order.pickup_ready'; o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method)) sh.status = 'ship.pickup_ready' }) } }); set(p.id, { status: 'ready', readyAt: new Date().toISOString() }, 'آماده شدن سفارش حضوری'); const c = d.customers.find((x) => x.id === p.customerId); if (c) sendSms(c.mobile, d.delivery.templates.pickupReady.replace('{سفارش}', p.orderId).replace('{شعبه}', p.branch).replace('{زمان}', p.window), 'دریافت حضوری', p.orderId, c.id); toast('سفارش آمادهٔ تحویل شد و پیامک برای مشتری ارسال شد.') }
-  const done = () => { if (!hand) return; if (shipBlocked(hand.orderId)) return; if (!f.receiver.trim()) return toast('نام تحویل‌گیرنده را بنویسید.', { tone: 'err' }); if (!f.receipt) return toast('عکس رسید امضاشده را بگیرید تا بایگانی شود.', { tone: 'err' })
+  const ready = (p: Pickup) => { if (shipBlocked(p.orderId)) return; mutate((x) => { const o = x.orders.find((y) => y.id === p.orderId); if (o) { o.status = 'order.pickup_ready'; o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method)) sh.status = 'ship.pickup_ready' }) } }); set(p.id, { status: 'ready', readyAt: new Date().toISOString() }, 'آماده شدن سفارش حضوری'); const c = d.customers.find((x) => x.id === p.customerId); if (c) sendSms(c.mobile, d.delivery.templates.pickupReady.replace('{سفارش}', p.orderId).replace('{شعبه}', p.branch).replace('{زمان}', p.window).replace(/\s*کد تحویل: \{کد\}[^.]*\.?/, d.delivery.pickup.showCode ? ` کد تحویل: ${p.code}؛ این کد را فقط در شعبه اعلام کنید.` : '').replace('{کد}', p.code), 'دریافت حضوری', p.orderId, c.id); toast('سفارش آمادهٔ تحویل شد و پیامک برای مشتری ارسال شد.') }
+  const done = () => { if (!hand) return; if (shipBlocked(hand.orderId)) return; if (!f.receiver.trim()) return toast('نام تحویل‌گیرنده را بنویسید.', { tone: 'err' }); if (needCode && !f.noCode && toEn(f.code) !== hand.code) return toast(f.code ? 'کد تحویل درست نیست.' : 'کد تحویلی را که مشتری نشان می‌دهد وارد کنید.', { tone: 'err' }); if (needCode && f.noCode && toEn(f.receiverId).length !== 10) return toast('بدون کد، کد ملی ۱۰ رقمی تحویل‌گیرنده را وارد کنید.', { tone: 'err' }); if (!f.receipt) return toast('عکس رسید امضاشده را بگیرید تا بایگانی شود.', { tone: 'err' })
     set(hand.id, { status: 'handed', receiver: f.receiver, receiverId: f.receiverId, relation: f.relation, receipt: f.receipt, handedAt: new Date().toISOString(), by: currentUser()?.name ?? 'شما' }, 'تحویل حضوری با رسید'); mutate((x) => { const o = x.orders.find((y) => y.id === hand.orderId); if (o) { o.status = 'order.delivered'; o.deliveredAt = new Date().toISOString(); o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method)) sh.status = 'ship.delivered' }) } }); setHand(null); toast('تحویل ثبت شد؛ رسید امضاشده بایگانی شد و سفارش «تحویل‌شده» شد.') }
   const viewP = P.find((p) => p.id === view)
   return (
@@ -43,11 +49,12 @@ export function PickupDesk() {
           <p className="mt-1"><QuickText v={name(p.customerId)} /></p>
           <div className="mt-1 flex -space-x-1.5 space-x-reverse">{p.items.map((i) => <ProductImg key={i} pid={i} size={26} rounded="rounded-full" />)}</div>
           <p className="mt-1 text-11 text-t2">زمان مراجعه: {p.window}</p>
+          {(st === 'ready' || st === 'preparing') && d.delivery.pickup.showCode && /^\d{4,6}$/.test(p.code) && <p className="mt-1 text-11 text-t2">کد تحویل: <b className="ltr font-mono tracking-widest text-t1">{fa(p.code)}</b></p>}
           {st === 'handed' && <p className="mt-1 text-11">تحویل به <b>{p.receiver}</b> ({p.relation}) · {rel(p.handedAt!)} · توسط {p.by}</p>}
           {st === 'expired' && p.note && <p className="mt-1 text-11 text-danger">{p.note}</p>}
           <div className="mt-2 flex flex-wrap gap-1">
             {st === 'preparing' && <Button size="sm" variant="primary" icon={<MessageSquareText size={12} />} onClick={() => ready(p)}>آماده شد، پیامک بده</Button>}
-            {st === 'ready' && <><Button size="sm" variant="primary" icon={<CheckCircle2 size={12} />} onClick={() => { setHand(p); setF({ code: '', receiver: name(p.customerId), receiverId: '', relation: 'خود مشتری', receipt: '', extra: [] }) }}>تحویل به مشتری</Button><Button size="sm" variant="ghost" onClick={async () => { const why = await askReason({ kind: 'order', ref: p.orderId, status: 'پایان مهلت دریافت حضوری', title: 'دلیل لغو دریافت حضوری' }); if (why) set(p.id, { status: 'expired', note: why }, 'پایان مهلت دریافت حضوری') }}>پایان مهلت</Button></>}
+            {st === 'ready' && <><Button size="sm" variant="primary" icon={<CheckCircle2 size={12} />} onClick={() => { setHand(p); setF({ code: '', noCode: false, receiver: name(p.customerId), receiverId: '', relation: 'خود مشتری', receipt: '', extra: [] }) }}>تحویل به مشتری</Button><Button size="sm" variant="ghost" onClick={async () => { const why = await askReason({ kind: 'order', ref: p.orderId, status: 'پایان مهلت دریافت حضوری', title: 'دلیل لغو دریافت حضوری' }); if (why) set(p.id, { status: 'expired', note: why }, 'پایان مهلت دریافت حضوری') }}>پایان مهلت</Button></>}
             {st === 'handed' && <Button size="sm" icon={<FileSignature size={12} />} onClick={() => setView(p.id)}>مشاهدهٔ رسید</Button>}
             <Button size="sm" variant="ghost" icon={<Printer size={12} />} onClick={() => nav(`/admin/print?doc=pickup&orders=${p.orderId}`)}>رسید چاپی</Button>
           </div></div>)}{list.length === 0 && <p className="py-4 text-center text-11 text-t3">خالی</p>}</div></div> })}</div>
@@ -58,7 +65,13 @@ export function PickupDesk() {
       <Modal open={!!hand} onClose={() => setHand(null)} title={hand ? `تحویل حضوری سفارش ${hand.orderId}` : ''} footer={<Button variant="primary" icon={<CheckCircle2 size={14} />} onClick={done}>ثبت تحویل و بایگانی رسید</Button>}>
         {hand && <div className="space-y-3">
           
-          <div className="grid gap-2 sm:grid-cols-2"><Field label="نام تحویل‌گیرنده"><Input value={f.receiver} onChange={(e) => setF({ ...f, receiver: e.target.value })} /></Field><Field label="کد ملی تحویل‌گیرنده"><Input className="ltr text-left" value={f.receiverId} onChange={(e) => setF({ ...f, receiverId: e.target.value })} /></Field></div>
+          {needCode && <div className="rounded-xl border border-brand/30 bg-brand-tint/50 p-3">
+          <p className="mb-2 flex flex-wrap items-center gap-2 text-12">کد تحویل این سفارش (فقط برای کارمند شعبه): <b className="ltr rounded-md bg-surface px-2 py-0.5 font-mono text-15 tracking-[0.3em] text-t1">{fa(pk!.code)}</b><span className="text-t2">کد را از مشتری بپرسید و با همین عدد تطبیق دهید.</span></p>
+          <Field label="کدی که مشتری اعلام می‌کند" help="مشتری این کد را در پیامک آماده‌شدن و در پنل خود، صفحهٔ همین سفارش، می‌بیند."><Input className="ltr max-w-40 text-center font-mono text-16 tracking-[0.3em]" inputMode="numeric" maxLength={6} placeholder="••••" disabled={f.noCode} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>
+          {f.code && !f.noCode && <p className={cx('mt-1 text-12', toEn(f.code) === pk!.code ? 'text-success' : 'text-danger')}>{toEn(f.code) === pk!.code ? 'کد درست است.' : toEn(f.code).length >= pk!.code.length ? 'کد با این سفارش نمی‌خواند.' : ''}</p>}
+          <label className="mt-2 flex items-center gap-2 text-12 text-t2"><input type="checkbox" checked={f.noCode} onChange={(e) => setF({ ...f, noCode: e.target.checked, code: '' })} />مشتری کد را ندارد؛ هویت با کارت ملی تطبیق داده شد (کد ملی الزامی می‌شود)</label>
+        </div>}
+        <div className="grid gap-2 sm:grid-cols-2"><Field label="نام تحویل‌گیرنده"><Input value={f.receiver} onChange={(e) => setF({ ...f, receiver: e.target.value })} /></Field><Field label="کد ملی تحویل‌گیرنده"><Input className="ltr text-left" value={f.receiverId} onChange={(e) => setF({ ...f, receiverId: e.target.value })} /></Field></div>
           <Field label="نسبت با مشتری"><Select value={f.relation} onChange={(v) => setF({ ...f, relation: v })} options={['خود مشتری', 'تحویل‌گیرندهٔ معرفی‌شده در سفارش', 'نمایندهٔ شرکت (معرفی‌نامه)', 'سایر (با هماهنگی تلفنی)']} /></Field>
           <div className="rounded-xl border border-dashed border-line p-3"><p className="mb-2 flex items-center gap-1 text-12 font-semibold"><Camera size={13} />عکس رسید امضاشده (اجباری)</p>{f.receipt && <img src={f.receipt} alt="رسید" className="mb-2 max-h-48 rounded-lg" />}<input type="file" accept="image/*" capture="environment" aria-label="عکس رسید" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setF({ ...f, receipt: await fileToImage(file, 1000, 0.8) }) }} className="text-12" /><p className="mt-1 text-11 text-t2">اول «رسید چاپی» را بدهید مشتری امضا کند، بعد از آن عکس بگیرید.</p>{f.extra.length > 0 && <ul className="mt-2 space-y-1 text-12">{f.extra.map((x) => <li key={x.title} className="flex items-center gap-2"><img src={x.src} alt="" className="size-8 rounded object-cover" />{x.title}</li>)}</ul>}<div className="mt-2"><OtherUpload label="مدرک دیگر (مثلاً کارت ملی تحویل‌گیرنده)" accept="image/*" onFile={async (fl, t) => setF({ ...f, extra: [...f.extra, { title: t, src: await fileToImage(fl, 1000, 0.8) }] })} /></div></div>
         </div>}
@@ -115,32 +128,46 @@ function PickupWaiting({ p }: { p: Pickup }) {
   const d = useDB(); const nav = useNavigate(); const c = d.customers.find((x) => x.id === p.customerId)
   const left = Math.round((new Date(p.deadline).getTime() - Date.now()) / 36e5)
   const sms = d.smsLog.find((m) => m.ref === p.orderId && m.kind === 'دریافت حضوری')
-  const ready = p.status === 'ready'
-  return (
+  const ready = p.status === 'ready'; const [hand, setHand] = useState(false); const showCode = !!d.delivery.pickup.showCode && /^\d{4,6}$/.test(p.code)
+  return (<>
     <div className={cx('rounded-xl border p-3', ready ? 'border-warning/40 bg-warning-bg/40' : 'border-info/30 bg-info-bg/40')}>
       <p className="mb-2 flex flex-wrap items-center gap-2 text-13 font-semibold"><Store size={15} />{ready ? 'آماده در شعبه؛ مشتری هنوز مراجعه نکرده' : 'در حال آماده‌سازی برای تحویل در شعبه'}<Badge tone={ready ? 'warning' : 'info'}>{ready ? `${fa(Math.max(0, left))} ساعت تا پایان مهلت` : 'هنوز پیامک آماده‌شدن نرفته'}</Badge></p>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-12 sm:grid-cols-4">
         <div><dt className="text-t2">شعبه</dt><dd className="font-medium">{p.branch}</dd></div>
         <div><dt className="text-t2">زمان مراجعه</dt><dd className="font-medium">{p.window}</dd></div>
         
+        {showCode && <div><dt className="text-t2">کد تحویل مشتری</dt><dd className="ltr text-right font-mono font-bold tracking-widest">{fa(p.code)}</dd></div>}
         <div><dt className="text-t2">پیامک آماده‌شدن</dt><dd className="font-medium">{ready ? (sms ? rel(sms.at) : p.readyAt ? rel(p.readyAt) : 'ارسال شد') : '—'}</dd></div>
       </dl>
       <div className="mt-3 flex flex-wrap gap-2">
-        {ready ? <Button size="sm" variant="primary" icon={<KeyRound size={13} />} onClick={() => nav('/admin/orders?tab=pickup')}>مشتری آمد: تحویل با کد</Button> : <Button size="sm" variant="primary" onClick={() => nav('/admin/orders?tab=pickup')}>آماده شد؟ از میز تحویل پیامک بدهید</Button>}
+        {ready ? <Button size="sm" variant="primary" icon={<KeyRound size={13} />} onClick={() => setHand(true)}>مشتری آمد: تحویل با کد</Button> : <Button size="sm" variant="primary" onClick={() => nav('/admin/orders?tab=pickup')}>آماده شد؟ از میز تحویل پیامک بدهید</Button>}
         {ready && c && <Button size="sm" icon={<MessageSquareText size={13} />} onClick={() => { sendSms(c.mobile, d.delivery.templates.pickupReminder.replace('{سفارش}', p.orderId).replace('{مهلت}', new Date(p.deadline).toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' })).replace('{شعبه}', p.branch), 'یادآوری دریافت حضوری', p.orderId, c.id); toast('پیامک یادآوری برای مشتری ارسال شد.') }}>یادآوری پیامکی</Button>}
       </div>
     </div>
-  )
+      <PickupHandover orderId={p.orderId} customerId={p.customerId} items={p.items} open={hand} onClose={() => setHand(false)} />
+  </>)
 }
 
 /** تحویل حضوری از صفحهٔ سفارش: پیک ندارد؛ مشتری فرم تحویل را امضا می‌کند، عکس یا نسخهٔ کاغذی بایگانی می‌شود و سفارش «تحویل‌شده» می‌شود */
 export function PickupHandover({ orderId, customerId, items, open, onClose }: { orderId: string; customerId: string; items: string[]; open: boolean; onClose: () => void }) {
   const d = useDB(); const cname = d.customers.find((c) => c.id === customerId)?.name ?? ''
-  const blank = { receiver: cname, receiverId: '', relation: 'خود مشتری', receipt: '', paper: false }
+  // کد تحویل: همان کدی که در پیامک آماده‌شدن و پنل مشتری نمایش داده می‌شود
+  const pk = d.pickups.find((y) => y.orderId === orderId); const needCode = !!d.delivery.pickup.showCode && !!pk && /^\d{4,6}$/.test(pk.code)
+  const blank = { receiver: cname, receiverId: '', relation: 'خود مشتری', receipt: '', paper: false, code: '', noCode: false }
   const [f, setF] = useState(blank); const close = () => { setF(blank); onClose() }
+  const order = d.orders.find((o) => o.id === orderId); const formRef = useRef<HTMLDivElement>(null); const [busy, setBusy] = useState<'' | 'print' | 'pdf'>('')
+  const formPages = () => [{ el: formRef.current!.firstElementChild as HTMLElement, paper: 'A5', name: `pickup-${orderId}` }]
+  const pdfForm = async () => { if (!formRef.current) return; setBusy('pdf'); try { saveBlob(await toPdf(formPages()), `فرم-تحویل-${orderId}.pdf`); toast('PDF فرم تحویل دانلود شد.') } catch { toast('ساخت PDF انجام نشد؛ دوباره تلاش کنید.', { tone: 'err' }) } finally { setBusy('') } }
+  const printForm = async () => {
+    if (!formRef.current) return
+    if (!f.receiver.trim()) toast('نام تحویل‌گیرنده خالی است؛ در فرم برای نوشتن با دست خالی می‌ماند.')
+    setBusy('print'); try { if (!(await printPages(formPages()))) { toast('مرورگر پنجرهٔ چاپ را باز نکرد؛ PDF فرم دانلود می‌شود تا چاپش کنید.'); saveBlob(await toPdf(formPages()), `فرم-تحویل-${orderId}.pdf`) } } catch { toast('چاپ انجام نشد؛ «دانلود PDF فرم» را بزنید.', { tone: 'err' }) } finally { setBusy('') }
+  }
   const done = () => {
     if (shipBlocked(orderId)) return
     if (!f.receiver.trim()) return toast('نام تحویل‌گیرنده را بنویسید.', { tone: 'err' })
+    if (needCode && !f.noCode && toEn(f.code) !== pk!.code) return toast(f.code ? 'کد تحویل درست نیست. کد را از پیامک یا پنل مشتری دوباره بخوانید.' : 'کد تحویلی را که مشتری نشان می‌دهد وارد کنید.', { tone: 'err' })
+    if (needCode && f.noCode && toEn(f.receiverId).length !== 10) return toast('بدون کد، کد ملی ۱۰ رقمی تحویل‌گیرنده را از روی کارت ملی وارد کنید.', { tone: 'err' })
     if (!f.receipt && !f.paper) return toast('از فرم امضاشده عکس بگیرید، یا تأیید کنید نسخهٔ کاغذی بایگانی شد.', { tone: 'err' })
     const at = new Date().toISOString(); const by = currentUser()?.name ?? 'شما'
     mutate((x) => {
@@ -150,16 +177,27 @@ export function PickupHandover({ orderId, customerId, items, open, onClose }: { 
       else x.pickups.unshift({ id: `PU-${1300 + x.pickups.length}`, orderId, customerId, branch: 'شعبهٔ تهران', window: '—', code: '—', deadline: at, items, ...patch })
       const o = x.orders.find((y) => y.id === orderId)
       if (o) { o.status = 'order.delivered'; o.deliveredAt = at; o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method) && sh.status !== 'ship.cancelled') sh.status = 'ship.delivered' }) }
-    }, { action: 'تحویل حضوری با امضای فرم', target: orderId, after: `${f.receiver.trim()} · ${f.relation}${f.receipt ? ' · عکس فرم بایگانی شد' : ' · فرم کاغذی بایگانی شد'}` })
+    }, { action: 'تحویل حضوری با امضای فرم', target: orderId, after: `${f.receiver.trim()} · ${f.relation}${needCode ? (f.noCode ? ' · بدون کد، با کارت ملی' : ' · کد تحویل تطبیق داده شد') : ''}${f.receipt ? ' · عکس فرم بایگانی شد' : ' · فرم کاغذی بایگانی شد'}` })
     toast('تحویل حضوری ثبت شد و سفارش «تحویل‌شده» شد.'); close()
   }
   return (
     <Modal open={open} onClose={close} title={`تحویل حضوری سفارش ${orderId}`} footer={<><Button variant="primary" icon={<CheckCircle2 size={14} />} onClick={done}>ثبت تحویل به مشتری</Button><Button variant="ghost" onClick={close}>انصراف</Button></>}>
       <div className="space-y-3">
-        <ol className="grid gap-2 text-12 sm:grid-cols-3">{['فرم تحویل را چاپ کنید.', 'مشتری کالا را می‌بیند و فرم را امضا می‌کند.', 'از فرم عکس بگیرید و تحویل را ثبت کنید.'].map((t, i) => <li key={i} className="flex gap-2 rounded-lg bg-neutral-bg px-3 py-2"><b className="grid size-5 shrink-0 place-items-center rounded-full bg-brand-solid text-11 text-white">{fa(i + 1)}</b>{t}</li>)}</ol>
-        <Button size="sm" icon={<Printer size={13} />} onClick={() => window.open(`#/admin/print?doc=pickup&orders=${orderId}`, '_blank')}>چاپ فرم تحویل برای امضا</Button>
+        <ol className="grid gap-2 text-12 sm:grid-cols-3">{['کد و مشخصات تحویل‌گیرنده را وارد و فرم را چاپ کنید.', 'مشتری کالا را می‌بیند و فرم را امضا می‌کند.', 'از فرم عکس بگیرید و تحویل را ثبت کنید.'].map((t, i) => <li key={i} className="flex gap-2 rounded-lg bg-neutral-bg px-3 py-2"><b className="grid size-5 shrink-0 place-items-center rounded-full bg-brand-solid text-11 text-white">{fa(i + 1)}</b>{t}</li>)}</ol>
+        {needCode && <div className="rounded-xl border border-brand/30 bg-brand-tint/50 p-3">
+          <p className="mb-2 flex flex-wrap items-center gap-2 text-12">کد تحویل این سفارش (فقط برای کارمند شعبه): <b className="ltr rounded-md bg-surface px-2 py-0.5 font-mono text-15 tracking-[0.3em] text-t1">{fa(pk!.code)}</b><span className="text-t2">کد را از مشتری بپرسید و با همین عدد تطبیق دهید؛ آن را برای مشتری نخوانید.</span></p>
+          <Field label="کدی که مشتری اعلام می‌کند" help="مشتری این کد را در پیامک آماده‌شدن و در پنل خود، صفحهٔ همین سفارش، می‌بیند."><Input className="ltr max-w-40 text-center font-mono text-16 tracking-[0.3em]" inputMode="numeric" maxLength={6} placeholder="••••" disabled={f.noCode} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>
+          {f.code && !f.noCode && <p className={cx('mt-1 text-12', toEn(f.code) === pk!.code ? 'text-success' : 'text-danger')}>{toEn(f.code) === pk!.code ? 'کد درست است.' : toEn(f.code).length >= pk!.code.length ? 'کد با این سفارش نمی‌خواند.' : ''}</p>}
+          <label className="mt-2 flex items-center gap-2 text-12 text-t2"><input type="checkbox" checked={f.noCode} onChange={(e) => setF({ ...f, noCode: e.target.checked, code: '' })} />مشتری کد را ندارد؛ هویت با کارت ملی تطبیق داده شد (کد ملی الزامی می‌شود)</label>
+        </div>}
         <div className="grid gap-2 sm:grid-cols-2"><Field label="نام تحویل‌گیرنده"><Input value={f.receiver} onChange={(e) => setF({ ...f, receiver: e.target.value })} /></Field><Field label="کد ملی تحویل‌گیرنده" help="اختیاری؛ برای تحویل به شخص دیگر لازم است"><Input className="ltr text-left" inputMode="numeric" value={f.receiverId} onChange={(e) => setF({ ...f, receiverId: e.target.value })} /></Field></div>
         <Field label="نسبت با مشتری"><Select value={f.relation} onChange={(v) => setF({ ...f, relation: v })} options={['خود مشتری', 'تحویل‌گیرندهٔ معرفی‌شده در سفارش', 'نمایندهٔ شرکت (معرفی‌نامه)', 'سایر (با هماهنگی تلفنی)']} /></Field>
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-neutral-bg p-3">
+          <span className="flex-1 text-12 text-t2">فرم تحویل با همین اطلاعات (تحویل‌گیرنده، کد ملی، نسبت و فهرست کالا) پر و در اندازهٔ A5 چاپ می‌شود.</span>
+          <Button size="sm" variant="primary" icon={<Printer size={13} />} disabled={!!busy} onClick={printForm}>{busy === 'print' ? 'آماده‌سازی…' : 'چاپ فرم تحویل برای امضا'}</Button>
+          <Button size="sm" variant="ghost" disabled={!!busy} onClick={pdfForm}>{busy === 'pdf' ? 'ساخت PDF…' : 'دانلود PDF فرم'}</Button>
+        </div>
+        {order && <div aria-hidden className="pointer-events-none fixed top-0 -left-[3000px]"><div ref={formRef}><PickupHandoverForm o={order} opts={{ font: 1, margin: 8, footer: '', seal: false, hide: [] }} f={{ receiver: f.receiver.trim(), receiverId: toEn(f.receiverId), relation: f.relation, verify: needCode ? (f.noCode ? 'با کارت ملی' : toEn(f.code) === pk!.code ? 'با کد تحویل' : '') : 'کارت ملی', branch: pk?.branch ?? 'شعبهٔ تهران', by: currentUser()?.name ?? '' }} /></div></div>}
         <div className="rounded-xl border border-dashed border-line p-3">
           <p className="mb-2 flex items-center gap-1 text-12 font-semibold"><Camera size={13} />عکس فرم امضاشده</p>
           {f.receipt && <img src={f.receipt} alt="فرم امضاشده" className="mb-2 max-h-48 rounded-lg" />}

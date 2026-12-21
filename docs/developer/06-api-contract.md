@@ -422,7 +422,7 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تحویل حضوری با امضای فرم | [153](../../src/admin/orders/PickupDesk.tsx#L153) |
+| تحویل حضوری با امضای فرم | [180](../../src/admin/orders/PickupDesk.tsx#L180) |
 ### `src/admin/orders/Progress.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

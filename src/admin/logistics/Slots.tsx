@@ -88,6 +88,7 @@ export function PickupRules() {
           {P.mode === 'window' && <><Field label="از ساعت"><Input type="number" value={P.windowFrom} onChange={(e) => set((x) => { x.pickup.windowFrom = +e.target.value })} /></Field><Field label="تا ساعت"><Input type="number" value={P.windowTo} onChange={(e) => set((x) => { x.pickup.windowTo = +e.target.value })} /></Field></>}
         </div>
         <Field label="اگر بخشی از کالاها در شعبه نبود"><Select value={P.partialStock} onChange={(v) => set((x) => { x.pickup.partialStock = v as Delivery['pickup']['partialStock'] }, 'تغییر قانون موجودی ناقص شعبه')} options={[['ask', 'از مشتری بپرس (طبق فیگما)'], ['ship_rest', 'موجودها در شعبه، بقیه ارسال شود'], ['wait_all', 'صبر تا همه در شعبه برسد']]} /></Field>
+        <div className="mt-3"><Toggle on={P.showCode} onChange={(v) => set((x) => { x.pickup.showCode = v }, v ? 'فعال کردن کد تحویل حضوری' : 'غیرفعال کردن کد تحویل حضوری')} text="کد تحویل به مشتری داده شود (پیامک آماده‌شدن و پنل مشتری) و هنگام تحویل بررسی شود" /></div>
         
       </Card>
       <Card title={<span className="flex items-center gap-2"><MessageSquareText size={15} />متن پیامک‌ها</span>}>

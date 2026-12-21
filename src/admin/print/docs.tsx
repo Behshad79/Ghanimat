@@ -287,6 +287,38 @@ export function PickupReceipt({ o, opts }: { o: Order; opts: DocOpts }) {
   )
 }
 
+/** فرم تحویل حضوری برای امضا (A5): با اطلاعاتی که کارمند در پنجرهٔ تحویل وارد کرده پر می‌شود؛ خانهٔ خالی برای پر کردن با دست می‌ماند */
+export type PickupFormFields = { receiver?: string; receiverId?: string; relation?: string; verify?: string; branch?: string; by?: string }
+export function PickupHandoverForm({ o, f, opts }: { o: Order; f: PickupFormFields; opts: DocOpts }) {
+  const { d, c } = useParties(o)
+  const rows = o.shipments.filter((s) => /حضوری/.test(s.method) && s.status !== 'ship.cancelled').flatMap((s) => s.items).filter((x) => !x.cancelled)
+  const list = rows.length ? rows : o.shipments.flatMap((s) => s.items).filter((x) => !x.cancelled)
+  const Line = ({ k, v }: { k: string; v?: string }) => <div className="flex items-end gap-[2mm] py-[1.2mm]"><span className="w-[30mm] shrink-0 text-[8.5pt] text-[#3a3d55]">{k}</span><span className="flex-1 border-b border-dotted border-black font-bold" style={{ minHeight: '6mm' }}>{v}</span></div>
+  return (
+    <Sheet w="148mm" h="210mm" o={{ ...opts, margin: Math.min(opts.margin, 8) }}>
+      <div className="flex items-start justify-between border-b-2 border-black pb-[2mm]">
+        <Logo h={26} />
+        <div className="text-left"><p className="text-[12pt] font-black">فرم تحویل حضوری کالا</p><p className="text-[8pt]">سفارش <b className="ltr font-mono">{o.id}</b> · {jd(new Date().toISOString())}</p></div>
+      </div>
+      <div className="mt-[2mm] grid grid-cols-2 gap-x-[5mm]">
+        <Line k="مشتری (خریدار)" v={c?.name} /><Line k="شعبه" v={f.branch} />
+        <Line k="تحویل‌گیرنده" v={f.receiver} /><Line k="نسبت با مشتری" v={f.relation} />
+        <Line k="کد ملی تحویل‌گیرنده" v={f.receiverId ? fa(f.receiverId) : ''} /><Line k="احراز هویت" v={f.verify} />
+      </div>
+      <table className="mt-[3mm] w-full border-collapse text-[8.5pt]"><tbody>
+        <tr className="bg-[#f1f2f7]">{['ردیف', 'کالا', 'تعداد', 'سالم و کامل'].map((h) => <th key={h} className="border border-black p-[1.2mm] font-bold">{h}</th>)}</tr>
+        {list.map((it, i) => <tr key={i}><td className="border border-black p-[1.2mm] text-center">{fa(i + 1)}</td><td className="border border-black p-[1.2mm]">{d.products.find((p) => p.id === it.productId)?.title ?? it.productId}</td><td className="border border-black p-[1.2mm] text-center">{fa(it.qty)}</td><td className="border border-black p-[1.2mm] text-center"><span className="inline-block size-[3.6mm] border border-black" /></td></tr>)}
+      </tbody></table>
+      <p className="mt-[3mm] text-[8.5pt] leading-6">اینجانب کالاهای بالا را در شعبهٔ غنیمت دیدم و سالم، کامل و مطابق سفارش تحویل گرفتم. برگهٔ گارانتی و فاکتور همراه کالاست. حق انصراف از خرید طبق قوانین فروشگاه تا ۷ روز کاری محفوظ است.</p>
+      <div className="mt-[6mm] grid grid-cols-2 gap-[6mm] text-[8.5pt]">
+        <div className="rounded border border-black p-[2mm]"><p className="font-bold">امضا و تاریخ تحویل‌گیرنده</p><div style={{ height: '18mm' }} /></div>
+        <div className="rounded border border-black p-[2mm]"><p className="font-bold">نام و امضای کارمند تحویل‌دهنده</p><p className="mt-[1mm]">{f.by}</p><div style={{ height: '13mm' }} /></div>
+      </div>
+      <div className="mt-[4mm] flex items-end justify-between border-t border-dashed border-black pt-[2mm] text-[7.5pt]"><span>پشتیبانی غنیمت: ۰۲۱-۸۲۸۰۶۰۷۴</span><Barcode value={o.id} height={22} module={1.1} className="h-[8mm] w-[45mm]" /></div>
+    </Sheet>
+  )
+}
+
 /** ۱۰) رسید تحویل مرسوله به پیک — پیک با امضا تأیید می‌کند بستهٔ پلمب‌شده را تحویل گرفته است؛ مشخصات پیک چاپی یا خالی برای پر کردن با دست */
 export type HandoverFields = { name?: string; nid?: string; phone?: string; company?: string; vehicle?: string; plate?: string; parcels?: number; weight?: number; note?: string }
 export const handoverNo = (shipId: string) => `HO-${shipId.replace(/\D/g, '')}`

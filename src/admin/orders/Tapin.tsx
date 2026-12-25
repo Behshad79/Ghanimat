@@ -1,4 +1,5 @@
 // ثبت مرسولهٔ پستی در تاپین: برآورد هزینه از روی وزن و شهر، ثبت سفارش (order/post/register) و دریافت بارکد ۲۴ رقمی همان لحظه، چاپ برچسب پستی
+import { smsText } from '@/shared/lib/sms'
 import { useRef, useState } from 'react'
 import { Printer, Send } from 'lucide-react'
 import { Badge, Button, Field, Input, Segmented, Toggle } from '@/shared/ui/base'
@@ -41,7 +42,7 @@ function TapinModal({ o, s, onClose }: { o: Order; s: Shipment; onClose: () => v
       const t = x.delivery.tapin; if (!f.cod && t.payType === 1) t.balance -= price
       t.log.unshift({ at: new Date().toISOString(), orderId: o.id, shipId: s.id, barcode, price, ok: true, msg: 'order/post/register: ثبت شد، آمادهٔ ارسال', by }) },
     { action: 'ثبت مرسوله در تاپین', target: s.id, after: `${barcode} · ${price}` })
-    if (c) sendSms(c.mobile, `غنیمت: مرسولهٔ ${s.id} با پست ${f.priority ? 'پیشتاز' : 'سفارشی'} ثبت شد. کد رهگیری: ${barcode} · tracking.post.ir`, 'وضعیت سفارش', o.id, c.id)
+    if (c) sendSms(c.mobile, smsText('post-tracking', { رهگیری: barcode }), 'وضعیت سفارش', o.id, c.id)
     toast(`بارکد پستی ${barcode} صادر شد${f.handed ? '؛ سفارش «ارسال‌شده» شد' : ''} و کد رهگیری برای مشتری پیامک شد.`) }
   return <Modal open onClose={onClose} title={`تاپین · مرسولهٔ ${s.id}`} footer={done ? <><Button variant="primary" icon={<Printer size={14} />} onClick={() => printSolo(ref.current)}>چاپ برچسب پستی</Button><Button variant="ghost" onClick={onClose}>بستن</Button></> : <><Button variant="primary" icon={<Send size={14} />} disabled={busy} onClick={() => void register()}>{busy ? 'در حال ثبت…' : `ثبت و دریافت بارکد (${toman(price)})`}</Button><Button variant="ghost" onClick={onClose}>انصراف</Button></>}>
     {!done ? <div className="space-y-3 text-12">

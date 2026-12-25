@@ -18,6 +18,8 @@ export type EField = {
   options?: (string | [string, string])[]; required?: boolean; ltr?: boolean; help?: string; table?: boolean; def?: any
   render?: (r: Rec) => ReactNode
   form?: false
+  /** راهنمای زنده زیر فیلد، بر پایهٔ مقدار همین لحظه */
+  hint?: (v: any, r: Rec) => ReactNode
 }
 const showVal = (f: EField, v: any): ReactNode => {
   if (f.render) return null
@@ -41,11 +43,11 @@ export function softDelete(kind: string, ek: string, items: Rec[], label: (r: Re
 }
 
 /** مدیریت کامل یک موجودیت: افزودن، ویرایش، کپی، بایگانی، حذف نرم و گروهی. */
-export function EntityManager({ ek, kind, fields, titleKey = 'name', blockDelete, extraActions, toolbar, emptyDesc, onOpen }: {
+export function EntityManager({ ek, kind, fields, titleKey = 'name', blockDelete, extraActions, toolbar, emptyDesc, onOpen, filter }: {
   ek: string; kind: string; fields: EField[]; titleKey?: string; blockDelete?: (r: Rec) => string | null
-  extraActions?: (r: Rec) => MenuItem[]; toolbar?: ReactNode; emptyDesc?: string; onOpen?: (r: Rec) => void
+  extraActions?: (r: Rec) => MenuItem[]; toolbar?: ReactNode; emptyDesc?: string; onOpen?: (r: Rec) => void; filter?: (r: Rec) => boolean
 }) {
-  const d = useDB(); const rows = d.entities[ek] ?? []
+  const d = useDB(); const all = d.entities[ek] ?? []; const rows = filter ? all.filter(filter) : all
   const [edit, setEdit] = useState<Rec | null>(null); const [isNew, setIsNew] = useState(false); const [err, setErr] = useState<Record<string, string>>({})
   const activeKey = fields.find((f) => f.type === 'toggle' && (f.k === 'active'))?.k
   const label = (r: Rec) => String(r[titleKey] ?? r.id)
@@ -90,6 +92,7 @@ export function EntityManager({ ek, kind, fields, titleKey = 'name', blockDelete
         {edit && <div className="space-y-4">
           {fields.filter((f) => f.form !== false).map((f) => (
             <Field key={f.k} label={f.label + (f.required ? ' *' : '')} help={f.help} error={err[f.k]}>
+              {f.hint && <div className="mb-1.5">{f.hint(edit[f.k], edit)}</div>}
               {f.type === 'files' ? <FilesField value={(edit[f.k] as Att[] | undefined) ?? []} onChange={(v) => setEdit({ ...edit, [f.k]: v })} />
                 : f.type === 'textarea' ? <Textarea rows={4} value={edit[f.k] ?? ''} onChange={(e) => setEdit({ ...edit, [f.k]: e.target.value })} />
                 : f.type === 'select' ? <Select value={String(edit[f.k] ?? '')} onChange={(v) => setEdit({ ...edit, [f.k]: v })} options={f.options ?? []} />

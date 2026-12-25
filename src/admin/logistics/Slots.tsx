@@ -1,3 +1,5 @@
+import { pickupReadySms, smsDay, smsText } from '@/shared/lib/sms'
+import { SmsLen } from '@/shared/ui/smsLen'
 import { useMemo, useState } from 'react'
 import { CalendarClock, MessageSquareText, Plus, Store, Trash2 } from 'lucide-react'
 import { Badge, Button, Card, cx, Field, Input, Segmented, Select, Textarea, Toggle } from '@/shared/ui/base'
@@ -76,7 +78,12 @@ export function PickupRules() {
   const d = useDB(); const P = d.delivery.pickup; const T = d.delivery.templates
   const set = (fn: (x: Delivery) => void, action?: string) => mutate((x) => fn(x.delivery), action ? { action, target: 'دریافت حضوری' } : undefined)
   const [test, setTest] = useState('')
-  const preview = (tpl: string) => tpl.replace('{سفارش}', 'GH-10480').replace('{شعبه}', 'شعبهٔ تهران').replace('{زمان}', P.mode === 'window' ? `فردا ساعت ${fa(P.windowFrom)} تا ${fa(P.windowTo)}` : 'پس از همین پیامک').replace('{کد}', '۴۸۲۱').replace('{مهلت}', `${fa(P.holdDays)} روز`).replace('{مقصد}', 'کیف پول').replace('{تلفن}', '۰۲۱-۸۲۸۰۶۰۷۴').replace('{روش}', 'تحویل سریع')
+  const tpl = (id: string) => String((d.entities.templates ?? []).find((t) => t.id === `sms-${id}`)?.text ?? '')
+  const setTpl = (id: string, v: string) => mutate((x) => { const t = (x.entities.templates ?? []).find((y) => y.id === `sms-${id}`); if (t) { t.text = v; t.approved = false } })
+  const callFirst = T.callFirst.replace('{سفارش}', 'GH-10480').replace('{تلفن}', '۰۲۱-۸۲۸۰۶۰۷۴')
+  const deadline = new Date(Date.now() + P.holdDays * 864e5).toISOString()
+  const ready = pickupReadySms({ branch: 'شعبهٔ تهران', code: '4821', deadline, window: `فردا ساعت ${fa(P.windowFrom)} تا ${fa(P.windowTo)}` })
+  const sample: Record<string, string> = { 'pickup-ready': ready, 'pickup-reminder': smsText('pickup-reminder', { سفارش: 'GH-10480', مهلت: smsDay(deadline) }), 'pickup-expired': smsText('pickup-expired', { مقصد: 'کیف پول' }), 'slot-set': smsText('slot-set', { سفارش: 'GH-10480', روز: 'فردا', بازه: '۱۵ تا ۱۸' }) }
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card title={<span className="flex items-center gap-2"><Store size={15} />قانون دریافت حضوری</span>}>
@@ -92,8 +99,10 @@ export function PickupRules() {
         
       </Card>
       <Card title={<span className="flex items-center gap-2"><MessageSquareText size={15} />متن پیامک‌ها</span>}>
-        {([['pickupReady', 'آماده‌شدن سفارش در شعبه'], ['pickupReminder', 'یادآوری مهلت'], ['pickupExpired', 'پایان مهلت و لغو'], ['callFirst', 'درخواست تماس پیش از مراجعه'], ['slotConfirmed', 'تأیید زمان ارسال']] as const).map(([k, l]) => <div key={k} className="mb-3"><Field label={l}><Textarea rows={2} value={T[k]} onChange={(e) => set((x) => { x.templates[k] = e.target.value })} /></Field><p className="mt-1 rounded-lg bg-neutral-bg px-2 py-1 text-11 text-t2">پیش‌نمایش: {preview(T[k])}</p></div>)}
-        <div className="flex gap-2"><Input className="ltr text-left" placeholder="0912…" value={test} onChange={(e) => setTest(e.target.value)} /><Button disabled={!/^09\d{9}$/.test(test)} onClick={() => { sendSms(test, preview(T.pickupReady), 'آزمایش دریافت حضوری'); toast('پیامک آزمایشی ارسال شد.') }}>ارسال آزمایشی</Button></div>
+        {([['pickup-ready', 'آماده‌شدن سفارش در شعبه'], ['pickup-reminder', 'یادآوری مهلت'], ['pickup-expired', 'پایان مهلت و لغو'], ['slot-set', 'تأیید زمان ارسال']] as const).map(([k, l]) => <div key={k} className="mb-3"><Field label={l}><Textarea rows={3} value={tpl(k)} onChange={(e) => setTpl(k, e.target.value)} /></Field><SmsLen text={tpl(k)} /><p className="mt-1 whitespace-pre-line rounded-lg bg-neutral-bg px-2 py-1 text-11 text-t2">{sample[k]}</p></div>)}
+        <div className="mb-3"><Field label="درخواست تماس پیش از مراجعه"><Textarea rows={2} value={T.callFirst} onChange={(e) => set((x) => { x.templates.callFirst = e.target.value })} /></Field><p className="mt-1 rounded-lg bg-neutral-bg px-2 py-1 text-11 text-t2">{callFirst}</p></div>
+        <p className="mb-3 text-11 text-t2">این متن‌ها همان «قالب پیام‌ها» در مارکتینگ هستند؛ ویرایش در هرکدام، دیگری را هم عوض می‌کند.</p>
+        <div className="flex gap-2"><Input className="ltr text-left" placeholder="0912…" value={test} onChange={(e) => setTest(e.target.value)} /><Button disabled={!/^09\d{9}$/.test(test)} onClick={() => { sendSms(test, ready, 'آزمایش دریافت حضوری'); toast('پیامک آزمایشی ارسال شد.') }}>ارسال آزمایشی</Button></div>
       </Card>
     </div>
   )
@@ -105,7 +114,7 @@ export function SmsLog() {
   const rows = d.smsLog.filter((m) => kind === 'all' || m.kind === kind)
   return <DataTable name="گزارش پیامک‌ها" rows={rows} rowKey={(m) => m.id} empty={{ title: 'پیامکی ارسال نشده است.' }} search={(m) => `${m.to} ${m.text} ${m.ref}`}
     filters={<Select className="w-44" value={kind} onChange={setKind} options={[['all', 'همهٔ انواع'], ...kinds.map((k) => [k, k] as [string, string])]} />}
-    cols={[{ key: 'k', title: 'نوع', render: (m) => <Badge dot={false}>{m.kind}</Badge> }, { key: 'to', title: 'گیرنده', render: (m) => <span className="ltr">{m.to}</span> }, { key: 'ref', title: 'مرجع', render: (m) => m.ref || '—' }, { key: 't', title: 'متن', wrap: true, render: (m) => <span className="text-12">{m.text}</span> }, { key: 's', title: 'وضعیت', render: (m) => <Badge tone={m.status === 'تحویل شد' ? 'success' : 'danger'}>{m.status}</Badge> }, { key: 'at', title: 'زمان', render: (m) => <span className="text-12 text-t2">{rel(m.at)}</span>, sort: (m) => m.at }]}
+    cols={[{ key: 'k', title: 'نوع', render: (m) => <Badge dot={false}>{m.kind}</Badge> }, { key: 'to', title: 'گیرنده', render: (m) => <span className="ltr">{m.to}</span> }, { key: 'ref', title: 'مرجع', render: (m) => m.ref || '—' }, { key: 't', title: 'متن', wrap: true, render: (m) => <span className="whitespace-pre-line text-12">{m.text}</span> }, { key: 's', title: 'وضعیت', render: (m) => <Badge tone={m.status === 'تحویل شد' ? 'success' : 'danger'}>{m.status}</Badge> }, { key: 'at', title: 'زمان', render: (m) => <span className="text-12 text-t2">{rel(m.at)}</span>, sort: (m) => m.at }]}
     actions={(m) => [{ label: 'ارسال دوباره', onClick: () => { sendSms(m.to, m.text, m.kind, m.ref, m.customerId); toast('دوباره ارسال شد.') } }]} />
 }
 

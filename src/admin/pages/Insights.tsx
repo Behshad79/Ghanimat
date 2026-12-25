@@ -1,3 +1,5 @@
+import { SMS_FLEX, SMS_GROUPS, SMS_VAR_MAX } from '@/shared/data/smsTemplates'
+import { SmsLen } from '@/shared/ui/smsLen'
 import { Audience } from '../analytics/Audience'
 import { Diagnosis } from '../analytics/Diagnosis'
 import { Traffic } from '../analytics/Traffic'
@@ -15,7 +17,7 @@ import { csv, download, toman } from '@/shared/lib/fa'
 import { KPI, Page } from '@/shared/ui/page'
 import { Bars, Funnel, Heat, LineChart, NoData } from '@/shared/ui/charts'
 import { askCopilot, Hint, toast } from '@/shared/ui/overlay'
-import { getDB, mutate } from '@/shared/lib/store'
+import { getDB, mutate, useDB } from '@/shared/lib/store'
 import { compactToman, fa, pct } from '@/shared/lib/fa'
 import { useLookup, useTab } from './_shared'
 import { refreshAll } from '@/shared/lib/fx'
@@ -83,7 +85,7 @@ export function Marketing() {
         <KpiRow kpis={[{ label: 'درآمد منتسب', value: compactToman(2140000000), delta: 11 }, { label: 'ROAS', value: fa(6.4), delta: 0.8, hint: 'roas' }, { label: 'CAC', value: compactToman(1280000), delta: -5.2, goodDown: true, hint: 'cac' }, { label: 'اعتبار پیامک', value: compactToman(sms.credit ?? 0), note: `حدود ${fa(Math.round((sms.credit ?? 0) / (sms.burn ?? 1)))} روز دیگر`, to: '/admin/infra' }]} />
         {tab === 'campaigns' && <EntityManager ek="campaigns" kind="کمپین" fields={[{ k: 'name', label: 'نام', required: true }, { k: 'audience', label: 'مخاطب', type: 'select', options: (d.entities.segments ?? []).map((x) => x.name) }, { k: 'channel', label: 'کانال', type: 'select', options: ['پیامک', 'پیامک + بله', 'بله', 'ایمیل', 'پوش'] }, { k: 'code', label: 'کد تخفیف', ltr: true }, { k: 'send', label: 'زمان ارسال', type: 'date' }, { k: 'status', label: 'وضعیت', type: 'select', options: ['پیش‌نویس', 'زمان‌بندی‌شده', 'فعال', 'پایان‌یافته'] }, { k: 'reach', label: 'مخاطب', type: 'number' }]} />}
         {tab === 'automations' && <EntityManager ek="automations" kind="اتوماسیون" fields={[{ k: 'name', label: 'نام', required: true }, { k: 'trigger', label: 'محرک', required: true }, { k: 'steps', label: 'گام‌ها', type: 'number' }, { k: 'conv', label: 'نرخ تبدیل (٪)', type: 'number' }, { k: 'active', label: 'فعال', type: 'toggle' }]} />}
-        {tab === 'templates' && <EntityManager ek="templates" kind="قالب پیام" fields={[{ k: 'name', label: 'نام', required: true }, { k: 'channel', label: 'کانال', type: 'select', options: ['پیامک', 'بله', 'ایمیل', 'پوش'] }, { k: 'text', label: 'متن', type: 'textarea', required: true, help: 'متغیرها: {نام}، {شماره_سفارش}، {لینک}، {کد_رهگیری}' }, { k: 'approved', label: 'تأیید الگو در پنل پیامک', type: 'toggle' }]} />}
+        {tab === 'templates' && <MessageTemplates />}
         {tab === 'codes' && <EntityManager ek="giftCards" kind="کارت هدیه" titleKey="id" fields={[{ k: 'id', label: 'کد', required: true, ltr: true }, { k: 'holder', label: 'دارنده' }, { k: 'amount', label: 'مبلغ', type: 'money' }, { k: 'balance', label: 'مانده', type: 'money' }, { k: 'expires', label: 'انقضا', type: 'date' }, { k: 'active', label: 'فعال', type: 'toggle' }]} />}
       </div>
       <Modal open={wiz} onClose={() => setWiz(false)} wide title={`ساخت کمپین · گام ${fa(step + 1)} از ۴`} footer={<><Button variant="ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>قبلی</Button>{step < 3 ? <Button variant="primary" onClick={() => { if (step === 0 && !cp.name.trim()) return toast('نام کمپین را بنویسید.', { tone: 'err' }); setStep(step + 1) }}>بعدی</Button> : <Button variant="primary" onClick={() => { mutate((x) => { x.entities.campaigns.unshift({ id: `cp-${Date.now().toString(36)}`, name: cp.name, audience: cp.audience, channel: cp.channel, code: (cp.text.match(/[A-Z]{3,}\d*/) ?? [''])[0], send: cp.send, status: 'زمان‌بندی‌شده', reach }) }, { action: 'ساخت کمپین', target: cp.name }); setWiz(false); toast(`کمپین «${cp.name}» برای ${fa(reach)} نفر زمان‌بندی شد.`) }}>زمان‌بندی کمپین برای {fa(reach)} نفر</Button>}</>}>
@@ -162,3 +164,22 @@ export function Branches() {
 export const Sellers = () => (
   <Page title="فروشندگان" module="sellers" badge={<Badge dot={false}>به‌زودی</Badge>}><Card><div className="px-6 py-16 text-center text-14 text-t2">مدیریت فروشندگان و درخواست‌های «فروشنده شوید» به‌زودی اینجا اضافه می‌شود.</div></Card></Page>
 )
+
+/** قالب پیام‌ها: متن‌های همین‌جا در ارسال‌های خودکار و دستی پنل استفاده می‌شوند */
+function MessageTemplates() {
+  const d = useDB(); const [group, setGroup] = useState('all'); const list = d.entities.templates ?? []
+  const groups = [...new Set(list.map((t) => String(t.group || 'بدون دسته')))]
+  return <EntityManager ek="templates" kind="قالب پیام" filter={(r) => group === 'all' || String(r.group || 'بدون دسته') === group}
+    toolbar={<Select className="w-52" value={group} onChange={setGroup} options={[['all', `همهٔ دسته‌ها (${fa(list.length)})`], ...groups.map((g) => [g, `${g} (${fa(list.filter((t) => String(t.group || 'بدون دسته') === g).length)})`] as [string, string])]} />}
+    fields={[
+      { k: 'name', label: 'موقعیت', required: true },
+      { k: 'group', label: 'دسته', type: 'select', options: [...SMS_GROUPS], def: SMS_GROUPS[0], table: false },
+      { k: 'when', label: 'زمان ارسال', table: false },
+      { k: 'kind', label: 'نوع', type: 'select', options: ['خدماتی', 'کد', 'فروش'], def: 'خدماتی' },
+      { k: 'channel', label: 'کانال', type: 'select', options: ['پیامک', 'بله', 'ایمیل', 'پوش'], def: 'پیامک' },
+      { k: 'text', label: 'متن', type: 'textarea', required: true, help: `متغیرها داخل آکولاد نوشته می‌شوند: ${Object.keys(SMS_VAR_MAX).concat(SMS_FLEX).map((v) => `{${v}}`).join('، ')}. در پیام‌های کددار، کد در خط اول بماند و خط «@ghanimat.com» آخرین خط باشد.`,
+        render: (r) => <span className="block min-w-64 text-12 leading-6">{String(r.text).split('\n').map((l, i) => <span key={i} dir="auto" className="block min-h-3 text-right">{l}</span>)}</span>, hint: (v, r) => r.channel === 'پیامک' ? <SmsLen text={String(v ?? '')} /> : null },
+      { k: 'len', label: 'طول', form: false, render: (r) => r.channel === 'پیامک' ? <SmsLen text={String(r.text)} /> : '—' },
+      { k: 'approved', label: 'تأیید الگو در پنل پیامک', type: 'toggle', def: false, render: (r) => <Badge tone={r.approved ? 'success' : 'warning'} dot={false}>{r.approved ? 'تأییدشده' : 'در انتظار تأیید'}</Badge> },
+    ]} />
+}

@@ -136,6 +136,7 @@
 | `RemoteUpload` | `src/shared/ui/remoteUpload.tsx` |
 | `RemoteFor` | `src/shared/ui/remoteUpload.tsx` |
 | `ReviewWidget` | `src/shared/ui/review.tsx` |
+| `SmsLen` | `src/shared/ui/smsLen.tsx` |
 | `DataTable` | `src/shared/ui/table.tsx` |
 | `PresetBar` | `src/shared/ui/table.tsx` |
 | `OtherUpload` | `src/shared/ui/upload.tsx` |

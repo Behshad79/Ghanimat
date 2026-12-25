@@ -87,14 +87,41 @@
   "pdp": [
    "object"
   ],
+  "currency": [
+   "string"
+  ],
+  "costFx": [
+   "number"
+  ],
+  "rate": [
+   "number"
+  ],
+  "extraCost": [
+   "number"
+  ],
   "compareAt": [
    "number"
   ],
   "qty": [
    "object"
   ],
+  "kind": [
+   "string"
+  ],
   "price": [
    "number"
+  ],
+  "images": [
+   "array"
+  ],
+  "attrs": [
+   "array"
+  ],
+  "variations": [
+   "array"
+  ],
+  "defaultVar": [
+   "string"
   ],
   "cost": [
    "number"
@@ -110,6 +137,18 @@
   ],
   "ean": [
    "string"
+  ],
+  "owner": [
+   "string"
+  ],
+  "needsExpiry": [
+   "boolean"
+  ],
+  "irc": [
+   "string"
+  ],
+  "featured": [
+   "boolean"
   ]
  },
  "units": {
@@ -234,13 +273,7 @@
   "customerId": [
    "string"
   ],
-  "buyer": [
-   "string"
-  ],
   "createdAt": [
-   "date-time"
-  ],
-  "deliveredAt": [
    "date-time"
   ],
   "status": [
@@ -280,14 +313,35 @@
   "shipments": [
    "array"
   ],
+  "buyer": [
+   "string"
+  ],
+  "deliveredAt": [
+   "date-time"
+  ],
   "customerNote": [
    "string"
   ],
   "notes": [
    "array"
   ],
+  "refunded": [
+   "number"
+  ],
+  "refundPending": [
+   "number"
+  ],
+  "gift": [
+   "object"
+  ],
+  "decision": [
+   "object"
+  ],
   "legalId": [
    "string"
+  ],
+  "cancelInfo": [
+   "object"
   ]
  },
  "tickets": {
@@ -353,11 +407,20 @@
   "unitId": [
    "string"
   ],
+  "productId": [
+   "string"
+  ],
+  "items": [
+   "array"
+  ],
   "reason": [
    "string"
   ],
   "note": [
    "string"
+  ],
+  "photos": [
+   "array"
   ],
   "status": [
    "string"
@@ -368,29 +431,50 @@
   "dest": [
    "string"
   ],
+  "refundTo": [
+   "object"
+  ],
+  "method": [
+   "string"
+  ],
+  "shipCostBy": [
+   "string"
+  ],
   "createdAt": [
    "date-time"
   ],
   "deadline": [
    "date-time"
   ],
-  "method": [
-   "string"
+  "events": [
+   "array"
   ],
   "tracking": [
    "string"
   ],
+  "declaredAt": [
+   "date-time"
+  ],
+  "origShipFee": [
+   "number"
+  ],
   "receipt": [
    "object"
   ],
-  "events": [
-   "array"
-  ],
-  "photos": [
-   "array"
-  ],
-  "courierName": [
+  "branch": [
    "string"
+  ],
+  "returnShipCost": [
+   "number"
+  ],
+  "qcNote": [
+   "string"
+  ],
+  "refund": [
+   "object"
+  ],
+  "cancelledAt": [
+   "date-time"
   ]
  },
  "warranties": {
@@ -406,6 +490,12 @@
   "unitId": [
    "string"
   ],
+  "productId": [
+   "string"
+  ],
+  "orderId": [
+   "string"
+  ],
   "type": [
    "string"
   ],
@@ -415,35 +505,106 @@
   "status": [
    "string"
   ],
+  "reasonKind": [
+   "string"
+  ],
   "issue": [
+   "string"
+  ],
+  "photos": [
+   "array"
+  ],
+  "contact": [
    "string"
   ],
   "owner": [
    "string"
   ],
+  "createdAt": [
+   "date-time"
+  ],
   "deadline": [
+   "date-time"
+  ],
+  "events": [
+   "array"
+  ],
+  "shipDeadline": [
    "date-time"
   ],
   "method": [
    "string"
   ],
-  "diagnosis": [
+  "tracking": [
    "string"
   ],
-  "resolution": [
+  "declaredAt": [
+   "date-time"
+  ],
+  "defect": [
+   "string"
+  ],
+  "service": [
    "string"
   ],
   "receipt": [
    "object"
   ],
-  "events": [
-   "array"
-  ],
-  "orderId": [
+  "repairNote": [
    "string"
   ],
   "back": [
    "object"
+  ],
+  "rejectReason": [
+   "string"
+  ]
+ },
+ "wcards": {
+  "code": [
+   "string"
+  ],
+  "unitId": [
+   "string"
+  ],
+  "lineKey": [
+   "string"
+  ],
+  "productId": [
+   "string"
+  ],
+  "customerId": [
+   "string"
+  ],
+  "orderId": [
+   "string"
+  ],
+  "type": [
+   "string"
+  ],
+  "provider": [
+   "string"
+  ],
+  "months": [
+   "number"
+  ],
+  "start": [
+   "date-time"
+  ],
+  "status": [
+   "string"
+  ],
+  "notes": [
+   "array"
+  ],
+  "source": [
+   "string"
+  ],
+  "createdAt": [
+   "date-time"
+  ],
+  "createdBy": [
+   "string"
   ]
  },
  "txns": {
@@ -631,12 +792,17 @@
  },
  "roleDefs": {
   "super": "object",
+  "cofounder": "object",
+  "assistant": "object",
   "ops": "object",
   "simple": "object",
   "partner": "object",
+  "supplier": "object",
   "support": "object",
   "finance": "object",
   "growth": "object",
+  "branch": "object",
+  "gybuyer": "object",
   "qc": "object"
  },
  "people": {
@@ -845,8 +1011,28 @@
   "comments": "array",
   "videos": "array",
   "landing": "object",
+  "searches": "array",
   "cats": "array",
   "videoCats": "array"
+ },
+ "planner": {
+  "notes": "array",
+  "google": "object",
+  "defaults": "object"
+ },
+ "chat": {
+  "threads": "array",
+  "messages": "array"
+ },
+ "treasury": {
+  "accounts": "array",
+  "entries": "array",
+  "recurring": "array",
+  "investors": "array",
+  "budgets": "object",
+  "sms": "array",
+  "cap": "number",
+  "feePct": "number"
  },
  "traffic": {
   "searches": "array",
@@ -860,6 +1046,10 @@
   "social": "object",
   "loyalty": "object",
   "checkout": "object",
+  "trade": "object",
+  "fx": "object",
+  "pdp": "object",
+  "returns": "object",
   "feeds": "object",
   "apiKeys": "array"
  },
@@ -1038,6 +1228,7 @@
  },
  "calls": {
   "provider": "object",
+  "navatel": "object",
   "ivr": "array",
   "hours": "object",
   "agents": "array",
@@ -1049,11 +1240,28 @@
   "events": "object",
   "log": "array"
  },
+ "mail": {
+  "domain": "string",
+  "provider": "object",
+  "dns": "array",
+  "policy": "object",
+  "boxes": "array",
+  "messages": "array"
+ },
  "incoming": {
   "id": [
    "string"
   ],
   "title": [
+   "string"
+  ],
+  "buyer": [
+   "string"
+  ],
+  "landing": [
+   "string"
+  ],
+  "by": [
    "string"
   ],
   "route": [
@@ -1071,16 +1279,290 @@
   "stage": [
    "string"
   ],
+  "currency": [
+   "string"
+  ],
+  "rate": [
+   "number"
+  ],
+  "freight": [
+   "number"
+  ],
+  "customs": [
+   "number"
+  ],
+  "other": [
+   "number"
+  ],
+  "paid": [
+   "number"
+  ],
   "note": [
    "string"
   ],
+  "funding": [
+   "array"
+  ],
+  "adjusts": [
+   "array"
+  ],
   "items": [
    "array"
+  ],
+  "recon": [
+   "object"
+  ],
+  "china": [
+   "object"
+  ],
+  "receivedAt": [
+   "date-time"
   ]
+ },
+ "ghaniyab": {
+  "trips": "array",
+  "activeTrip": "string",
+  "vendors": "array",
+  "scans": "array",
+  "refs": "array",
+  "sources": "object",
+  "events": "array"
+ },
+ "preorders": {
+  "id": [
+   "string"
+  ],
+  "batchId": [
+   "string"
+  ],
+  "itemId": [
+   "string"
+  ],
+  "name": [
+   "string"
+  ],
+  "customer": [
+   "string"
+  ],
+  "phone": [
+   "string"
+  ],
+  "qty": [
+   "number"
+  ],
+  "price": [
+   "number"
+  ],
+  "deposit": [
+   "number"
+  ],
+  "status": [
+   "string"
+  ],
+  "at": [
+   "date-time"
+  ],
+  "channel": [
+   "string"
+  ],
+  "log": [
+   "array"
+  ],
+  "refundAt": [
+   "date-time"
+  ]
+ },
+ "rfqs": {
+  "id": [
+   "string"
+  ],
+  "title": [
+   "string"
+  ],
+  "spec": [
+   "string"
+  ],
+  "qty": [
+   "number"
+  ],
+  "targetToman": [
+   "number"
+  ],
+  "status": [
+   "string"
+  ],
+  "at": [
+   "date-time"
+  ],
+  "by": [
+   "string"
+  ],
+  "quotes": [
+   "array"
+  ],
+  "chosen": [
+   "string"
+  ],
+  "batchId": [
+   "string"
+  ]
+ },
+ "compWatch": {
+  "id": [
+   "string"
+  ],
+  "productId": [
+   "string"
+  ],
+  "name": [
+   "string"
+  ],
+  "ours": [
+   "number"
+  ],
+  "cost": [
+   "number"
+  ],
+  "competitors": [
+   "array"
+  ]
+ },
+ "compCfg": {
+  "alertPct": "number",
+  "autoRefreshHours": "number",
+  "sources": "array",
+  "ignoreOutOfStock": "boolean"
+ },
+ "preCfg": {
+  "on": "boolean",
+  "deposit": "number",
+  "maxDelay": "number",
+  "autoRefund": "boolean",
+  "delaySms": "boolean",
+  "minLead": "number",
+  "text": "string"
+ },
+ "preSale": {
+  "IN-1405-C1:ic1": "object",
+  "IN-1405-C1:ic2": "object",
+  "IN-1405-08:ii1": "object"
  },
  "merch": {
   "deals": "array",
   "placements": "array"
+ },
+ "agents": {
+  "agents": "array",
+  "tasks": "array",
+  "playbooks": "array",
+  "automations": "array",
+  "log": "array"
+ },
+ "stock": {
+  "parties": "array",
+  "warehouses": "array",
+  "channels": "array",
+  "agreements": "array",
+  "lots": "array",
+  "sales": "array",
+  "settlements": "array",
+  "codes": "array",
+  "codeRule": "object",
+  "pickRule": "string",
+  "payTerms": "array",
+  "ownerReturns": "array",
+  "targets": "object",
+  "rules": "object",
+  "channelMap": "object",
+  "ext": "array",
+  "manifests": "array"
+ },
+ "priceLog": {
+  "pid": [
+   "string"
+  ],
+  "at": [
+   "date-time"
+  ],
+  "price": [
+   "number"
+  ],
+  "by": [
+   "string"
+  ]
+ },
+ "media": {
+  "id": [
+   "string"
+  ],
+  "src": [
+   "string"
+  ],
+  "name": [
+   "string"
+  ],
+  "alt": [
+   "string"
+  ],
+  "w": [
+   "number"
+  ],
+  "h": [
+   "number"
+  ],
+  "size": [
+   "number"
+  ],
+  "type": [
+   "string"
+  ],
+  "by": [
+   "string"
+  ],
+  "at": [
+   "date-time"
+  ],
+  "optimized": [
+   "boolean"
+  ]
+ },
+ "buyList": {
+  "id": [
+   "string"
+  ],
+  "productId": [
+   "string"
+  ],
+  "name": [
+   "string"
+  ],
+  "qty": [
+   "number"
+  ],
+  "targetCost": [
+   "number"
+  ],
+  "currency": [
+   "string"
+  ],
+  "must": [
+   "boolean"
+  ],
+  "reason": [
+   "string"
+  ],
+  "note": [
+   "string"
+  ],
+  "status": [
+   "string"
+  ],
+  "addedAt": [
+   "date-time"
+  ],
+  "by": [
+   "string"
+  ]
  },
  "extReviews": {},
  "access": {
@@ -1117,6 +1599,9 @@
   "who": [
    "string"
   ],
+  "role": [
+   "string"
+  ],
   "before": [
    "string"
   ],
@@ -1131,6 +1616,12 @@
   ],
   "target": [
    "string"
+  ],
+  "changes": [
+   "array"
+  ],
+  "sensitive": [
+   "boolean"
   ]
  },
  "alerts": {
@@ -1378,11 +1869,15 @@
   "passwords": "object"
  },
  "delivery": {
+  "tapin": "object",
   "openHour": "number",
   "fastCutoff": "number",
   "nightAfter": "number",
   "fastHours": "number",
   "closedDays": "array",
+  "busyFrom": "number",
+  "busyTo": "number",
+  "busyOn": "boolean",
   "slots": "array",
   "booked": "object",
   "pickup": "object",
@@ -1499,7 +1994,90 @@
    "string"
   ]
  },
+ "gatewayHolds": {
+  "id": [
+   "string"
+  ],
+  "customerId": [
+   "string"
+  ],
+  "items": [
+   "array"
+  ],
+  "gateway": [
+   "string"
+  ],
+  "amount": [
+   "number"
+  ],
+  "at": [
+   "date-time"
+  ],
+  "status": [
+   "string"
+  ],
+  "endedAt": [
+   "date-time"
+  ],
+  "note": [
+   "string"
+  ],
+  "orderId": [
+   "string"
+  ]
+ },
+ "refunds": {
+  "id": [
+   "string"
+  ],
+  "orderId": [
+   "string"
+  ],
+  "customerId": [
+   "string"
+  ],
+  "amount": [
+   "number"
+  ],
+  "source": [
+   "string"
+  ],
+  "dest": [
+   "string"
+  ],
+  "at": [
+   "date-time"
+  ],
+  "by": [
+   "string"
+  ],
+  "status": [
+   "string"
+  ],
+  "via": [
+   "string"
+  ],
+  "account": [
+   "string"
+  ],
+  "sentAt": [
+   "date-time"
+  ],
+  "log": [
+   "array"
+  ],
+  "failWhy": [
+   "string"
+  ],
+  "ref": [
+   "string"
+  ],
+  "doneAt": [
+   "date-time"
+  ]
+ },
  "docOverrides": {},
+ "boxInserts": {},
  "newsletter": {
   "id": [
    "string"

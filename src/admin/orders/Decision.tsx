@@ -1,5 +1,6 @@
 // تصمیم مشتری در کمبود تأمین؛ دقیقاً مطابق فیگما (سفارش‌های جاری › «نیازمند تصمیم شما»، حالت‌های ۱ تا ۱۱)
 // سه نوع: تأمین نشد (تأیید بخشی)، ناموجود، موجود در انبار دیگر. انتخاب‌های مشتری و لغو خودکار پس از مهلت.
+import { smsNo, smsText } from '@/shared/lib/sms'
 import { useState } from 'react'
 import { AlertTriangle, Clock, PackageX, Truck } from 'lucide-react'
 import { Badge, Button, Card, cx, Field, Segmented, Select } from '@/shared/ui/base'
@@ -58,7 +59,7 @@ export function applyDecision(oid: string, choice: NonNullable<OrderDecision['ch
   const c = getDB().customers.find((x) => x.id === o0.customerId)
   const back = isBnpl(o0) ? 'از قسط‌های باقی‌مانده کم می‌شود' : 'به کیف پول یا کارت شما برمی‌گردد'
   const txt = choice === 'cancel_all' ? `کل سفارش ${oid} لغو شد؛ ${toman(refund)} ${back}.` : choice === 'from_other' ? `کالای سفارش ${oid} در مرسولهٔ جدا از ${WAREHOUSE[dec.alt ?? 'mahabad']} با پست ارسال می‌شود و تا ۷۲ ساعت می‌رسد؛ هزینهٔ اضافه ندارد.` : `${by === 'سیستم' ? 'مهلت انتخاب تمام شد؛ ' : ''}${fa(dec.items.length)} کالای سفارش ${oid} لغو شد و ${toman(refund)} ${back}. بقیهٔ کالاها ارسال می‌شوند.`
-  if (c) sendSms(c.mobile, `غنیمت: ${txt}`, 'وضعیت سفارش', oid, c.id)
+  if (c) sendSms(c.mobile, choice === 'cancel_all' ? smsText('order-cancelled', { سفارش: oid, مقصد: isBnpl(o0) ? 'اعتبار اقساطی' : 'همون روش پرداخت' }) : `غنیمت: ${txt}`, 'وضعیت سفارش', oid, c.id)
   toast(txt)
 }
 
@@ -111,7 +112,7 @@ export function StartDecision({ o, open, onClose, preset, onDone }: { o: Order; 
     if (kind !== 'other_warehouse') pickedPids.forEach((pid) => applySiteAct(pid, actOf(pid), o.id))
     mutate((x) => { const y = x.orders.find((z) => z.id === o.id)!; y.decision = { kind, items, alt: kind === 'other_warehouse' ? alt : undefined, deadline, at: new Date().toISOString(), by: `${currentUser()?.name ?? 'کاربر'} · منبع: ${src}` }; y.status = 'order.needs_decision' }, { action: 'اعلام کمبود تأمین به مشتری', target: o.id, after: `${KIND[kind].badge} · ${items.length} کالا · منبع: ${src}` })
     const c = d.customers.find((z) => z.id === o.customerId)
-    if (c) sendSms(c.mobile, `غنیمت: برای سفارش ${o.id} ${kind === 'other_warehouse' ? `${fa(items.length)} کالا در انبار دیگری موجود است` : `${fa(items.length)} کالا ${kind === 'unsupplied' ? 'تأمین نشد' : 'موجود نیست'}`}. تا ${fa(hours)} ساعت در پنل کاربری انتخاب کنید؛ در غیر این صورت این کالا لغو و بقیه ارسال می‌شود.`, 'وضعیت سفارش', o.id, c.id)
+    if (c) sendSms(c.mobile, kind !== 'other_warehouse' && items.length === 1 ? smsText('item-unavailable', { شماره: smsNo(o.id) }) : `غنیمت: برای سفارش ${o.id} ${kind === 'other_warehouse' ? `${fa(items.length)} کالا در انبار دیگری موجود است` : `${fa(items.length)} کالا ${kind === 'unsupplied' ? 'تأمین نشد' : 'موجود نیست'}`}. تا ${fa(hours)} ساعت در پنل کاربری انتخاب کنید؛ در غیر این صورت این کالا لغو و بقیه ارسال می‌شود.`, 'وضعیت سفارش', o.id, c.id)
     toast('برای مشتری پیامک شد؛ سفارش در «نیازمند تصمیم مشتری» است.'); onDone?.(`${KIND[kind].badge} به مشتری اعلام شد؛ منتظر تصمیم مشتری`); setItems([]); onClose()
   }
   return <Modal open={open} onClose={onClose} title={`اعلام کمبود · ${o.id}`} footer={<><Button variant="primary" onClick={go}>اعلام به مشتری</Button><Button variant="ghost" onClick={onClose}>انصراف</Button></>}>

@@ -1,3 +1,4 @@
+import { smsText } from '@/shared/lib/sms'
 import { sendSms } from '@/shared/lib/store'
 import { StockDesk } from '../stock/StockDesk'
 import { BrandLogo, WithLogo } from '@/shared/ui/brandLogo'
@@ -311,7 +312,7 @@ function PostFile({ onClose }: { onClose: () => void }) {
   const judged = (rows ?? []).map((r) => ({ r, j: judge(r) })); const ok = judged.filter((x) => x.j.ship)
   const apply = () => {
     mutate((x) => { ok.forEach(({ r, j }) => { const s = x.orders.flatMap((o) => o.shipments).find((y) => y.id === j.ship!.id)!; s.tracking = r.code; s.trackingCarrier = /تیپاکس/.test(s.method) ? 'تیپاکس' : 'پست'; if (['ship.packed', 'ship.handed'].includes(s.status)) s.status = 'ship.in_transit' }) }, { action: 'ثبت کد رهگیری از فایل باجه', target: `${ok.length} مرسوله` })
-    ok.forEach(({ r, j }) => j.ship!.cust && sendSms(j.ship!.cust.mobile, `غنیمت: سفارش ${j.ship!.order.id} تحویل پست شد. کد رهگیری: ${r.code}`, 'کد رهگیری پست', j.ship!.order.id, j.ship!.cust.id))
+    ok.forEach(({ r, j }) => j.ship!.cust && sendSms(j.ship!.cust.mobile, smsText('post-tracking', { رهگیری: r.code }), 'کد رهگیری پست', j.ship!.order.id, j.ship!.cust.id))
     toast(`${fa(ok.length)} کد رهگیری ثبت و برای مشتریان پیامک شد${judged.length - ok.length ? `؛ ${fa(judged.length - ok.length)} ردیف بررسی دستی می‌خواهد` : ''}.`); onClose()
   }
   return <Modal open onClose={onClose} wide title="تطبیق فایل باجهٔ پست" footer={<><Button variant="primary" disabled={!ok.length} onClick={apply}>ثبت {ok.length ? fa(ok.length) : ''} مورد مطمئن</Button><Button variant="ghost" onClick={onClose}>انصراف</Button></>}>

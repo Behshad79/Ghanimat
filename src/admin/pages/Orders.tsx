@@ -188,7 +188,9 @@ function SmartPaste({ orderId, shipId, carrierName }: { orderId: string; shipId:
   )
 }
 
-export function OrderDetail() {
+// key: رفتن از یک سفارش به سفارش دیگر، صفحه را از نو می‌سازد تا حالت فرم‌ها جابه‌جا نماند.
+export function OrderDetail() { const { id } = useParams(); return <OrderView key={id} /> }
+function OrderView() {
   const { id } = useParams(); const { d, customer, product, unit, rule } = useLookup(); const nav = useNavigate()
   const [packing, setPacking] = useState<string | null>(null)
   const [qprint, setQprint] = useState<string | null>(null); const [hprint, setHprint] = useState<string | null>(null)
@@ -196,6 +198,7 @@ export function OrderDetail() {
   const [cancelSh, setCancelSh] = useState<{ sid: string; total: number } | null>(null); const [restock, setRestock] = useState<RestockMode>('site'); const [rdest, setRdest] = useState('کیف پول'); const [racct, setRacct] = useState('')
   const [editOpen, setEditOpen] = useState(false); const [addrOpen, setAddrOpen] = useState(false); const [msg, setMsg] = useState<string | null>(null)
   const idx = d.orders.findIndex((o) => o.id === id); const o = d.orders[idx]
+  const [handOpen, setHandOpen] = useState(false); const [sumRef, pastSum] = useScrolledPast<HTMLDivElement>()
   if (!o) return <Page title="سفارش پیدا نشد" back="/admin/orders" empty={undefined}><Card><p className="p-6 text-center text-13 text-t2">سفارشی با این شماره نیست. شماره را بررسی کنید یا از جست‌وجوی سراسری استفاده کنید.</p></Card></Page>
   const c = customer(o.customerId)
   const step = ({ 'order.awaiting_payment': 0, 'order.awaiting_credit': 0, 'order.paid': 1, 'order.needs_decision': 1, 'order.suspicious': 1, 'order.preparing': 2, 'order.shipped': 4, 'order.pickup_ready': 4, 'order.delivered': 5, 'order.returned': 5 } as Record<string, number>)[o.status] ?? 5
@@ -220,9 +223,7 @@ export function OrderDetail() {
   }
   // اقدام بعدی: اولین مرسولهٔ فعال تعیین می‌کند الان چه کاری باید انجام شود
   const live = o.shipments.find((s) => !['ship.cancelled', 'ship.delivered'].includes(s.status))
-  const [handOpen, setHandOpen] = useState(false)
   const goShip = (sid: string) => document.getElementById(`ship-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  const [sumRef, pastSum] = useScrolledPast<HTMLDivElement>()
   const stepNames = o.shipments.length && o.shipments.every((x) => /حضوری/.test(x.method)) ? ['پرداخت', 'تأیید', 'آماده‌سازی', 'آماده در شعبه', step > 4 ? 'تحویل شد' : 'تحویل حضوری'] : ['پرداخت', 'تأیید', 'آماده‌سازی', step > 3 ? 'ارسال شد' : 'ارسال', step > 4 ? 'تحویل شد' : 'تحویل']
   const nextAct: { label: string; hint: string; run?: () => void; tone?: 'wait' | 'done' | 'deliver' } = o.status === 'order.awaiting_payment' || o.status === 'order.awaiting_credit' ? { label: 'منتظر پرداخت مشتری', hint: 'تا پرداخت کامل نشود، آماده‌سازی شروع نمی‌شود.', tone: 'wait' }
     : o.status === 'order.suspicious' ? { label: 'بازبینی سفارش مشکوک', hint: 'ارسال تا تأیید شما متوقف است.', run: () => document.getElementById('order-attention')?.scrollIntoView({ behavior: 'smooth' }) }

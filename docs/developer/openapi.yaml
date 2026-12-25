@@ -132,6 +132,34 @@ paths:
       tags: [axes]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
+  /buyList:
+    get:
+      tags: [buyList]
+      summary: List buyList
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/buyList"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [buyList]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/buyList"}}}}
+      responses: {"201": {description: created}}
+  /buyList/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [buyList]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/buyList"}}}}}
+    patch:
+      tags: [buyList]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/buyList"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [buyList]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
   /cardBadges:
     get:
       tags: [cardBadges]
@@ -186,6 +214,34 @@ paths:
       responses: {"200": {description: updated}}
     delete:
       tags: [codes]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
+  /compWatch:
+    get:
+      tags: [compWatch]
+      summary: List compWatch
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/compWatch"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [compWatch]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/compWatch"}}}}
+      responses: {"201": {description: created}}
+  /compWatch/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [compWatch]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/compWatch"}}}}}
+    patch:
+      tags: [compWatch]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/compWatch"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [compWatch]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
   /contentQueue:
@@ -244,6 +300,34 @@ paths:
       tags: [customers]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
+  /gatewayHolds:
+    get:
+      tags: [gatewayHolds]
+      summary: List gatewayHolds
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/gatewayHolds"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [gatewayHolds]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/gatewayHolds"}}}}
+      responses: {"201": {description: created}}
+  /gatewayHolds/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [gatewayHolds]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/gatewayHolds"}}}}}
+    patch:
+      tags: [gatewayHolds]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/gatewayHolds"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [gatewayHolds]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
   /incoming:
     get:
       tags: [incoming]
@@ -298,6 +382,34 @@ paths:
       responses: {"200": {description: updated}}
     delete:
       tags: [lots]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
+  /media:
+    get:
+      tags: [media]
+      summary: List media
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/media"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [media]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/media"}}}}
+      responses: {"201": {description: created}}
+  /media/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [media]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/media"}}}}}
+    patch:
+      tags: [media]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/media"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [media]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
   /moves:
@@ -580,6 +692,62 @@ paths:
       tags: [pickups]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
+  /preorders:
+    get:
+      tags: [preorders]
+      summary: List preorders
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/preorders"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [preorders]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/preorders"}}}}
+      responses: {"201": {description: created}}
+  /preorders/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [preorders]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/preorders"}}}}}
+    patch:
+      tags: [preorders]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/preorders"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [preorders]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
+  /priceLog:
+    get:
+      tags: [priceLog]
+      summary: List priceLog
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/priceLog"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [priceLog]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/priceLog"}}}}
+      responses: {"201": {description: created}}
+  /priceLog/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [priceLog]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/priceLog"}}}}}
+    patch:
+      tags: [priceLog]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/priceLog"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [priceLog]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
   /printLog:
     get:
       tags: [printLog]
@@ -720,6 +888,34 @@ paths:
       tags: [reasons]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
+  /refunds:
+    get:
+      tags: [refunds]
+      summary: List refunds
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/refunds"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [refunds]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/refunds"}}}}
+      responses: {"201": {description: created}}
+  /refunds/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [refunds]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/refunds"}}}}}
+    patch:
+      tags: [refunds]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/refunds"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [refunds]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
   /returns:
     get:
       tags: [returns]
@@ -774,6 +970,34 @@ paths:
       responses: {"200": {description: updated}}
     delete:
       tags: [reviews]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
+  /rfqs:
+    get:
+      tags: [rfqs]
+      summary: List rfqs
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/rfqs"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [rfqs]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/rfqs"}}}}
+      responses: {"201": {description: created}}
+  /rfqs/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [rfqs]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/rfqs"}}}}}
+    patch:
+      tags: [rfqs]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/rfqs"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [rfqs]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
   /rules:
@@ -1112,6 +1336,34 @@ paths:
       tags: [warranties]
       description: Soft delete to trash
       responses: {"204": {description: moved to trash}}
+  /wcards:
+    get:
+      tags: [wcards]
+      summary: List wcards
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: size, in: query, schema: {type: integer}}
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+      responses: {"200": {description: ok, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/wcards"}}, total: {type: integer}}}}}}}
+    post:
+      tags: [wcards]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/wcards"}}}}
+      responses: {"201": {description: created}}
+  /wcards/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      tags: [wcards]
+      responses: {"200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/wcards"}}}}}
+    patch:
+      tags: [wcards]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/wcards"}}}}
+      responses: {"200": {description: updated}}
+    delete:
+      tags: [wcards]
+      description: Soft delete to trash
+      responses: {"204": {description: moved to trash}}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -1144,11 +1396,14 @@ components:
       properties:
         "at": {"type": "string", "format": "date-time"}
         "who": {"type": "string"}
+        "role": {"type": "string"}
         "before": {"type": "string"}
         "after": {"type": "string"}
         "ai": {"type": "boolean"}
         "action": {"type": "string"}
         "target": {"type": "string"}
+        "changes": {"type": "array", "items": {}}
+        "sensitive": {"type": "boolean"}
     axes:
       type: object
       properties:
@@ -1156,6 +1411,21 @@ components:
         "name": {"type": "string"}
         "kind": {"type": "string"}
         "values": {"type": "array", "items": {}}
+    buyList:
+      type: object
+      properties:
+        "id": {"type": "string"}
+        "productId": {"type": "string"}
+        "name": {"type": "string"}
+        "qty": {"type": "number"}
+        "targetCost": {"type": "number"}
+        "currency": {"type": "string"}
+        "must": {"type": "boolean"}
+        "reason": {"type": "string"}
+        "note": {"type": "string"}
+        "status": {"type": "string"}
+        "addedAt": {"type": "string", "format": "date-time"}
+        "by": {"type": "string"}
     cardBadges:
       type: object
       properties:
@@ -1174,6 +1444,15 @@ components:
         "limit": {"type": "number"}
         "active": {"type": "boolean"}
         "cond": {"type": "string"}
+    compWatch:
+      type: object
+      properties:
+        "id": {"type": "string"}
+        "productId": {"type": "string"}
+        "name": {"type": "string"}
+        "ours": {"type": "number"}
+        "cost": {"type": "number"}
+        "competitors": {"type": "array", "items": {}}
     contentQueue:
       type: object
       properties:
@@ -1209,18 +1488,45 @@ components:
         "tags": {"type": "array", "items": {}}
         "blocked": {"type": "boolean"}
         "legal": {"type": "object"}
+    gatewayHolds:
+      type: object
+      properties:
+        "id": {"type": "string"}
+        "customerId": {"type": "string"}
+        "items": {"type": "array", "items": {}}
+        "gateway": {"type": "string"}
+        "amount": {"type": "number"}
+        "at": {"type": "string", "format": "date-time"}
+        "status": {"type": "string"}
+        "endedAt": {"type": "string", "format": "date-time"}
+        "note": {"type": "string"}
+        "orderId": {"type": "string"}
     incoming:
       type: object
       properties:
         "id": {"type": "string"}
         "title": {"type": "string"}
+        "buyer": {"type": "string"}
+        "landing": {"type": "string"}
+        "by": {"type": "string"}
         "route": {"type": "string"}
         "supplier": {"type": "string"}
         "orderedAt": {"type": "string", "format": "date-time"}
         "eta": {"type": "string", "format": "date-time"}
         "stage": {"type": "string"}
+        "currency": {"type": "string"}
+        "rate": {"type": "number"}
+        "freight": {"type": "number"}
+        "customs": {"type": "number"}
+        "other": {"type": "number"}
+        "paid": {"type": "number"}
         "note": {"type": "string"}
+        "funding": {"type": "array", "items": {}}
+        "adjusts": {"type": "array", "items": {}}
         "items": {"type": "array", "items": {}}
+        "recon": {"type": "object"}
+        "china": {"type": "object"}
+        "receivedAt": {"type": "string", "format": "date-time"}
     lots:
       type: object
       properties:
@@ -1235,6 +1541,20 @@ components:
         "unitPrice": {"type": "number"}
         "at": {"type": "string", "format": "date-time"}
         "note": {"type": "string"}
+    media:
+      type: object
+      properties:
+        "id": {"type": "string"}
+        "src": {"type": "string"}
+        "name": {"type": "string"}
+        "alt": {"type": "string"}
+        "w": {"type": "number"}
+        "h": {"type": "number"}
+        "size": {"type": "number"}
+        "type": {"type": "string"}
+        "by": {"type": "string"}
+        "at": {"type": "string", "format": "date-time"}
+        "optimized": {"type": "boolean"}
     moves:
       type: object
       properties:
@@ -1275,9 +1595,7 @@ components:
       properties:
         "id": {"type": "string"}
         "customerId": {"type": "string"}
-        "buyer": {"type": "string"}
         "createdAt": {"type": "string", "format": "date-time"}
-        "deliveredAt": {"type": "string", "format": "date-time"}
         "status": {"type": "string"}
         "pay": {"type": "string"}
         "total": {"type": "number"}
@@ -1290,9 +1608,16 @@ components:
         "tags": {"type": "array", "items": {}}
         "lockedBy": {"type": "string"}
         "shipments": {"type": "array", "items": {}}
+        "buyer": {"type": "string"}
+        "deliveredAt": {"type": "string", "format": "date-time"}
         "customerNote": {"type": "string"}
         "notes": {"type": "array", "items": {}}
+        "refunded": {"type": "number"}
+        "refundPending": {"type": "number"}
+        "gift": {"type": "object"}
+        "decision": {"type": "object"}
         "legalId": {"type": "string"}
+        "cancelInfo": {"type": "object"}
     pages:
       type: object
       properties:
@@ -1388,6 +1713,30 @@ components:
         "receipt": {"type": "string"}
         "items": {"type": "array", "items": {}}
         "note": {"type": "string"}
+    preorders:
+      type: object
+      properties:
+        "id": {"type": "string"}
+        "batchId": {"type": "string"}
+        "itemId": {"type": "string"}
+        "name": {"type": "string"}
+        "customer": {"type": "string"}
+        "phone": {"type": "string"}
+        "qty": {"type": "number"}
+        "price": {"type": "number"}
+        "deposit": {"type": "number"}
+        "status": {"type": "string"}
+        "at": {"type": "string", "format": "date-time"}
+        "channel": {"type": "string"}
+        "log": {"type": "array", "items": {}}
+        "refundAt": {"type": "string", "format": "date-time"}
+    priceLog:
+      type: object
+      properties:
+        "pid": {"type": "string"}
+        "at": {"type": "string", "format": "date-time"}
+        "price": {"type": "number"}
+        "by": {"type": "string"}
     printLog:
       type: object
       properties:
@@ -1431,14 +1780,27 @@ components:
         "box": {"type": "string"}
         "specs": {"type": "object"}
         "pdp": {"type": "object"}
+        "currency": {"type": "string"}
+        "costFx": {"type": "number"}
+        "rate": {"type": "number"}
+        "extraCost": {"type": "number"}
         "compareAt": {"type": "number"}
         "qty": {"type": "object"}
+        "kind": {"type": "string"}
         "price": {"type": "number"}
+        "images": {"type": "array", "items": {}}
+        "attrs": {"type": "array", "items": {}}
+        "variations": {"type": "array", "items": {}}
+        "defaultVar": {"type": "string"}
         "cost": {"type": "number"}
         "partner": {"type": "boolean"}
         "comingSoon": {"type": "string", "format": "date-time"}
         "incoming": {"type": "string"}
         "ean": {"type": "string"}
+        "owner": {"type": "string"}
+        "needsExpiry": {"type": "boolean"}
+        "irc": {"type": "string"}
+        "featured": {"type": "boolean"}
     providers:
       type: object
       properties:
@@ -1479,6 +1841,25 @@ components:
         "visible": {"type": "boolean"}
         "by": {"type": "string"}
         "at": {"type": "string", "format": "date-time"}
+    refunds:
+      type: object
+      properties:
+        "id": {"type": "string"}
+        "orderId": {"type": "string"}
+        "customerId": {"type": "string"}
+        "amount": {"type": "number"}
+        "source": {"type": "string"}
+        "dest": {"type": "string"}
+        "at": {"type": "string", "format": "date-time"}
+        "by": {"type": "string"}
+        "status": {"type": "string"}
+        "via": {"type": "string"}
+        "account": {"type": "string"}
+        "sentAt": {"type": "string", "format": "date-time"}
+        "log": {"type": "array", "items": {}}
+        "failWhy": {"type": "string"}
+        "ref": {"type": "string"}
+        "doneAt": {"type": "string", "format": "date-time"}
     returns:
       type: object
       properties:
@@ -1486,19 +1867,29 @@ components:
         "orderId": {"type": "string"}
         "customerId": {"type": "string"}
         "unitId": {"type": "string"}
+        "productId": {"type": "string"}
+        "items": {"type": "array", "items": {}}
         "reason": {"type": "string"}
         "note": {"type": "string"}
+        "photos": {"type": "array", "items": {}}
         "status": {"type": "string"}
         "amount": {"type": "number"}
         "dest": {"type": "string"}
+        "refundTo": {"type": "object"}
+        "method": {"type": "string"}
+        "shipCostBy": {"type": "string"}
         "createdAt": {"type": "string", "format": "date-time"}
         "deadline": {"type": "string", "format": "date-time"}
-        "method": {"type": "string"}
-        "tracking": {"type": "string"}
-        "receipt": {"type": "object"}
         "events": {"type": "array", "items": {}}
-        "photos": {"type": "array", "items": {}}
-        "courierName": {"type": "string"}
+        "tracking": {"type": "string"}
+        "declaredAt": {"type": "string", "format": "date-time"}
+        "origShipFee": {"type": "number"}
+        "receipt": {"type": "object"}
+        "branch": {"type": "string"}
+        "returnShipCost": {"type": "number"}
+        "qcNote": {"type": "string"}
+        "refund": {"type": "object"}
+        "cancelledAt": {"type": "string", "format": "date-time"}
     reviews:
       type: object
       properties:
@@ -1512,6 +1903,20 @@ components:
         "at": {"type": "string", "format": "date-time"}
         "ai": {"type": "string"}
         "media": {"type": "array", "items": {}}
+    rfqs:
+      type: object
+      properties:
+        "id": {"type": "string"}
+        "title": {"type": "string"}
+        "spec": {"type": "string"}
+        "qty": {"type": "number"}
+        "targetToman": {"type": "number"}
+        "status": {"type": "string"}
+        "at": {"type": "string", "format": "date-time"}
+        "by": {"type": "string"}
+        "quotes": {"type": "array", "items": {}}
+        "chosen": {"type": "string"}
+        "batchId": {"type": "string"}
     rules:
       type: object
       properties:
@@ -1650,16 +2055,44 @@ components:
         "code": {"type": "string"}
         "customerId": {"type": "string"}
         "unitId": {"type": "string"}
+        "productId": {"type": "string"}
+        "orderId": {"type": "string"}
         "type": {"type": "string"}
         "months": {"type": "number"}
         "status": {"type": "string"}
+        "reasonKind": {"type": "string"}
         "issue": {"type": "string"}
+        "photos": {"type": "array", "items": {}}
+        "contact": {"type": "string"}
         "owner": {"type": "string"}
+        "createdAt": {"type": "string", "format": "date-time"}
         "deadline": {"type": "string", "format": "date-time"}
-        "method": {"type": "string"}
-        "diagnosis": {"type": "string"}
-        "resolution": {"type": "string"}
-        "receipt": {"type": "object"}
         "events": {"type": "array", "items": {}}
-        "orderId": {"type": "string"}
+        "shipDeadline": {"type": "string", "format": "date-time"}
+        "method": {"type": "string"}
+        "tracking": {"type": "string"}
+        "declaredAt": {"type": "string", "format": "date-time"}
+        "defect": {"type": "string"}
+        "service": {"type": "string"}
+        "receipt": {"type": "object"}
+        "repairNote": {"type": "string"}
         "back": {"type": "object"}
+        "rejectReason": {"type": "string"}
+    wcards:
+      type: object
+      properties:
+        "code": {"type": "string"}
+        "unitId": {"type": "string"}
+        "lineKey": {"type": "string"}
+        "productId": {"type": "string"}
+        "customerId": {"type": "string"}
+        "orderId": {"type": "string"}
+        "type": {"type": "string"}
+        "provider": {"type": "string"}
+        "months": {"type": "number"}
+        "start": {"type": "string", "format": "date-time"}
+        "status": {"type": "string"}
+        "notes": {"type": "array", "items": {}}
+        "source": {"type": "string"}
+        "createdAt": {"type": "string", "format": "date-time"}
+        "createdBy": {"type": "string"}

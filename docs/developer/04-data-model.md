@@ -13,20 +13,26 @@
 |---|---|---|
 | `access` | شیء | دسترسی اختصاصی هر فرد (افزوده/گرفته). |
 | `acct` | شیء | اطلاعات حساب کاربری مشتریان (ایمیل، دستگاه‌ها، درخواست حذف). |
-| `alerts` | آرایه (5 رکورد نمونه) |  |
+| `agents` | شیء |  |
+| `alerts` | آرایه (6 رکورد نمونه) |  |
 | `approvals` | آرایه (3 رکورد نمونه) |  |
 | `articleBlocks` | شیء |  |
-| `audit` | آرایه (7 رکورد نمونه) | لاگ ممیزی همهٔ تغییرها: چه کسی، چه کاری، قبل و بعد. |
-| `axes` | آرایه (4 رکورد نمونه) | ویژگی‌های تنوع (رنگ، حافظه، سایز…). |
+| `audit` | آرایه (6 رکورد نمونه) | لاگ ممیزی همهٔ تغییرها: چه کسی، چه کاری، قبل و بعد. |
+| `axes` | آرایه (6 رکورد نمونه) | ویژگی‌های تنوع (رنگ، حافظه، سایز…). |
 | `bank` | شیء | حساب‌ها و رسیدهای کارت‌به‌کارت. |
 | `blog` | شیء | مقاله‌ها، ویدیوها، دسته‌ها و دیدگاه‌های وبلاگ. |
+| `boxInserts` | شیء |  |
+| `buyList` | آرایه (2 رکورد نمونه) |  |
 | `calls` | شیء | تلفن ابری: تماس‌ها، صف‌ها، کارشناس‌ها. |
 | `cardBadges` | آرایه (5 رکورد نمونه) |  |
 | `carrierLogos` | شیء |  |
+| `chat` | شیء |  |
 | `codeFormat` | شیء |  |
 | `codes` | آرایه (4 رکورد نمونه) | شمارنده‌های کد کالا و واحد. |
+| `compCfg` | شیء |  |
+| `compWatch` | آرایه (4 رکورد نمونه) |  |
 | `contentQueue` | آرایه (5 رکورد نمونه) | صف تولید محتوای اینستاگرام و ویدیو. |
-| `customers` | آرایه (9 رکورد نمونه) | مشتریان حقیقی و حقوقی با کیف پول، بخش و سلامت. |
+| `customers` | آرایه (21 رکورد نمونه) | مشتریان حقیقی و حقوقی با کیف پول، بخش و سلامت. |
 | `cx` | شیء |  |
 | `delivery` | شیء | تنظیمات ارسال: پیک‌های تحویل سریع، قیمت پویا، تقسیم سبد، قالب پیامک‌ها. |
 | `docOverrides` | شیء |  |
@@ -35,11 +41,15 @@
 | `entities` | شیء | موجودیت‌های عمومی قابل مدیریت (دسته‌ها، برندها، کمپین‌ها، درخواست‌ها…). |
 | `extReviews` | شیء |  |
 | `flags` | شیء |  |
+| `gatewayHolds` | آرایه (5 رکورد نمونه) |  |
+| `ghaniyab` | شیء |  |
 | `hub` | شیء | مرکز اتصالات: آداپتورها، وب‌هوک‌ها، رویدادها. |
-| `incoming` | آرایه (2 رکورد نمونه) | خریدهای در راه برای پیش‌ساخت صفحه و محتوا و «به‌زودی». |
+| `incoming` | آرایه (6 رکورد نمونه) | خریدهای در راه برای پیش‌ساخت صفحه و محتوا و «به‌زودی». |
 | `journey` | شیء | سفر مشتری: گفتگوهای دستیار و ویجت، پرداخت‌های ناموفق. |
 | `layout` | شیء | نقشهٔ قفسه‌ها و خانه‌های هر انبار. |
 | `lots` | آرایه (5 رکورد نمونه) | محموله‌های کالا نزد هر شعبه به تفکیک مدل سرمایه (امانی، کالای شریک، مشترک). |
+| `mail` | شیء |  |
+| `media` | آرایه (10 رکورد نمونه) |  |
 | `merch` | شیء | ویترین: غنی‌آف‌های زمان‌دار (`deals`) و جایگاه‌های نمایش (`placements`). |
 | `moves` | آرایه (4 رکورد نمونه) | گزارش جابه‌جایی کالا در انبار. |
 | `network` | شیء | کنترل شبکهٔ شعب: تعطیلی فوری، توقف ارسال سریع، توقف شعبه، ترتیب برداشت موجودی. |
@@ -48,9 +58,9 @@
 | `nudges` | شیء | پیامک‌های پیگیری خودکار و ارسال گروهی. |
 | `opts` | شیء |  |
 | `orderEvents` | آرایه (4 رکورد نمونه) |  |
-| `orders` | آرایه (21 رکورد نمونه) | سفارش‌ها؛ هر سفارش چند مرسوله (`shipments`) دارد. وضعیت سفارش و مرسوله جداست. |
+| `orders` | آرایه (120 رکورد نمونه) | سفارش‌ها؛ هر سفارش چند مرسوله (`shipments`) دارد. وضعیت سفارش و مرسوله جداست. |
 | `packagingCost` | number |  |
-| `pages` | آرایه (43 رکورد نمونه) | صفحه‌های صفحه‌ساز (پیش‌نویس). |
+| `pages` | آرایه (48 رکورد نمونه) | صفحه‌های صفحه‌ساز (پیش‌نویس). |
 | `pagesPublished` | آرایه (0 رکورد نمونه) | صفحه‌های منتشرشده. |
 | `partnerQueue` | آرایه (2 رکورد نمونه) | صف تأیید کالاهای تازهٔ شعب. |
 | `partners` | آرایه (3 رکورد نمونه) | شعب و شرکای فروش با قرارداد، مدل سرمایه، ارسال سریع، پیک، تسویه و امتیاز. |
@@ -58,17 +68,24 @@
 | `peopleCfg` | شیء |  |
 | `perms` | شیء |  |
 | `pickups` | آرایه (6 رکورد نمونه) | تحویل‌های حضوری. |
-| `printLog` | آرایه (24 رکورد نمونه) | سابقهٔ هر چاپ: سند، شماره، نسخه، کاغذ، چاپ‌کننده. |
-| `products` | آرایه (11 رکورد نمونه) | کالاها (مدل). کالای سریال‌دار واحدهایش در `units` است؛ کالای تعدادی موجودی‌اش در `qty`. |
+| `planner` | شیء |  |
+| `preCfg` | شیء |  |
+| `preSale` | شیء |  |
+| `preorders` | آرایه (4 رکورد نمونه) |  |
+| `priceLog` | آرایه (108 رکورد نمونه) |  |
+| `printLog` | آرایه (23 رکورد نمونه) | سابقهٔ هر چاپ: سند، شماره، نسخه، کاغذ، چاپ‌کننده. |
+| `products` | آرایه (40 رکورد نمونه) | کالاها (مدل). کالای سریال‌دار واحدهایش در `units` است؛ کالای تعدادی موجودی‌اش در `qty`. |
 | `promos` | شیء | قانون‌های تخفیف شرطی و کمپین‌های UTM. |
 | `providers` | آرایه (23 رکورد نمونه) | سرویس‌های بیرونی (درگاه، اقساط، پیامک، حمل، کانال فروش) و وضعیت هر کدام. |
 | `questions` | آرایه (4 رکورد نمونه) | پرسش و پاسخ کالا. |
 | `reasonPresets` | شیء |  |
 | `reasons` | آرایه (2 رکورد نمونه) |  |
+| `refunds` | آرایه (4 رکورد نمونه) |  |
 | `remote` | شیء | ربات تلگرام و فرمان پیامکی. |
 | `returns` | آرایه (7 رکورد نمونه) | درخواست‌های مرجوعی. |
 | `reviewMeta` | شیء |  |
-| `reviews` | آرایه (4 رکورد نمونه) | دیدگاه‌های کالا. |
+| `reviews` | آرایه (20 رکورد نمونه) | دیدگاه‌های کالا. |
+| `rfqs` | آرایه (2 رکورد نمونه) |  |
 | `roleDefs` | شیء | تعریف نقش‌ها و ماژول‌های هر نقش. |
 | `rules` | آرایه (20 رکورد نمونه) | قانون‌های کسب‌وکار قابل تنظیم (مهلت ارسال سریع، آستانه‌ها، کف سود…). |
 | `seller` | شیء | اطلاعات حقوقی فروشنده برای فاکتور. |
@@ -79,18 +96,21 @@
 | `sitePublished` | شیء | نسخهٔ منتشرشدهٔ تنظیمات سایت. |
 | `siteVersions` | آرایه (1 رکورد نمونه) |  |
 | `smsLog` | آرایه (3 رکورد نمونه) | گزارش پیامک‌های ارسالی. |
+| `stock` | شیء |  |
 | `storeCfg` | شیء | هویت فروشگاه، باشگاه مشتریان، قوانین پرداخت، فیدها و کلیدهای API. |
 | `syncIssues` | آرایه (2 رکورد نمونه) |  |
-| `team` | آرایه (8 رکورد نمونه) | اعضای تیم و نقش هر کدام. |
+| `team` | آرایه (11 رکورد نمونه) | اعضای تیم و نقش هر کدام. |
 | `theme` | شیء |  |
 | `tickets` | آرایه (5 رکورد نمونه) | تیکت‌ها و گفتگوهای پشتیبانی با پیام و پیوست. |
 | `traffic` | شیء |  |
 | `trash` | آرایه (0 رکورد نمونه) | سطل بازیافت. |
-| `txns` | آرایه (15 رکورد نمونه) | تراکنش‌های پرداخت درگاه و اقساط. |
+| `treasury` | شیء |  |
+| `txns` | آرایه (105 رکورد نمونه) | تراکنش‌های پرداخت درگاه و اقساط. |
 | `units` | آرایه (19 رکورد نمونه) | واحدهای فیزیکی کالا با سریال، گرید، قفسه و بهای تمام‌شده. |
 | `vault` | آرایه (9 رکورد نمونه) | بایگانی اسناد و مجوزها با یادآوری انقضا. |
 | `warehouses` | آرایه (2 رکورد نمونه) | انبارها. |
-| `warranties` | آرایه (5 رکورد نمونه) | پرونده‌های گارانتی. |
+| `warranties` | آرایه (7 رکورد نمونه) | پرونده‌های گارانتی. |
+| `wcards` | آرایه (150 رکورد نمونه) |  |
 
 ## فیلدهای هر مجموعه
 
@@ -113,6 +133,18 @@
 | `c3` | object |
 | `c5` | object |
 | `c6` | object |
+
+### `agents`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `agents` | array |
+| `tasks` | array |
+| `playbooks` | array |
+| `automations` | array |
+| `log` | array |
 
 ### `alerts`
 
@@ -153,11 +185,14 @@
 |---|---|
 | `at` | date-time |
 | `who` | string |
+| `role` | string |
 | `before` | string |
 | `after` | string |
 | `ai` | boolean |
 | `action` | string |
 | `target` | string |
+| `changes` | array |
+| `sensitive` | boolean |
 
 ### `axes`
 
@@ -190,8 +225,28 @@
 | `comments` | array |
 | `videos` | array |
 | `landing` | object |
+| `searches` | array |
 | `cats` | array |
 | `videoCats` | array |
+
+### `buyList`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `id` | string |
+| `productId` | string |
+| `name` | string |
+| `qty` | number |
+| `targetCost` | number |
+| `currency` | string |
+| `must` | boolean |
+| `reason` | string |
+| `note` | string |
+| `status` | string |
+| `addedAt` | date-time |
+| `by` | string |
 
 ### `calls`
 
@@ -200,6 +255,7 @@
 | فیلد | نوع |
 |---|---|
 | `provider` | object |
+| `navatel` | object |
 | `ivr` | array |
 | `hours` | object |
 | `agents` | array |
@@ -225,6 +281,15 @@
 |---|---|
 | `post` | string |
 | `tipax` | string |
+
+### `chat`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `threads` | array |
+| `messages` | array |
 
 ### `codeFormat`
 
@@ -252,6 +317,30 @@
 | `limit` | number |
 | `active` | boolean |
 | `cond` | string |
+
+### `compCfg`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `alertPct` | number |
+| `autoRefreshHours` | number |
+| `sources` | array |
+| `ignoreOutOfStock` | boolean |
+
+### `compWatch`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `id` | string |
+| `productId` | string |
+| `name` | string |
+| `ours` | number |
+| `cost` | number |
+| `competitors` | array |
 
 ### `contentQueue`
 
@@ -319,11 +408,15 @@
 
 | فیلد | نوع |
 |---|---|
+| `tapin` | object |
 | `openHour` | number |
 | `fastCutoff` | number |
 | `nightAfter` | number |
 | `fastHours` | number |
 | `closedDays` | array |
+| `busyFrom` | number |
+| `busyTo` | number |
+| `busyOn` | boolean |
 | `slots` | array |
 | `booked` | object |
 | `pickup` | object |
@@ -411,6 +504,37 @@
 | `maintenance` | boolean |
 | `mahabadSales` | boolean |
 
+### `gatewayHolds`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `id` | string |
+| `customerId` | string |
+| `items` | array |
+| `gateway` | string |
+| `amount` | number |
+| `at` | date-time |
+| `status` | string |
+| `endedAt` | date-time |
+| `note` | string |
+| `orderId` | string |
+
+### `ghaniyab`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `trips` | array |
+| `activeTrip` | string |
+| `vendors` | array |
+| `scans` | array |
+| `refs` | array |
+| `sources` | object |
+| `events` | array |
+
 ### `hub`
 
 مرکز اتصالات: آداپتورها، وب‌هوک‌ها، رویدادها.
@@ -430,13 +554,27 @@
 |---|---|
 | `id` | string |
 | `title` | string |
+| `buyer` | string |
+| `landing` | string |
+| `by` | string |
 | `route` | string |
 | `supplier` | string |
 | `orderedAt` | date-time |
 | `eta` | date-time |
 | `stage` | string |
+| `currency` | string |
+| `rate` | number |
+| `freight` | number |
+| `customs` | number |
+| `other` | number |
+| `paid` | number |
 | `note` | string |
+| `funding` | array |
+| `adjusts` | array |
 | `items` | array |
+| `recon` | object |
+| `china` | object |
+| `receivedAt` | date-time |
 
 ### `journey`
 
@@ -481,6 +619,37 @@
 | `unitPrice` | number |
 | `at` | date-time |
 | `note` | string |
+
+### `mail`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `domain` | string |
+| `provider` | object |
+| `dns` | array |
+| `policy` | object |
+| `boxes` | array |
+| `messages` | array |
+
+### `media`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `id` | string |
+| `src` | string |
+| `name` | string |
+| `alt` | string |
+| `w` | number |
+| `h` | number |
+| `size` | number |
+| `type` | string |
+| `by` | string |
+| `at` | date-time |
+| `optimized` | boolean |
 
 ### `merch`
 
@@ -582,9 +751,7 @@
 |---|---|
 | `id` | string |
 | `customerId` | string |
-| `buyer` | string |
 | `createdAt` | date-time |
-| `deliveredAt` | date-time |
 | `status` | string |
 | `pay` | string |
 | `total` | number |
@@ -597,9 +764,16 @@
 | `tags` | array |
 | `lockedBy` | null / string |
 | `shipments` | array |
+| `buyer` | string |
+| `deliveredAt` | date-time |
 | `customerNote` | string |
 | `notes` | array |
+| `refunded` | number |
+| `refundPending` | number |
+| `gift` | object |
+| `decision` | object |
 | `legalId` | string |
+| `cancelInfo` | object |
 
 ### `pages`
 
@@ -737,6 +911,72 @@
 | `items` | array |
 | `note` | string |
 
+### `planner`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `notes` | array |
+| `google` | object |
+| `defaults` | object |
+
+### `preCfg`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `on` | boolean |
+| `deposit` | number |
+| `maxDelay` | number |
+| `autoRefund` | boolean |
+| `delaySms` | boolean |
+| `minLead` | number |
+| `text` | string |
+
+### `preSale`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `IN-1405-C1:ic1` | object |
+| `IN-1405-C1:ic2` | object |
+| `IN-1405-08:ii1` | object |
+
+### `preorders`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `id` | string |
+| `batchId` | string |
+| `itemId` | string |
+| `name` | string |
+| `customer` | string |
+| `phone` | string |
+| `qty` | number |
+| `price` | number |
+| `deposit` | number |
+| `status` | string |
+| `at` | date-time |
+| `channel` | string |
+| `log` | array |
+| `refundAt` | date-time |
+
+### `priceLog`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `pid` | string |
+| `at` | date-time |
+| `price` | number |
+| `by` | string |
+
 ### `printLog`
 
 سابقهٔ هر چاپ: سند، شماره، نسخه، کاغذ، چاپ‌کننده.
@@ -787,14 +1027,27 @@
 | `box` | string |
 | `specs` | object |
 | `pdp` | object |
+| `currency` | string |
+| `costFx` | number |
+| `rate` | number |
+| `extraCost` | number |
 | `compareAt` | number |
 | `qty` | object |
+| `kind` | string |
 | `price` | number |
+| `images` | array |
+| `attrs` | array |
+| `variations` | array |
+| `defaultVar` | string |
 | `cost` | number |
 | `partner` | boolean |
 | `comingSoon` | date-time |
 | `incoming` | string |
 | `ean` | string |
+| `owner` | string |
+| `needsExpiry` | boolean |
+| `irc` | string |
+| `featured` | boolean |
 
 ### `promos`
 
@@ -883,6 +1136,29 @@
 | `by` | string |
 | `at` | date-time |
 
+### `refunds`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `id` | string |
+| `orderId` | string |
+| `customerId` | string |
+| `amount` | number |
+| `source` | string |
+| `dest` | string |
+| `at` | date-time |
+| `by` | string |
+| `status` | string |
+| `via` | string |
+| `account` | string |
+| `sentAt` | date-time |
+| `log` | array |
+| `failWhy` | string |
+| `ref` | string |
+| `doneAt` | date-time |
+
 ### `remote`
 
 ربات تلگرام و فرمان پیامکی.
@@ -904,19 +1180,29 @@
 | `orderId` | string |
 | `customerId` | string |
 | `unitId` | string |
+| `productId` | string |
+| `items` | array |
 | `reason` | string |
 | `note` | string |
+| `photos` | array |
 | `status` | string |
 | `amount` | number |
 | `dest` | string |
+| `refundTo` | object |
+| `method` | string |
+| `shipCostBy` | string |
 | `createdAt` | date-time |
 | `deadline` | date-time |
-| `method` | string |
-| `tracking` | string |
-| `receipt` | object |
 | `events` | array |
-| `photos` | array |
-| `courierName` | string |
+| `tracking` | string |
+| `declaredAt` | date-time |
+| `origShipFee` | number |
+| `receipt` | object |
+| `branch` | string |
+| `returnShipCost` | number |
+| `qcNote` | string |
+| `refund` | object |
+| `cancelledAt` | date-time |
 
 ### `reviewMeta`
 
@@ -946,6 +1232,24 @@
 | `ai` | string |
 | `media` | array |
 
+### `rfqs`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `id` | string |
+| `title` | string |
+| `spec` | string |
+| `qty` | number |
+| `targetToman` | number |
+| `status` | string |
+| `at` | date-time |
+| `by` | string |
+| `quotes` | array |
+| `chosen` | string |
+| `batchId` | string |
+
 ### `roleDefs`
 
 تعریف نقش‌ها و ماژول‌های هر نقش.
@@ -953,12 +1257,17 @@
 | فیلد | نوع |
 |---|---|
 | `super` | object |
+| `cofounder` | object |
+| `assistant` | object |
 | `ops` | object |
 | `simple` | object |
 | `partner` | object |
+| `supplier` | object |
 | `support` | object |
 | `finance` | object |
 | `growth` | object |
+| `branch` | object |
+| `gybuyer` | object |
 | `qc` | object |
 
 ### `rules`
@@ -1068,6 +1377,30 @@
 | `status` | string |
 | `at` | date-time |
 
+### `stock`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `parties` | array |
+| `warehouses` | array |
+| `channels` | array |
+| `agreements` | array |
+| `lots` | array |
+| `sales` | array |
+| `settlements` | array |
+| `codes` | array |
+| `codeRule` | object |
+| `pickRule` | string |
+| `payTerms` | array |
+| `ownerReturns` | array |
+| `targets` | object |
+| `rules` | object |
+| `channelMap` | object |
+| `ext` | array |
+| `manifests` | array |
+
 ### `storeCfg`
 
 هویت فروشگاه، باشگاه مشتریان، قوانین پرداخت، فیدها و کلیدهای API.
@@ -1079,6 +1412,10 @@
 | `social` | object |
 | `loyalty` | object |
 | `checkout` | object |
+| `trade` | object |
+| `fx` | object |
+| `pdp` | object |
+| `returns` | object |
 | `feeds` | object |
 | `apiKeys` | array |
 
@@ -1159,6 +1496,21 @@
 | `synonyms` | array |
 | `sessions` | array |
 | `stories` | array |
+
+### `treasury`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `accounts` | array |
+| `entries` | array |
+| `recurring` | array |
+| `investors` | array |
+| `budgets` | object |
+| `sms` | array |
+| `cap` | number |
+| `feePct` | number |
 
 ### `txns`
 
@@ -1247,16 +1599,48 @@
 | `code` | string |
 | `customerId` | string |
 | `unitId` | string |
+| `productId` | string |
+| `orderId` | string |
 | `type` | string |
 | `months` | number |
 | `status` | string |
+| `reasonKind` | string |
 | `issue` | string |
+| `photos` | array |
+| `contact` | string |
 | `owner` | string |
+| `createdAt` | date-time |
 | `deadline` | date-time |
-| `method` | string |
-| `diagnosis` | string |
-| `resolution` | string |
-| `receipt` | object |
 | `events` | array |
-| `orderId` | string |
+| `shipDeadline` | date-time |
+| `method` | string |
+| `tracking` | string |
+| `declaredAt` | date-time |
+| `defect` | string |
+| `service` | string |
+| `receipt` | object |
+| `repairNote` | string |
 | `back` | object |
+| `rejectReason` | string |
+
+### `wcards`
+
+
+
+| فیلد | نوع |
+|---|---|
+| `code` | string |
+| `unitId` | string |
+| `lineKey` | string |
+| `productId` | string |
+| `customerId` | string |
+| `orderId` | string |
+| `type` | string |
+| `provider` | string |
+| `months` | number |
+| `start` | date-time |
+| `status` | string |
+| `notes` | array |
+| `source` | string |
+| `createdAt` | date-time |
+| `createdBy` | string |

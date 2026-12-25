@@ -1,5 +1,6 @@
 // پروندهٔ مرجوعی و گارانتی سمت مدیریت؛ مراحل، وضعیت‌ها، فیلدها و متن تاریخچه دقیقاً مطابق فیگمای پنل کاربری است
 // تا هر کاری که این‌جا انجام می‌شود همان چیزی را به مشتری نشان دهد که در فیگما طراحی شده است.
+import { brandSms, smsDest, smsMoney, smsName, smsNo, smsText } from '@/shared/lib/sms'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Camera, Check, CircleDollarSign, ClipboardCheck, Inbox, MessageSquareText, PackageSearch, PlayCircle, Truck, Wrench } from 'lucide-react'
@@ -38,17 +39,18 @@ function act(kind: Kind, id: string, fn: (c: C) => void, events: string | string
   if (sms) {
     const c = (kind === 'return' ? getDB().returns : getDB().warranties).find((x) => x.id === id)!
     const cu = getDB().customers.find((x) => x.id === c.customerId)
-    if (cu) sendSms(cu.mobile, `غنیمت: ${sms}`, kind === 'return' ? 'مرجوعی' : 'گارانتی', id, cu.id)
+    if (cu) sendSms(cu.mobile, brandSms(sms), kind === 'return' ? 'مرجوعی' : 'گارانتی', id, cu.id)
   }
 }
 
-export function ReturnCase() { return <CaseView kind="return" /> }
-export function WarrantyCase() { return <CaseView kind="warranty" /> }
+// key: رفتن از یک پرونده به پروندهٔ دیگر، صفحه را از نو می‌سازد تا حالت فرم‌ها جابه‌جا نماند.
+export function ReturnCase() { const { id } = useParams(); return <CaseView key={id} kind="return" /> }
+export function WarrantyCase() { const { id } = useParams(); return <CaseView key={id} kind="warranty" /> }
 
 function CaseView({ kind }: { kind: Kind }) {
   const { id = '' } = useParams(); const d = useDB(); const nav = useNavigate()
   const c = (kind === 'return' ? d.returns : d.warranties).find((x) => x.id === id) as C | undefined
-  const [msg, setMsg] = useState(false)
+  const [msg, setMsg] = useState(false); const [topRef, pastTop] = useScrolledPast<HTMLDivElement>()
   if (!c) return <Page title="پرونده پیدا نشد" back="/admin/returns"><Card><div className="p-6 text-center text-13 text-t2"><p>پرونده‌ای با شمارهٔ <bdi dir="ltr" className="font-mono">{id}</bdi> نیست. شماره را بررسی کنید یا از فهرست مرجوعی و گارانتی پیدایش کنید.</p><Button className="mt-3" onClick={() => history.back()}>بازگشت</Button></div></Card></Page>
   const cu = d.customers.find((x) => x.id === c.customerId)
   const unit = d.units.find((u) => u.id === c.unitId)
@@ -57,7 +59,7 @@ function CaseView({ kind }: { kind: Kind }) {
   const st: Stage = kind === 'return' ? retStage(c) : warStage(c)
   const sms = d.smsLog.filter((s) => s.ref === c.id)
   const label = kind === 'return' ? 'مرجوعی' : 'درخواست مرجوعی گارانتی'
-  const [topRef, pastTop] = useScrolledPast<HTMLDivElement>(); const STEPS_ = kind === 'return' ? RETURN_STEPS : WARRANTY_STEPS
+  const STEPS_ = kind === 'return' ? RETURN_STEPS : WARRANTY_STEPS
 
   return (
     <Page module="returns" back={`/admin/returns${kind === 'warranty' ? '?tab=warranty' : ''}`}
@@ -178,7 +180,7 @@ function ReturnNext({ c }: { c: C }) {
     const late = new Date(c.deadline).getTime() < Date.now()
     return <div className="space-y-4">
       <Info>{inperson ? `مشتری باید کالا را با جعبه، همهٔ متعلقات و کد ${id} تا ${fday(c.deadline)} در ساعات کاری به ${c.branch ?? 'شعبهٔ غنیمت'} تحویل دهد. وقتی آورد، رسید دریافت را همین‌جا ثبت کنید.` : `مشتری باید کالا را با جعبه و همهٔ متعلقات بسته‌بندی کند، کد ${id} را روی بسته بنویسد و تا ${fday(c.deadline)} با ${c.method === 'courier' ? 'پیک' : 'پست'} (پس‌کرایه) به انبار مرجوعی بفرستد و ارسال را در پنل اعلام کند.`}</Info>
-      {inperson ? <ReceiptForm kind="return" c={c} after="return.inspecting" places={[c.branch ?? 'شعبهٔ سعادت‌آباد']} event={(p) => `تحویل حضوری کالا در ${p}؛ بررسی در مرکز کنترل کیفیت آغاز شد.`} sms={`کالای مرجوعی ${id} در شعبه تحویل گرفته شد. نتیجهٔ بررسی حداکثر تا ${fa(ih)} ساعت دیگر اعلام می‌شود.`} />
+      {inperson ? <ReceiptForm kind="return" c={c} after="return.inspecting" places={[c.branch ?? 'شعبهٔ سعادت‌آباد']} event={(p) => `تحویل حضوری کالا در ${p}؛ بررسی در مرکز کنترل کیفیت آغاز شد.`} sms={smsText('return-received', { مرجوعی: id })} />
         : <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <Field label="کد رهگیری مرسوله (اختیاری)" help="اگر مشتری تلفنی خبر داد که فرستاده، به جای او اعلام کنید."><Input className="ltr" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="کد رهگیری پست یا شمارهٔ سفارش پیک" /></Field>
           <div className="flex items-end"><Button variant="primary" icon={<Truck size={16} />} onClick={() => { act('return', id, (x) => { x.status = 'return.in_transit'; x.declaredAt = now(); if (tracking.trim()) x.tracking = tracking.trim() }, `اعلام ارسال کالا (${c.method === 'courier' ? 'پیک' : 'پست'}${tracking.trim() ? `، کد رهگیری ${tracking.trim()}` : ''}) به درخواست مشتری`, `ارسال کالای مرجوعی ${id} ثبت شد. پس از رسیدن بسته به انبار مرجوعی، بررسی کالا آغاز می‌شود.`); toast('ارسال اعلام شد؛ پرونده در راه انبار است.') }}>اعلام ارسال به جای مشتری</Button></div>
@@ -194,7 +196,7 @@ function ReturnNext({ c }: { c: C }) {
 
   if (c.status === 'return.in_transit')
     return <ReceiptForm kind="return" c={c} after="return.inspecting" places={['انبار مرجوعی تهران', 'انبار مرجوعی مهاباد']} event={(p) => `دریافت در ${p}؛ بررسی در مرکز کنترل کیفیت آغاز شد.`}
-      sms={`کالای مرجوعی ${id} به انبار مرجوعی غنیمت رسید و در مرکز کنترل کیفیت در حال بررسی است. نتیجه حداکثر تا ${fa(ih)} ساعت دیگر اعلام می‌شود.`} />
+      sms={smsText('return-received', { مرجوعی: id })} />
 
   if (c.status === 'return.inspecting') {
     const submit = async () => {
@@ -207,7 +209,7 @@ function ReturnNext({ c }: { c: C }) {
         if (!noneOk) x.refund = { amount: total, dest: refundLabel(c), deduct: minus || undefined }
         x.status = needs ? 'return.approved' : next },
         `${fday(now())} · ${text}`,
-        noneOk ? `مرجوعی ${id} رد شد. ${text} کالا تا ۲۴ ساعت آینده دوباره برایتان ارسال می‌شود.` : `مرجوعی ${id} ${allOk ? 'تأیید شد' : 'به‌صورت بخشی تأیید شد'}. مبلغ ${toman(total)} ${minus ? 'پس از کسر هزینهٔ ارسال مرجوعی ' : ''}به ${refundLabel(c)} واریز می‌شود.${!allOk ? ' کالاهای ردشده دوباره برایتان ارسال می‌شوند.' : ''}`)
+        noneOk ? smsText('return-rejected', { مرجوعی: id, شماره‌مرجوعی: smsNo(id) }) : allOk && !minus ? smsText('return-approved', { مرجوعی: id, مقصد: smsDest(refundLabel(c)) }) : `مرجوعی ${id} ${allOk ? 'تأیید شد' : 'به‌صورت بخشی تأیید شد'}. مبلغ ${toman(total)} ${minus ? 'پس از کسر هزینهٔ ارسال مرجوعی ' : ''}به ${refundLabel(c)} واریز می‌شود.${!allOk ? ' کالاهای ردشده دوباره برایتان ارسال می‌شوند.' : ''}`)
       toast(needs ? 'نتیجه ثبت شد؛ مبلغ بالای سقف است و به تأیید نفر دوم رفت.' : 'نتیجه ثبت شد و به مشتری اعلام شد.')
     }
     return <div className="space-y-4">
@@ -341,9 +343,9 @@ function WarrantyNext({ c }: { c: C }) {
       {blocked && <Info tone="warning">موردی خارج از پوشش علامت خورده است؛ معمولاً درخواست با ذکر دلیل رد می‌شود.</Info>}
       <Field label="مهلت ارسال کالا پس از تأیید" help="مشتری روش ارسال (تحویل حضوری، پست پیشتاز پس‌کرایه یا پیک) را خودش انتخاب می‌کند."><Segmented value={days} onChange={setDays} options={[['3', '۳ روز'], ['5', '۵ روز'], ['7', '۷ روز']]} /></Field>
       <div className="flex flex-wrap gap-2">
-        <Button variant="primary" disabled={cs?.status === 'expired' || cs?.status === 'invalid'} icon={<Check size={16} />} onClick={() => { const dl = plusDays(Number(days)); act('warranty', id, (x) => { x.status = 'warranty.approved'; x.shipDeadline = dl; x.deadline = dl }, 'تأیید درخواست و درخواست ارسال کالا از طرف غنیمت', `درخواست ${id} تأیید شد؛ ایراد اعلام‌شده تحت پوشش گارانتی است. کالا را تا ${fday(dl)} برای غنیمت بفرستید. روش و نشانی در پنل شماست.`); toast('تأیید شد و مهلت ارسال برای مشتری پیامک شد.') }}>تأیید و درخواست ارسال کالا</Button>
+        <Button variant="primary" disabled={cs?.status === 'expired' || cs?.status === 'invalid'} icon={<Check size={16} />} onClick={() => { const dl = plusDays(Number(days)); act('warranty', id, (x) => { x.status = 'warranty.approved'; x.shipDeadline = dl; x.deadline = dl }, 'تأیید درخواست و درخواست ارسال کالا از طرف غنیمت', smsText('warranty-approved', { گارانتی: id, شماره‌گارانتی: smsNo(id) })); toast('تأیید شد و مهلت ارسال برای مشتری پیامک شد.') }}>تأیید و درخواست ارسال کالا</Button>
         <Button onClick={async () => { const w = await askReason({ kind: 'warranty', ref: id, status: 'نیازمند مدارک بیشتر', title: 'چه مدرک یا توضیحی لازم است؟' }); if (w) act('warranty', id, () => {}, `درخواست مدارک بیشتر: ${w}`, `برای بررسی درخواست ${id} لطفاً ${w} را در پنل ثبت کنید.`) }}>درخواست مدارک بیشتر</Button>
-        <Button variant="danger" onClick={async () => { const w = await askReason({ kind: 'warranty', ref: id, status: 'رد درخواست', title: `دلیل رد ${id} (برای مشتری نمایش داده می‌شود)` }); if (w) act('warranty', id, (x) => { x.status = 'warranty.rejected'; x.rejectReason = w }, 'رد درخواست با ذکر دلیل', `درخواست مرجوعی گارانتی ${id} رد شد. دلیل: ${w}`) }}>رد درخواست با ذکر دلیل</Button>
+        <Button variant="danger" onClick={async () => { const w = await askReason({ kind: 'warranty', ref: id, status: 'رد درخواست', title: `دلیل رد ${id} (برای مشتری نمایش داده می‌شود)` }); if (w) act('warranty', id, (x) => { x.status = 'warranty.rejected'; x.rejectReason = w }, 'رد درخواست با ذکر دلیل', smsText('warranty-rejected', { گارانتی: id, شماره‌گارانتی: smsNo(id) })) }}>رد درخواست با ذکر دلیل</Button>
       </div>
     </div>
   }
@@ -463,7 +465,7 @@ function RefundForm({ kind, c, amount, fixedDest, done, pre, extra }: { kind: Ki
     }, { action: 'بازگشت وجه', target: c.id, after: `${toman(amount)} · ${dest}` })
     act(kind, c.id, (x) => { extra?.(x); x.status = done; x.refund = { ...(x.refund ?? { amount }), amount, dest, ref: r, at: now(), by: me() } },
       [...(pre ? [pre] : []), kind === 'warranty' ? 'واریز مبلغ و بستن درخواست' : `${fday(now())} · ${toman(amount)} به ${dest} واریز شد.`],
-      `مبلغ ${toman(amount)} بابت ${kind === 'return' ? 'مرجوعی' : 'درخواست'} ${c.id} ${wallet ? 'به کیف پول غنیمت شما واریز شد و آمادهٔ خرید است' : `به ${dest} واریز شد. شمارهٔ پیگیری بازپرداخت: ${r}`}.`)
+      kind === 'return' ? smsText('return-refunded', { نام: smsName(getDB().customers.find((z) => z.id === c.customerId)?.name), مبلغ: smsMoney(amount), مقصد: smsDest(dest), مرجوعی: c.id }) : `مبلغ ${toman(amount)} بابت درخواست ${c.id} ${wallet ? 'به کیف پول غنیمت شما واریز شد و آمادهٔ خرید است' : `به ${dest} واریز شد. شمارهٔ پیگیری بازپرداخت: ${r}`}.`)
     toast('واریز ثبت شد و مشتری خبردار شد.')
   }
   return <div className="space-y-3 rounded-lg border border-line bg-surface p-3">

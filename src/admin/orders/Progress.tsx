@@ -1,3 +1,4 @@
+import { smsNo, smsText } from '@/shared/lib/sms'
 import { useState } from 'react'
 import { Check, Truck } from 'lucide-react'
 import { Button, cx, Field, Input, Select } from '@/shared/ui/base'
@@ -46,7 +47,7 @@ export function CustomerProgress({ o, s }: { o: Order; s: Shipment }) {
     if (o.pay === 'کارت به کارت' && rc?.status !== 'تطبیق شد') return toast('رسید کارت به کارت این سفارش هنوز با واریز بانک تطبیق نشده است؛ ارسال قفل است.', { tone: 'err' })
     const plate = plateOf(f)
     mutate((x) => { const sh = x.orders.find((y) => y.id === o.id)!.shipments.find((y) => y.id === s.id)!; sh.courier = { ...(sh.courier ?? { vehicle: 'موتور', eta: 30, code: '', cost: 0 }), vehicle: f.veh, name: f.name, phone: f.phone, plate, company: f.company } as Shipment['courier']; if (f.url.trim()) sh.trackingUrl = f.url.trim(); if (stepOf(sh) < 2) sh.status = 'ship.handed'; rollShipped(x.orders.find((y) => y.id === o.id)!) }, { action: 'ثبت مأمور ارسال و پلاک', target: s.id, after: plate })
-    if (c) sendSms(c.mobile, `غنیمت: مرسولهٔ ${s.id} در راه است. ${f.company}: ${f.name}، پلاک ${plate}.${f.url.trim() ? ` رصد زنده: ${f.url.trim()}` : ''}`, 'وضعیت سفارش', o.id, c.id)
+    if (c) sendSms(c.mobile, smsText('courier', { شماره: smsNo(o.id) }), 'وضعیت سفارش', o.id, c.id)
     setEdit(false); toast('مأمور ارسال ثبت شد؛ نوار پیشرفت مشتری روی «در حال ارسال» رفت و پیامک ارسال شد.')
   }
   return (
@@ -102,7 +103,7 @@ function PostTracking({ open, onClose, o, s }: { open: boolean; onClose: () => v
     if (!/^[\dA-Za-z-]{6,30}$/.test(f.code.trim())) return toast('کد رهگیری معتبر نیست (۶ تا ۳۰ رقم یا حرف).', { tone: 'err' })
     const url = f.url.trim() || auto(f.carrier, f.code.trim())
     mutate((x) => { const sh = x.orders.find((y) => y.id === o.id)!.shipments.find((y) => y.id === s.id)!; sh.tracking = f.code.trim(); sh.trackingUrl = url; sh.trackingCarrier = f.carrier; if (['ship.pending', 'ship.picking', 'ship.packed', 'ship.handed'].includes(sh.status)) sh.status = 'ship.in_transit'; rollShipped(x.orders.find((y) => y.id === o.id)!) }, { action: 'ثبت کد رهگیری پستی', target: s.id, after: f.code })
-    if (c) sendSms(c.mobile, `غنیمت: مرسولهٔ ${s.id} با ${f.carrier} ارسال شد. کد رهگیری: ${f.code.trim()}${url ? ` · ${url}` : ''}`, 'وضعیت سفارش', o.id, c.id)
+    if (c) sendSms(c.mobile, /پست/.test(f.carrier) ? smsText('post-tracking', { رهگیری: f.code.trim() }) : `غنیمت: مرسولهٔ ${s.id} با ${f.carrier} ارسال شد. کد رهگیری: ${f.code.trim()}${url ? ` · ${url}` : ''}`, 'وضعیت سفارش', o.id, c.id)
     toast('کد رهگیری ثبت شد؛ سفارش «ارسال‌شده» شد، گام بعدی «تحویل» است و لینک رهگیری برای مشتری پیامک شد.'); onClose()
   }
   return (

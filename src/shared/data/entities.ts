@@ -1,4 +1,5 @@
 // موجودیت‌های قابل تعریف بدون توسعه‌دهنده (بخش ۵.۱۱-ب). هرکدام با EntityManager ایجاد، ویرایش، کپی، بایگانی و حذف می‌شوند.
+import { SMS_TEMPLATES } from './smsTemplates'
 export type Rec = { id: string; [k: string]: any }
 const now = Date.now()
 const d = (days: number) => new Date(now + days * 864e5).toISOString().slice(0, 10)
@@ -69,10 +70,8 @@ export const makeEntities = (): Record<string, Rec[]> => ({
     { id: 'pc2', name: 'یلدای هدفون', type: 'تخفیف دسته', discount: 8, products: 'دستهٔ هدفون', start: d(35), end: d(42), cap: 0, active: false },
   ],
   templates: [
-    { id: 'tp1', name: 'ثبت سفارش', channel: 'پیامک', text: 'غنیمت | سفارش {شماره_سفارش} ثبت شد. پیگیری: {لینک}', approved: true },
-    { id: 'tp2', name: 'تحویل به پیک', channel: 'پیامک', text: 'غنیمت | سفارش {شماره_سفارش} دست پیک است. رصد: {لینک}', approved: true },
-    { id: 'tp3', name: 'کد رهگیری پست', channel: 'پیامک', text: 'غنیمت | مرسوله {شماره_مرسوله} با کد {کد_رهگیری} به پست تحویل شد.', approved: true },
-    { id: 'tp4', name: 'یلدای هدفون', channel: 'پیامک', text: 'غنیمت | {نام} عزیز، هدفون‌ها تا {درصد} تخفیف دارند. {لینک} لغو۱۱', approved: false },
+    ...structuredClone(SMS_TEMPLATES),
+    { id: 'tp4', name: 'یلدای هدفون', channel: 'پیامک', group: 'بازاریابی و تبلیغات', when: 'شروع کمپین یلدا', kind: 'فروش', text: 'غنیمت | {نام} عزیز، هدفون‌ها تا {درصد} تخفیف دارند. {لینک} لغو۱۱', approved: false },
   ],
   campaigns: [
     { id: 'cp1', name: 'بازگشت مشتریان خفته', audience: 'در خطر ریزش', channel: 'پیامک + بله', code: 'BACK8', send: d(1), status: 'زمان‌بندی‌شده', reach: 240 },

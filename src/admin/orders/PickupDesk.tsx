@@ -1,3 +1,4 @@
+import { pickupReadySms, smsDay, smsText } from '@/shared/lib/sms'
 import { useRef, useState } from 'react'
 import { OtherUpload } from '@/shared/ui/upload'
 import { useNavigate } from 'react-router-dom'
@@ -31,7 +32,7 @@ export function PickupDesk() {
   const pk = hand; const needCode = !!d.delivery.pickup.showCode && !!hand && /^\d{4,6}$/.test(hand.code)
   const name = (id: string) => d.customers.find((c) => c.id === id)?.name ?? id
   const set = (id: string, patch: Partial<Pickup>, action: string) => mutate((x) => { Object.assign(x.pickups.find((p) => p.id === id)!, patch) }, { action, target: id })
-  const ready = (p: Pickup) => { if (shipBlocked(p.orderId)) return; mutate((x) => { const o = x.orders.find((y) => y.id === p.orderId); if (o) { o.status = 'order.pickup_ready'; o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method)) sh.status = 'ship.pickup_ready' }) } }); set(p.id, { status: 'ready', readyAt: new Date().toISOString() }, 'آماده شدن سفارش حضوری'); const c = d.customers.find((x) => x.id === p.customerId); if (c) sendSms(c.mobile, d.delivery.templates.pickupReady.replace('{سفارش}', p.orderId).replace('{شعبه}', p.branch).replace('{زمان}', p.window).replace(/\s*کد تحویل: \{کد\}[^.]*\.?/, d.delivery.pickup.showCode ? ` کد تحویل: ${p.code}؛ این کد را فقط در شعبه اعلام کنید.` : '').replace('{کد}', p.code), 'دریافت حضوری', p.orderId, c.id); toast('سفارش آمادهٔ تحویل شد و پیامک برای مشتری ارسال شد.') }
+  const ready = (p: Pickup) => { if (shipBlocked(p.orderId)) return; mutate((x) => { const o = x.orders.find((y) => y.id === p.orderId); if (o) { o.status = 'order.pickup_ready'; o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method)) sh.status = 'ship.pickup_ready' }) } }); set(p.id, { status: 'ready', readyAt: new Date().toISOString() }, 'آماده شدن سفارش حضوری'); const c = d.customers.find((x) => x.id === p.customerId); if (c) sendSms(c.mobile, pickupReadySms(p), 'دریافت حضوری', p.orderId, c.id); toast('سفارش آمادهٔ تحویل شد و پیامک برای مشتری ارسال شد.') }
   const done = () => { if (!hand) return; if (shipBlocked(hand.orderId)) return; if (!f.receiver.trim()) return toast('نام تحویل‌گیرنده را بنویسید.', { tone: 'err' }); if (needCode && !f.noCode && toEn(f.code) !== hand.code) return toast(f.code ? 'کد تحویل درست نیست.' : 'کد تحویلی را که مشتری نشان می‌دهد وارد کنید.', { tone: 'err' }); if (needCode && f.noCode && toEn(f.receiverId).length !== 10) return toast('بدون کد، کد ملی ۱۰ رقمی تحویل‌گیرنده را وارد کنید.', { tone: 'err' }); if (!f.receipt) return toast('عکس رسید امضاشده را بگیرید تا بایگانی شود.', { tone: 'err' })
     set(hand.id, { status: 'handed', receiver: f.receiver, receiverId: f.receiverId, relation: f.relation, receipt: f.receipt, handedAt: new Date().toISOString(), by: currentUser()?.name ?? 'شما' }, 'تحویل حضوری با رسید'); mutate((x) => { const o = x.orders.find((y) => y.id === hand.orderId); if (o) { o.status = 'order.delivered'; o.deliveredAt = new Date().toISOString(); o.shipments.forEach((sh) => { if (/حضوری/.test(sh.method)) sh.status = 'ship.delivered' }) } }); setHand(null); toast('تحویل ثبت شد؛ رسید امضاشده بایگانی شد و سفارش «تحویل‌شده» شد.') }
   const viewP = P.find((p) => p.id === view)
@@ -141,7 +142,7 @@ function PickupWaiting({ p }: { p: Pickup }) {
       </dl>
       <div className="mt-3 flex flex-wrap gap-2">
         {ready ? <Button size="sm" variant="primary" icon={<KeyRound size={13} />} onClick={() => setHand(true)}>مشتری آمد: تحویل با کد</Button> : <Button size="sm" variant="primary" onClick={() => nav('/admin/orders?tab=pickup')}>آماده شد؟ از میز تحویل پیامک بدهید</Button>}
-        {ready && c && <Button size="sm" icon={<MessageSquareText size={13} />} onClick={() => { sendSms(c.mobile, d.delivery.templates.pickupReminder.replace('{سفارش}', p.orderId).replace('{مهلت}', new Date(p.deadline).toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' })).replace('{شعبه}', p.branch), 'یادآوری دریافت حضوری', p.orderId, c.id); toast('پیامک یادآوری برای مشتری ارسال شد.') }}>یادآوری پیامکی</Button>}
+        {ready && c && <Button size="sm" icon={<MessageSquareText size={13} />} onClick={() => { sendSms(c.mobile, smsText('pickup-reminder', { سفارش: p.orderId, مهلت: smsDay(p.deadline) }), 'یادآوری دریافت حضوری', p.orderId, c.id); toast('پیامک یادآوری برای مشتری ارسال شد.') }}>یادآوری پیامکی</Button>}
       </div>
     </div>
       <PickupHandover orderId={p.orderId} customerId={p.customerId} items={p.items} open={hand} onClose={() => setHand(false)} />

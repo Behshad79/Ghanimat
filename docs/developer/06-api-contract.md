@@ -103,16 +103,16 @@
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
 | کپی کالا | [41](../../src/admin/catalog/Catalog.tsx#L41) |
-| انتقال کالا به سطل بازیافت | [46](../../src/admin/catalog/Catalog.tsx#L46) |
-| تعدیل موجودی | [77](../../src/admin/catalog/Catalog.tsx#L77) |
-| ویرایش واحد | [88](../../src/admin/catalog/Catalog.tsx#L88) |
-| تغییر وضعیت فروش واحد | [121](../../src/admin/catalog/Catalog.tsx#L121) |
-| انتقال واحد به سطل بازیافت | [123](../../src/admin/catalog/Catalog.tsx#L123) |
-| انتشار گروهی | [163](../../src/admin/catalog/Catalog.tsx#L163) |
-| توقف فروش گروهی | [164](../../src/admin/catalog/Catalog.tsx#L164) |
-| حذف گروهی کالا | [166](../../src/admin/catalog/Catalog.tsx#L166) |
-| چاپ برچسب کالا | [285](../../src/admin/catalog/Catalog.tsx#L285) |
-| حذف دائمی | [306](../../src/admin/catalog/Catalog.tsx#L306) |
+| انتقال کالا به سطل بازیافت | [47](../../src/admin/catalog/Catalog.tsx#L47) |
+| تعدیل موجودی | [78](../../src/admin/catalog/Catalog.tsx#L78) |
+| ویرایش واحد | [89](../../src/admin/catalog/Catalog.tsx#L89) |
+| تغییر وضعیت فروش واحد | [122](../../src/admin/catalog/Catalog.tsx#L122) |
+| انتقال واحد به سطل بازیافت | [124](../../src/admin/catalog/Catalog.tsx#L124) |
+| انتشار گروهی | [164](../../src/admin/catalog/Catalog.tsx#L164) |
+| توقف فروش گروهی | [165](../../src/admin/catalog/Catalog.tsx#L165) |
+| حذف گروهی کالا | [167](../../src/admin/catalog/Catalog.tsx#L167) |
+| چاپ برچسب کالا | [286](../../src/admin/catalog/Catalog.tsx#L286) |
+| حذف دائمی | [307](../../src/admin/catalog/Catalog.tsx#L307) |
 ### `src/admin/catalog/Choices.tsx` — ماژول `products`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -206,7 +206,7 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تغییر دستی امتیاز باشگاه | [128](../../src/admin/customer/Customer360.tsx#L128) |
+| تغییر دستی امتیاز باشگاه | [129](../../src/admin/customer/Customer360.tsx#L129) |
 ### `src/admin/cx/Calls.tsx` — ماژول `cx`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -235,13 +235,13 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| بررسی گزارش دیدگاه: بدون مشکل | [29](../../src/admin/cx/ReviewExtras.tsx#L29) |
-| حذف دیدگاه گزارش‌شده | [30](../../src/admin/cx/ReviewExtras.tsx#L30) |
-| حذف پاسخ رسمی دیدگاه | [33](../../src/admin/cx/ReviewExtras.tsx#L33) |
-| پاسخ رسمی به دیدگاه | [34](../../src/admin/cx/ReviewExtras.tsx#L34) |
-| حذف پاسخ | [62](../../src/admin/cx/ReviewExtras.tsx#L62) |
-| پاسخ کارشناس به پرسش | [64](../../src/admin/cx/ReviewExtras.tsx#L64) |
-| پرسیدن از خریداران قبلی | [65](../../src/admin/cx/ReviewExtras.tsx#L65) |
+| بررسی گزارش دیدگاه: بدون مشکل | [30](../../src/admin/cx/ReviewExtras.tsx#L30) |
+| حذف دیدگاه گزارش‌شده | [31](../../src/admin/cx/ReviewExtras.tsx#L31) |
+| حذف پاسخ رسمی دیدگاه | [34](../../src/admin/cx/ReviewExtras.tsx#L34) |
+| پاسخ رسمی به دیدگاه | [35](../../src/admin/cx/ReviewExtras.tsx#L35) |
+| حذف پاسخ | [63](../../src/admin/cx/ReviewExtras.tsx#L63) |
+| پاسخ کارشناس به پرسش | [65](../../src/admin/cx/ReviewExtras.tsx#L65) |
+| پرسیدن از خریداران قبلی | [66](../../src/admin/cx/ReviewExtras.tsx#L66) |
 ### `src/admin/cx/TicketExtras.tsx` — ماژول `cx`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -376,12 +376,12 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| اعلام کمبود تأمین به مشتری | [112](../../src/admin/orders/Decision.tsx#L112) |
+| اعلام کمبود تأمین به مشتری | [113](../../src/admin/orders/Decision.tsx#L113) |
 ### `src/admin/orders/DeliverConfirm.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ثبت تحویل به مشتری | [34](../../src/admin/orders/DeliverConfirm.tsx#L34) |
+| ثبت تحویل به مشتری | [36](../../src/admin/orders/DeliverConfirm.tsx#L36) |
 ### `src/admin/orders/Handover.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -403,8 +403,8 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ارسال گزینه‌های جایگزین به مشتری | [34](../../src/admin/orders/OrderEvents.tsx#L34) |
-| تغییر مقصد بازگشت وجه به کیف پول | [122](../../src/admin/orders/OrderEvents.tsx#L122) |
+| ارسال گزینه‌های جایگزین به مشتری | [35](../../src/admin/orders/OrderEvents.tsx#L35) |
+| تغییر مقصد بازگشت وجه به کیف پول | [123](../../src/admin/orders/OrderEvents.tsx#L123) |
 ### `src/admin/orders/OrderTools.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -422,20 +422,20 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| تحویل حضوری با امضای فرم | [180](../../src/admin/orders/PickupDesk.tsx#L180) |
+| تحویل حضوری با امضای فرم | [181](../../src/admin/orders/PickupDesk.tsx#L181) |
 ### `src/admin/orders/Progress.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ثبت مأمور ارسال و پلاک | [48](../../src/admin/orders/Progress.tsx#L48) |
-| ثبت کد رهگیری پستی | [104](../../src/admin/orders/Progress.tsx#L104) |
-| تغییر روش ارسال | [129](../../src/admin/orders/Progress.tsx#L129) |
+| ثبت مأمور ارسال و پلاک | [49](../../src/admin/orders/Progress.tsx#L49) |
+| ثبت کد رهگیری پستی | [105](../../src/admin/orders/Progress.tsx#L105) |
+| تغییر روش ارسال | [130](../../src/admin/orders/Progress.tsx#L130) |
 ### `src/admin/orders/Refunds.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| حذف پروندهٔ بازگشت وجه | [68](../../src/admin/orders/Refunds.tsx#L68) |
-| واریز بازگشت وجه به کیف پول | [83](../../src/admin/orders/Refunds.tsx#L83) |
+| حذف پروندهٔ بازگشت وجه | [69](../../src/admin/orders/Refunds.tsx#L69) |
+| واریز بازگشت وجه به کیف پول | [84](../../src/admin/orders/Refunds.tsx#L84) |
 ### `src/admin/orders/ReturnTools.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -446,7 +446,7 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ثبت مرسوله در تاپین | [43](../../src/admin/orders/Tapin.tsx#L43) |
+| ثبت مرسوله در تاپین | [44](../../src/admin/orders/Tapin.tsx#L44) |
 ### `src/admin/pages/Catalog.tsx` — ماژول `(چند ماژول)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -464,31 +464,31 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| جابه‌جایی بلوک خانه | [35](../../src/admin/pages/Insights.tsx#L35) |
-| ذخیرهٔ نوار بالا | [45](../../src/admin/pages/Insights.tsx#L45) |
-| ساخت نسخهٔ تازهٔ متن حقوقی | [50](../../src/admin/pages/Insights.tsx#L50) |
-| تأیید حقوقی متن | [50](../../src/admin/pages/Insights.tsx#L50) |
-| نوشتن توضیح متا با AI | [65](../../src/admin/pages/Insights.tsx#L65) |
-| رفع خطای سئو | [66](../../src/admin/pages/Insights.tsx#L66) |
-| ساخت بریف محتوا | [68](../../src/admin/pages/Insights.tsx#L68) |
-| ساخت کمپین | [89](../../src/admin/pages/Insights.tsx#L89) |
-| اعمال نسخهٔ برنده | [111](../../src/admin/pages/Insights.tsx#L111) |
-| افزودن ویجت به داشبورد | [132](../../src/admin/pages/Insights.tsx#L132) |
-| زمان‌بندی گزارش | [132](../../src/admin/pages/Insights.tsx#L132) |
-| تغییر سطح خودمختاری AI | [144](../../src/admin/pages/Insights.tsx#L144) |
+| جابه‌جایی بلوک خانه | [37](../../src/admin/pages/Insights.tsx#L37) |
+| ذخیرهٔ نوار بالا | [47](../../src/admin/pages/Insights.tsx#L47) |
+| ساخت نسخهٔ تازهٔ متن حقوقی | [52](../../src/admin/pages/Insights.tsx#L52) |
+| تأیید حقوقی متن | [52](../../src/admin/pages/Insights.tsx#L52) |
+| نوشتن توضیح متا با AI | [67](../../src/admin/pages/Insights.tsx#L67) |
+| رفع خطای سئو | [68](../../src/admin/pages/Insights.tsx#L68) |
+| ساخت بریف محتوا | [70](../../src/admin/pages/Insights.tsx#L70) |
+| ساخت کمپین | [91](../../src/admin/pages/Insights.tsx#L91) |
+| اعمال نسخهٔ برنده | [113](../../src/admin/pages/Insights.tsx#L113) |
+| افزودن ویجت به داشبورد | [134](../../src/admin/pages/Insights.tsx#L134) |
+| زمان‌بندی گزارش | [134](../../src/admin/pages/Insights.tsx#L134) |
+| تغییر سطح خودمختاری AI | [146](../../src/admin/pages/Insights.tsx#L146) |
 ### `src/admin/pages/Ops.tsx` — ماژول `(چند ماژول)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| اصلاح موجودی طبق سایت شریک | [89](../../src/admin/pages/Ops.tsx#L89) |
-| بازنشستگی ارائه‌دهنده | [153](../../src/admin/pages/Ops.tsx#L153) |
-| تست اتصال | [162](../../src/admin/pages/Ops.tsx#L162) |
-| تغییر پیش‌فرض | [163](../../src/admin/pages/Ops.tsx#L163) |
-| فعال‌سازی ارائه‌دهنده | [164](../../src/admin/pages/Ops.tsx#L164) |
-| افزودن ارائه‌دهنده | [169](../../src/admin/pages/Ops.tsx#L169) |
-| توقف موقت ارائه‌دهنده | [173](../../src/admin/pages/Ops.tsx#L173) |
-| الحاق کد رهگیری با اسکن | [284](../../src/admin/pages/Ops.tsx#L284) |
-| ثبت کد رهگیری از فایل باجه | [313](../../src/admin/pages/Ops.tsx#L313) |
+| اصلاح موجودی طبق سایت شریک | [90](../../src/admin/pages/Ops.tsx#L90) |
+| بازنشستگی ارائه‌دهنده | [154](../../src/admin/pages/Ops.tsx#L154) |
+| تست اتصال | [163](../../src/admin/pages/Ops.tsx#L163) |
+| تغییر پیش‌فرض | [164](../../src/admin/pages/Ops.tsx#L164) |
+| فعال‌سازی ارائه‌دهنده | [165](../../src/admin/pages/Ops.tsx#L165) |
+| افزودن ارائه‌دهنده | [170](../../src/admin/pages/Ops.tsx#L170) |
+| توقف موقت ارائه‌دهنده | [174](../../src/admin/pages/Ops.tsx#L174) |
+| الحاق کد رهگیری با اسکن | [285](../../src/admin/pages/Ops.tsx#L285) |
+| ثبت کد رهگیری از فایل باجه | [314](../../src/admin/pages/Ops.tsx#L314) |
 ### `src/admin/pages/Orders.tsx` — ماژول `(چند ماژول)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -496,12 +496,12 @@
 | تخصیص سفارش به انباردار | [120](../../src/admin/pages/Orders.tsx#L120) |
 | الحاق کد رهگیری | [141](../../src/admin/pages/Orders.tsx#L141) |
 | ثبت پیک با لینک | [162](../../src/admin/pages/Orders.tsx#L162) |
-| لغو مرسوله | [210](../../src/admin/pages/Orders.tsx#L210) |
-| درخواست بازگشت وجه | [218](../../src/admin/pages/Orders.tsx#L218) |
-| بازگشت وجه | [219](../../src/admin/pages/Orders.tsx#L219) |
-| تأیید سفارش مشکوک | [282](../../src/admin/pages/Orders.tsx#L282) |
-| یادداشت داخلی | [348](../../src/admin/pages/Orders.tsx#L348) |
-| ساخت تیکت | [358](../../src/admin/pages/Orders.tsx#L358) |
+| لغو مرسوله | [213](../../src/admin/pages/Orders.tsx#L213) |
+| درخواست بازگشت وجه | [221](../../src/admin/pages/Orders.tsx#L221) |
+| بازگشت وجه | [222](../../src/admin/pages/Orders.tsx#L222) |
+| تأیید سفارش مشکوک | [283](../../src/admin/pages/Orders.tsx#L283) |
+| یادداشت داخلی | [349](../../src/admin/pages/Orders.tsx#L349) |
+| ساخت تیکت | [359](../../src/admin/pages/Orders.tsx#L359) |
 ### `src/admin/pages/Org.tsx` — ماژول `(چند ماژول)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -565,8 +565,8 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| توضیح شعبه دربارهٔ نظر مشتری | [106](../../src/admin/partner/PartnerOps.tsx#L106) |
-| ثبت کالای تازهٔ شعبه برای تأیید | [157](../../src/admin/partner/PartnerOps.tsx#L157) |
+| توضیح شعبه دربارهٔ نظر مشتری | [107](../../src/admin/partner/PartnerOps.tsx#L107) |
+| ثبت کالای تازهٔ شعبه برای تأیید | [158](../../src/admin/partner/PartnerOps.tsx#L158) |
 ### `src/admin/partner/PartnersAdmin.tsx` — ماژول `partners`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -679,12 +679,12 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| نتیجهٔ بازرسی مرجوعی | [205](../../src/admin/returns/Case.tsx#L205) |
-| تأیید بازگشت وجه | [241](../../src/admin/returns/Case.tsx#L241) |
-| ارسال مجدد کالای ردشدهٔ مرجوعی | [267](../../src/admin/returns/Case.tsx#L267) |
-| تعویض واحد گارانتی | [406](../../src/admin/returns/Case.tsx#L406) |
-| دریافت واحد مرجوعی | [435](../../src/admin/returns/Case.tsx#L435) |
-| بازگشت وجه | [463](../../src/admin/returns/Case.tsx#L463) |
+| نتیجهٔ بازرسی مرجوعی | [207](../../src/admin/returns/Case.tsx#L207) |
+| تأیید بازگشت وجه | [243](../../src/admin/returns/Case.tsx#L243) |
+| ارسال مجدد کالای ردشدهٔ مرجوعی | [269](../../src/admin/returns/Case.tsx#L269) |
+| تعویض واحد گارانتی | [408](../../src/admin/returns/Case.tsx#L408) |
+| دریافت واحد مرجوعی | [437](../../src/admin/returns/Case.tsx#L437) |
+| بازگشت وجه | [465](../../src/admin/returns/Case.tsx#L465) |
 ### `src/admin/returns/Warranty.tsx` — ماژول `returns`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
@@ -891,7 +891,7 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| انتقال به سطل بازیافت | [39](../../src/shared/ui/entity.tsx#L39) |
+| انتقال به سطل بازیافت | [41](../../src/shared/ui/entity.tsx#L41) |
 ### `src/shared/ui/exportDialog.tsx` — ماژول `(مشترک)`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

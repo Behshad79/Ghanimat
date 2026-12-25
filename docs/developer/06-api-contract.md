@@ -381,7 +381,7 @@
 
 | عملیات (ثبت در لاگ ممیزی) | خط |
 |---|---|
-| ثبت تحویل به مشتری | [36](../../src/admin/orders/DeliverConfirm.tsx#L36) |
+| ثبت تحویل به مشتری | [35](../../src/admin/orders/DeliverConfirm.tsx#L35) |
 ### `src/admin/orders/Handover.tsx` — ماژول `orders`
 
 | عملیات (ثبت در لاگ ممیزی) | خط |

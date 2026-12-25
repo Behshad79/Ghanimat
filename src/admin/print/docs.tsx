@@ -309,7 +309,7 @@ export function PickupHandoverForm({ o, f, opts }: { o: Order; f: PickupFormFiel
         <tr className="bg-[#f1f2f7]">{['ردیف', 'کالا', 'تعداد', 'سالم و کامل'].map((h) => <th key={h} className="border border-black p-[1.2mm] font-bold">{h}</th>)}</tr>
         {list.map((it, i) => <tr key={i}><td className="border border-black p-[1.2mm] text-center">{fa(i + 1)}</td><td className="border border-black p-[1.2mm]">{d.products.find((p) => p.id === it.productId)?.title ?? it.productId}</td><td className="border border-black p-[1.2mm] text-center">{fa(it.qty)}</td><td className="border border-black p-[1.2mm] text-center"><span className="inline-block size-[3.6mm] border border-black" /></td></tr>)}
       </tbody></table>
-      <p className="mt-[3mm] text-[8.5pt] leading-6">اینجانب کالاهای بالا را در شعبهٔ غنیمت دیدم و سالم، کامل و مطابق سفارش تحویل گرفتم. برگهٔ گارانتی و فاکتور همراه کالاست. حق انصراف از خرید طبق قوانین فروشگاه تا ۷ روز کاری محفوظ است.</p>
+      <p className="mt-[3mm] text-[8.5pt] leading-6">اینجانب کالاهای بالا را در شعبهٔ غنیمت دیدم و سالم، کامل و مطابق سفارش تحویل گرفتم. برگهٔ گارانتی و فاکتور همراه کالاست. حقوق خریدار طبق قوانین فروشگاه محفوظ است.</p>
       <div className="mt-[6mm] grid grid-cols-2 gap-[6mm] text-[8.5pt]">
         <div className="rounded border border-black p-[2mm]"><p className="font-bold">امضا و تاریخ تحویل‌گیرنده</p><div style={{ height: '18mm' }} /></div>
         <div className="rounded border border-black p-[2mm]"><p className="font-bold">نام و امضای کارمند تحویل‌دهنده</p><p className="mt-[1mm]">{f.by}</p><div style={{ height: '13mm' }} /></div>

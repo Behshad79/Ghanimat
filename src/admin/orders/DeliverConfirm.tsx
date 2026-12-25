@@ -1,6 +1,5 @@
-import { returnDeadline } from '@/shared/lib/returnWindow'
 // ثبت «تحویل به مشتری» (نه تحویل به پیک): دستی با زمان و تحویل‌گیرنده، یا خودکار از استعلام کد رهگیری پست/تیپاکس و سرویس پیک
-import { smsDay, smsName, smsText } from '@/shared/lib/sms'
+import { smsName, smsText } from '@/shared/lib/sms'
 import { useState } from 'react'
 import { CheckCircle2, PackageCheck, RefreshCw, Search } from 'lucide-react'
 import { Badge, Button, Field, Input, Segmented } from '@/shared/ui/base'
@@ -34,7 +33,7 @@ export function DeliverConfirm({ o, sid }: { o: Order; sid: string }) {
     mutate((x) => { const oo = x.orders.find((y) => y.id === o.id)!; const sh = oo.shipments.find((y) => y.id === sid)! as typeof s & Record<string, any>
       sh.status = 'ship.delivered'; sh.deliveredAt = when; sh.deliveredTo = { name: who, relation: rel, note: note || undefined }; sh.deliveredVia = via
       if (oo.shipments.every((y) => ['ship.delivered', 'ship.cancelled'].includes(y.status))) { oo.status = 'order.delivered'; oo.deliveredAt = when } }, { action: 'ثبت تحویل به مشتری', target: sid, after: `${via} · ${who} (${rel}) · ${new Date(when).toLocaleString('fa-IR')}` })
-    if (c) sendSms(c.mobile, who === c.name && o.shipments.length === 1 ? smsText('delivered', { نام: smsName(c.name), مهلت: smsDay(returnDeadline(when)) }) : `غنیمت: سفارش ${o.id} تحویل ${who === c.name ? 'شما' : who} شد. از خریدتان ممنونیم؛ برای ثبت دیدگاه یا مرجوعی به پنل کاربری سر بزنید.`, 'وضعیت سفارش', o.id, c.id)
+    if (c) sendSms(c.mobile, who === c.name && o.shipments.length === 1 ? smsText('delivered', { نام: smsName(c.name) }) : `غنیمت: سفارش ${o.id} تحویل ${who === c.name ? 'شما' : who} شد. مبارکتان باشد! هر سؤالی داشتید، پشتیبانی غنیمت کنار شماست.`, 'وضعیت سفارش', o.id, c.id)
     toast('تحویل به مشتری ثبت شد و پیامک رفت.', { undo }); setOpen(false); setTr(null)
   }
   const lookup = async () => { setBusy(true); try { await fakeCall(true) } catch { /* نمونه */ } setBusy(false); setTr(trackOf(s, name || c?.name || 'گیرنده')) }
